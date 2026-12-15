@@ -1,0 +1,26 @@
+
+thead { 
+    background-attachment:fixed;
+    background: linear-gradient(#3e779d, #65a9d7) !important;
+    
+  }
+  th{
+    color: white !important;
+    border: 1px solid #a6a6a6 !important;
+  }
+  ::ng-deep .my-class .modal-dialog { 
+    margin-left: 240px;
+    margin-top: 150px; 
+}
+.modal-header-background{
+    background-color: #337ab7;
+  }
+  ::ng-deep .modal-content{
+
+    width: 140%;
+  }
+  .page-content {
+    padding-top: 80px !important;
+    height: 600px !important;
+    overflow-y: scroll;
+  }

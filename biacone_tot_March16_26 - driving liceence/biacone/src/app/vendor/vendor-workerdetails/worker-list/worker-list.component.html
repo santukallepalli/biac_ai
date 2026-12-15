@@ -1,0 +1,76 @@
+<div class="portlet light bordered" style="padding: 40px 10px 70px 10px !important;">
+    <p-toast position="center"></p-toast>
+    <div class="portlet-title">
+        <!-- <h1 style="margin:15px 0 30px; ">List of Visitors</h1>  -->
+
+
+
+            <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger" id="sailorTable" class="table-responsive  table table-bordered table-striped">
+                <thead class="thead-light border-radious">
+                    <tr>
+                        <th style="width: 50px !important;text-align: center !important;">S&nbsp;No  </th>
+                        <!-- <th style="width: 100px !important;"> Vendor&nbsp;Name</th> -->
+                        <th style="width: 100px !important;"> Worker&nbsp;Name</th>
+                        <th> Village               </th>
+                        <th> ID&nbsp;Proof&nbsp;Type</th>
+                        <th> ID&nbsp;Proof&nbsp;No</th>
+                        <th > Vehicle&nbsp;No </th>
+                        <th style="display: none;"> Phone&nbsp;No </th>
+                        <th style="display: none;"> Designation</th>
+                        <th style="display: none;"> Gender</th>
+                        <th style="display: none;"> Remarks</th>
+                        <th style="display: none;"> Status</th>
+                        <th> Photo</th>
+                        <th style="width: 56px !important; text-align: center !important;">Status</th>
+                        <th style="width: 84px !important; text-align: center !important;">Action</th>
+                        <th>Apply&nbsp;Pass</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let workerdata of vendordetailslst;let i=index">
+                        <td id="bgstyle" style="width: 50px !important;text-align: center !important;"> {{i+1}} </td>
+                        <!-- <td>{{workerdata.vendorName}}</td> -->
+                        <!-- <td>{{GetVendroName(workerdata.contractorId)}}</td> -->
+                        <td>{{workerdata.nameOfWorker}}</td>
+                        <td>{{workerdata.village}}</td>
+                        <td > {{workerdata.iDProofType}}</td>
+                        <td> {{workerdata.iDProofNo}}</td>
+                        <td > {{workerdata.vehicleNo}}</td>
+                        <td style="display: none;"> {{workerdata.contactNo}}</td>
+                        <td style="display: none;"> {{workerdata.designation}}</td>
+                        <td style="display: none;"> {{workerdata.gender}}</td>
+                        <td style="display: none;"> {{workerdata.remarks}}</td>
+                        <td style="display: none;"> {{workerdata.status}}</td>
+                        <td> <span *ngIf="workerdata.photo"> <a href="{{workerdata.photo}}"
+                            target="_blank">download</a></span>
+                        <span *ngIf="!workerdata.photo">download</span>
+                      </td>
+                        <td class="text-center" id="adminth">
+                            <div class="col-3" style="margin-top: 3px !important;">
+                                <p-inputSwitch onLabel="Y"  offLabel="N" (ngModelChange)="vehicleStatus(workerdata,workerdata.status)"  [ngModel]="workerdata.status ==='Active'"></p-inputSwitch>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="row">
+                                <div class="col-3">
+                                    <button [disabled]="workerdata.editShow" class="btn btn-success allbutton fa fa-edit btn-wide" (click)="editDriver(workerdata.contractorWorkerId)"
+                                            style="height: 30px !important;border-radius: 3px !important;">
+                                        &nbsp;Edit
+                                    </button>
+                                </div>
+
+                            </div>
+                        </td>
+                        <td id="bgstyle" style="width: 50px !important;text-align: center !important;">
+                            <span *ngIf="workerdata.showselectOption">
+                               <button (click)="ApplyPass(workerdata)" class="btn btn-primary">Apply Pass</button>
+                            </span>
+                        </td>
+    
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+    

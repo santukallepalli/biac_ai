@@ -1,0 +1,134 @@
+<div class="portlet light portlet-fit portlet-form bordered">
+
+    <div class="portlet-body">
+        <form class="form-horizontal" action="#" id="form1" [formGroup]="masterForm">
+
+
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                    <div class="col-lg-6">
+                        <label class="control-label">
+                            <b>Vehicle Type<span class="red">*</span></b>
+                        </label>
+                    </div>
+                    <div class="col-lg-6">
+                        <input type="text" class="form-control" name="text" formControlName="vehicleType">
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                    <div class="col-lg-6">
+                        <label class="control-label">
+                            <b>Is Registration<span class="red">*</span></b>
+                        </label>
+                    </div>
+                    <div class="col-lg-6">
+                        <input type="radio" class="" name="isRegistration" style="margin-left: 10px;"
+                            formControlName="isRegistration" value=true>Yes
+                        <input type="radio" class="" name="isRegistration" style="margin-left: 10px;"
+                            formControlName="isRegistration" value=false>No
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                    <div class="col-lg-6">
+                        <label class="control-label">
+                            <b>Is Pollution<span class="red">*</span></b>
+                        </label>
+                    </div>
+                    <div class="col-lg-6">
+                        <input type="radio" class="" name="isPollution" style="margin-left: 10px;"
+                            formControlName="isPollution" value=true>Yes
+                        <input type="radio" class="" name="isPollution" style="margin-left: 10px;"
+                            formControlName="isPollution" value=false>No
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                    <div class="col-lg-6">
+                        <label class="control-label">
+                            <b>Is Insurance<span class="red">*</span></b>
+                        </label>
+                    </div>
+                    <div class="col-lg-6">
+                        <input type="radio" class="" name="isInsurance" style="margin-left: 10px;"
+                            formControlName="isInsurance" value=true>Yes
+                        <input type="radio" class="" name="isInsurance" style="margin-left: 10px;"
+                            formControlName="isInsurance" value=false>No
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                    <div class="col-lg-6">
+                        <label class="control-label">
+                            <b>Is Fitness<span class="red">*</span></b>
+                        </label>
+                    </div>
+                    <div class="col-lg-6">
+                        <input type="radio" class="" name="isFitness" style="margin-left: 10px;"
+                            formControlName="isFitness" value=true>Yes
+                        <input type="radio" class="" name="isFitness" style="margin-left: 10px;"
+                            formControlName="isFitness" value=false>No
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                    <div class="col-lg-6">
+                        <label class="control-label">
+                            <b>Is Permit<span class="red">*</span></b>
+                        </label>
+                    </div>
+                    <div class="col-lg-6">
+                        <input type="radio" class="" name="isPermit" style="margin-left: 10px;"
+                            formControlName="isPermit" value=true>Yes
+                        <input type="radio" class="" name="isPermit" style="margin-left: 10px;"
+                            formControlName="isPermit" value=false>No
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                    <div class="col-lg-6">
+                        <label class="control-label">
+                            <b>Is RoadTax<span class="red">*</span></b>
+                        </label>
+                    </div>
+                    <div class="col-lg-6">
+                        <input type="radio" class="" name="isRoadTax" style="margin-left: 10px;"
+                            formControlName="isRoadTax" value=true>Yes
+                        <input type="radio" class="" name="isRoadTax" style="margin-left: 10px;"
+                            formControlName="isRoadTax" value=false>No
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12 text-center red" *ngIf="requiredmsg"><br />
+                    <b>Please enter mandatory fields</b>
+                </div>
+            </div>
+            <div class="form-actions">
+                <div class="row">
+                    <div class="col-md-12 text-center">
+                        <button class="btn btn-info gap btn-wide allbutton" [ngClass]="[ savebutton ? 'disableclass' : '']" type="submit" (click)="registerMaster()">
+                            <i class="fa fa-floppy-o" allbutton></i>&nbsp;
+                            <b *ngIf="selectedMasterId==0" class="text-light">Submit</b>
+                            <b *ngIf="selectedMasterId!=0"class="text-light">Update</b>
+                        </button>
+                        <button class="btn btn-primary gap btn-wide allbutton1 bi bi-arrow-counterclockwise" type="button"
+                            (click)="formreset()" icon="pi pi-times">&nbsp;<b>Clear</b></button>
+                        <!-- <button type="button" (click)="showDialog()" pButton icon="pi pi-info-circle" label="">Show</button> -->
+                    </div>
+                </div>
+            </div>
+
+
+        </form>
+    </div>
+
+</div>

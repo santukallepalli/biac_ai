@@ -1,0 +1,190 @@
+/*
+ * Specific styles of signin component
+ */
+/*
+. * General styles
+ */
+.card-container{
+    box-shadow: -5px 0px 42px 4px rgba(0, 0, 0, 0.637);
+    margin-right: 3% !important;
+    margin-top: 22% !important;
+    background: rgba(255, 255, 255, 0.41) !important;
+
+}
+
+ .login-body{
+    background-image: url('../../../assets/images/BrandixImg_New.jpg')  !important; 
+   background-size: cover !important;
+   position: absolute !important;
+   background-position: center;
+   height: 100% !important;
+   width: 100% !important;
+   margin-top: -23px !important;
+   overflow: hidden;
+  
+}  
+
+
+#bgstyle{
+    margin-top: 380px !important;float: right;width: 400px;padding-right:10px;
+}
+
+
+@media only screen and (max-width: 1400px) {
+
+    #bgstyle{
+        
+        margin-top: 267px !important;
+        float: right;
+        width: 400px;
+        padding-right: 10px;
+    
+    }
+
+}
+
+
+.card-container.card {
+    max-width: 400px !important;
+    /* padding: 40px 40px; */
+    
+
+}
+
+.btn {
+    font-weight: 700;
+    height: 36px;
+    -moz-user-select: none;
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: default;
+}
+
+/*
+ * Card component
+ */
+.card {
+    box-shadow: -5px 0px 42px 4px rgba(0, 0, 0, 0.637);
+    /* margin-right: 3%;
+    margin-top: 22%; */
+    background: rgba(255, 255, 255, 0.13);
+    /* background-color: rgba(247, 247, 247, 0.144); */
+    /* just in case there no content*/
+    /* padding: 20px 25px 30px; */
+    padding: 8px 25px 10px;
+    margin: 0 auto 25px;
+    margin-top: 50px;
+    /* shadows and rounded borders */
+    -moz-border-radius: 2px;
+    -webkit-border-radius: 2px;
+    border-radius: 2px;
+    -moz-box-shadow: 0px 2px 2px rgba(0, 0, 0, 0.3);
+    -webkit-box-shadow: 0px 2px 2px rgba(0, 0, 0, 0.3);
+    box-shadow: 0px 2px 2px rgba(0, 0, 0, 0.3);
+}
+
+.profile-img-card {
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 10px;
+    display: block;
+    -moz-border-radius: 50%;
+    -webkit-border-radius: 50%;
+    border-radius: 50%;
+}
+
+/*
+ * Form styles
+ */
+.profile-name-card {
+    font-size: 16px !important;
+    font-weight: bold;
+    text-align: center;
+    margin: 10px 0 0;
+    min-height: 1em;
+}
+
+.reauth-email {
+    display: block;
+    color: #404040;
+    line-height: 2;
+    margin-bottom: 10px;
+    font-size: 14px;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    -moz-box-sizing: border-box;
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box;
+}
+
+.form-signin #inputEmail,
+.form-signin #inputPassword {
+    direction: ltr;
+    font-size: 15px !important;
+}
+
+.form-signin input[type=email],
+.form-signin input[type=password],
+.form-signin input[type=text],
+.form-signin button {
+    width: 100%;
+    display: block;
+    margin-bottom: 10px;
+    z-index: 1;
+    position: relative;
+    -moz-box-sizing: border-box;
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box;
+}
+
+.form-signin .form-control:focus {
+   
+     box-shadow:  -5px 0px 42px 4px rgba(0,0,0,0.6);
+    /* box-shadow: -38px 18px 43px 32px rgba(0,0,0,0.6) !important; */
+}
+
+.card {
+   
+    box-shadow:  -5px 0px 42px 4px rgba(0,0,0,0.6);
+}
+
+.btn.btn-signin {
+    /*background-color: #4d90fe; */
+    /* background-color: rgb(104, 145, 162); */
+    background-color: #002986 !important;
+    width: 100px !important;
+    float: right;
+    margin-top: -25px !important;
+    padding: 0px;
+    font-weight: 700;
+    font-size: 14px;
+    height: 36px;
+    -moz-border-radius: 3px;
+    -webkit-border-radius: 3px;
+    border-radius: 3px;
+    border: none;
+    -o-transition: all 0.218s;
+    -moz-transition: all 0.218s;
+    -webkit-transition: all 0.218s;
+    transition: all 0.218s;
+}
+
+.btn.btn-signin:hover,
+.btn.btn-signin:active,
+.btn.btn-signin:focus {
+    background-color: rgb(12, 97, 33);
+}
+
+.forgot-password {
+    color: rgb(0, 0, 0);
+}
+
+.forgot-password:hover,
+.forgot-password:active,
+.forgot-password:focus{
+    color: rgb(32, 0, 173);
+}
+
+

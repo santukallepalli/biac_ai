@@ -1,0 +1,134 @@
+.btn-primary {
+    background-image: linear-gradient(#3e779d, #65a9d7) !important;
+    color:white;
+}
+.btn:not(.btn-sm):not(.btn-lg) {
+    line-height: 1.44;
+}
+.btn {
+    outline: 0!important;
+}
+.btn-danger {
+    color: #fff;
+    background-color: #ed6b75;
+    border-color: #ea5460;
+}
+.portlet.light.bordered {
+    margin-top: 25px !important;
+    
+    }
+    #form-body {
+    margin: 0px 30px;
+    }
+    
+    .form .form-body, .portlet-form .form-body {
+    padding: 0px;
+    }
+     
+    th{
+        top: -5px !important;
+        width: 100px !important;
+    }
+        #portlet-body {
+         padding: 0px 5px !important;
+        }
+    
+        #col {
+        margin-top: 8px !important;
+    }
+    
+     
+    label{
+        font-size: 12px !important;
+    }
+         
+    
+                .search {
+                top: 10px;
+                display: table;
+                position: relative;
+                
+            }
+                .search .form-control {
+                width: 250px;
+                border: none;
+                box-shadow: none;
+                border-radius: 0;
+                position: relative;
+                padding-right: 42px;
+                color: #000000;
+                
+                
+                border:  2px solid #337ab7 ;
+            }
+            .search .btn>i {
+                top: 2px;
+                right: 8px;
+                position: absolute;
+                color: #ffffff;
+                height: 30px;
+                width: 30px;
+                background-color: #337ab7;
+                padding-top:8px ;
+                left: 218px;
+            }
+            
+    
+        
+            .fa-print, 
+            .fa-file-pdf-o,
+            .fa-file-excel-o,
+            .fa-expand
+            {
+                font-size: 22px;
+                color: rgb(255, 255, 255);
+                padding-left:10px ;
+                margin-top: 10px;
+                background-color: #337ab7;
+                height: 40px;
+                width: 40px;
+                border-radius: 50%;
+                padding-top: 12px;
+                cursor: pointer;
+            }
+            .control-label {
+                margin-top: 1px;
+                font-weight: 400;
+            }
+            .btn {
+                display: inline-block;
+                margin-bottom: 0;
+                font-weight: 400;
+                text-align: center;
+                vertical-align: middle;
+                touch-action: manipulation;
+                cursor: pointer;
+                border: 1px solid transparent;
+                white-space: nowrap;
+                padding: 6px 12px;
+                font-size: 14px;
+                line-height: 1.42857;
+                border-radius: 4px;
+                -webkit-user-select: none;
+                -moz-user-select: none;
+                -ms-user-select: none;
+                user-select: none;
+            }
+            h3 {
+                font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+                margin-left: 20px;
+                margin-top: 20px !important;
+                color: #000;
+            }
+            .disableclass{
+                pointer-events: none; cursor: not-allowed; 
+            }
+
+            ::ng-deep .my-class .modal-dialog { 
+                margin-left: 340px;
+                margin-top: 150px; 
+            }
+            .modal-header-background{
+                background-color: #337ab7;
+              }
+            

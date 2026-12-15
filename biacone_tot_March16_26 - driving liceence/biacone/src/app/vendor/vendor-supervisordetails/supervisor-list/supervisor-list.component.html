@@ -1,0 +1,91 @@
+<div class="portlet light bordered" style="padding: 40px 10px 70px 10px !important;">
+    <p-toast position="center"></p-toast>
+    <div class="portlet-title">
+        <!-- <h1 style="margin:15px 0 30px; ">List of Visitors</h1>  -->
+
+
+
+        <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger"
+            class="table-responsive table table-bordered table-striped">
+            <thead class="thead-light border-radious">
+                <tr>
+                  
+                    <th style="width: 50px !important;text-align: center !important;">S&nbsp;No </th>
+                    <!-- <th style="width: 100px !important;"> Vendor&nbsp;Name</th> -->
+                    <th> Supervisor&nbsp;Name</th>
+                    <th style="display: none;"> Designation</th>
+                    <th> Contact&nbsp;No</th>
+                    <th> ID&nbsp;Proof&nbsp;Type</th>
+                    <th> ID&nbsp;Proof&nbsp;No</th>
+                    <th style="display: none;"> Driver&nbsp;Phone&nbsp;No</th>
+                    <th> Country </th>
+                    <th style="display: none;"> Passport&nbsp;No </th>
+                    <th style="display: none;"> Visa&nbsp;Type </th>
+                    <th style="display: none;"> Visa&nbsp;No </th>
+                    <th style="display: none;"> Village </th>
+                    <th style="display: none;"> Vehicle&nbsp;No</th>
+                    <th style="display: none;"> Gender</th>
+                    <th style="display: none;"> Remarks</th>
+                    <th> Photo</th>
+                    <th style="width: 56px !important; text-align: center !important;">Status</th>
+                    <th style="width: 84px !important; text-align: center !important;">Action</th>
+                    <th>Apply&nbsp;Pass</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let superData of vendordetailslst;let i=index">
+                   
+                    <td id="bgstyle" style="width: 50px !important;text-align: center !important;"> {{i+1}} </td>
+                    <!-- <td>{{superData.vendorName}}</td> -->
+                    <!-- <td>{{GetVendroName(superData.contractorId)}}</td> -->
+                    <td>{{superData.nameOfSupervisor}}</td>
+                    <td style="display: none;">{{superData.designation}}</td>
+                    <td> {{superData.contactNo}}</td>
+                    <td> {{superData.iDProofType}}</td>
+                    <td> {{superData.iDProofNo}}</td>
+                    <td style="display: none;"> {{superData.driverPhoneNo}}</td>
+                    <td> {{superData.country}}</td>
+                    <td style="display: none;"> {{superData.passportNo}}</td>
+                    <td style="display: none;"> {{superData.visaType}}</td>
+                    <td style="display: none;"> {{superData.visaNo}}</td>
+                    <td style="display: none;"> {{superData.village}}</td>
+                    <td style="display: none;"> {{superData.personalVehicleRegNo}}</td>
+                    <td style="display: none;"> {{superData.gender}}</td>
+                    <td style="display: none;"> {{superData.remarks}}</td>
+                    <td> <span *ngIf="superData.photo"> <a href="{{superData.photo}}"
+                        target="_blank">download</a></span>
+                    <span *ngIf="!superData.photo">download</span>
+                  </td>
+                    <td class="text-center" id="adminth">
+
+                        <div class="col-3" style="margin-top: 3px !important;">
+                            <p-inputSwitch onLabel="Y" offLabel="N" ng-reflect-is-disabled="true"  [disabled]="superData.editShowv"
+                                (ngModelChange)="vehicleStatus(superData,superData.status)"
+                                [ngModel]="superData.status ==='Active'"></p-inputSwitch>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="row">
+                            <div class="col-3">
+                                <button [disabled]="superData.editShow"
+                                    class="btn btn-success allbutton fa fa-edit btn-wide"
+                                    (click)="editDriver(superData.contractorSupervisoryId)"
+                                    style="height: 30px !important;border-radius: 3px !important;">
+                                    &nbsp;Edit
+                                </button>
+                            </div>
+
+                        </div>
+                    </td>
+                    <td id="bgstyle" style="width: 50px !important;text-align: center !important;">
+                        <span *ngIf="superData.showselectOption">
+                           <button (click)="ApplyPass(superData)" class="btn btn-primary">Apply Pass</button>
+                        </span>
+                    </td>
+
+                </tr>
+
+            </tbody>
+        </table>
+    </div>
+</div>

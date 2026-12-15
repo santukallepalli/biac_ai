@@ -1,0 +1,308 @@
+<div class="container-fluid">
+    <div class="page-content" id="pcontent">
+        <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+        <p-toast position="center"></p-toast>
+        <div class="page-content-container" style="margin-top: 35px;">
+            <h3>Vehicle Status Not available</h3>
+            <div class="pull-right" style="margin-top: -25px;">
+                <a class="btn btn-primary1" (click)="Back()">Back</a>
+            </div>
+
+            <div>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="" style="margin-bottom: -10px !important; padding-left: 0px!important;">
+            <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+            <div class="page-content-container">
+
+                <div class="row">
+                    <!-- BEGIN Row -->
+                    <!-- <h3> Statutory Documents Reports </h3>   -->
+                    <!----GRID-->
+
+                    <div class="col-md-12">
+                        <!-- BEGIN EXAMPLE TABLE PORTLET-->
+                        <div class="portlet light bordered" style="overflow-y: scroll; padding: 0px ;">
+
+                            <div>
+                                <table class="table table-bordered">
+
+                                    <tr>
+                                        <td>
+                                            <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger"
+                                                class="table table-bordered table-hover text-center dt-responsive dataTable no-footer dtr-inline">
+                                                <thead>
+                                                    <tr>
+
+                                                        <th id="sn">S.No</th>
+                                                        <th> Vehicle&nbsp;No </th>
+                                                        <th> Route&nbsp;No </th>
+                                                        <th *ngIf="showedit==true">Action</th>
+                                                    </tr>
+
+
+
+
+                                                </thead>
+                                                <tbody>
+
+                                                    <tr *ngFor="let item of vehiclestatusnotavailabelst ;let i=index">
+                                                        <td>{{i+1}}</td>
+                                                        <td>{{item.vehicleNo}}</td>
+                                                        <td>{{item.routeNo}}</td>
+                                                        <td *ngIf="showedit==true"><span> <a
+                                                                    style="text-decoration: underline;color: blue;"
+                                                                    (click)="showEditModel(modal,item)">EDIT</a></span>
+                                                        </td>
+
+                                                    </tr>
+
+                                                </tbody>
+
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+
+
+                                <!-- </div> -->
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+                <ng-template #modal let-modal style="height: auto; width: 100%;">
+                    <div class="modal-content" style="border: 3px solid #8cb9f8 !important; width: 850px;">
+                        <div>
+                            <div class="modal-header modal-header-background text-center">
+                                <h4 class="modal-title" style="color: white;"><b>Status Update</b></h4>
+                                <label class="close" data-dismiss="modal" aria-label="Close"
+                                    (click)="modal.close('Save click')">
+                                    <span aria-hidden="true"><b style="color: white;">&times;</b></span>
+                                </label>
+
+                            </div>
+                            <div class="modal-body">
+
+                                <div class="row">
+                                    <!-- <div class="col-md-1"></div> -->
+                                    <div class="col-md-9">
+                                        <div class="col-md-4">
+                                            <label>Vehicle No</label>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <input type="text" class="form-control"
+                                                [(ngModel)]="vehicleAvailable.vehicleNo" readonly>
+                                        </div>
+                                    </div>
+                                </div><br>
+
+                                <div class="row">
+                                    <!-- <div class="col-md-1"></div> -->
+                                    <div class="col-md-9">
+                                        <div class="col-md-4">
+                                            <label>Route No</label>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <input type="text" class="form-control"
+                                                [(ngModel)]="vehicleAvailable.routeNo" readonly>
+                                        </div>
+                                    </div>
+                                </div><br>
+
+                                <div class="row">
+                                    <!-- <div class="col-md-1"></div> -->
+                                    <div class="col-md-9">
+                                        <div class="col-md-3">
+                                            <input type="radio" name="change" value="timeissue"
+                                                [(ngModel)]="rdvehicleissue">&nbsp; <label>Others</label>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <input type="radio" name="change" value="routechange"
+                                                [(ngModel)]="rdvehicleissue">&nbsp; <label>Route Change</label>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <input type="radio" name="change" value="buschange"
+                                                [(ngModel)]="rdvehicleissue">&nbsp; <label>Bus Change</label>
+                                        </div>
+                                    </div>
+                                </div><br>
+                                <div *ngIf="rdvehicleissue=='timeissue'">
+                                    <div class="row">
+                                        <!-- <div class="col-md-1"></div> -->
+                                        <div class="col-md-9">
+                                            <div class="col-md-4">
+                                                <label>Time <span class="red">*</span></label>
+                                            </div>
+                                            <div class="col-md-5">
+                                                <input type="time" class="form-control" [(ngModel)]="timeval">
+                                            </div>
+                                        </div>
+                                    </div><br>
+                                    <div class="row">
+                                        <!-- <div class="col-md-1"></div> -->
+                                        <div class="col-md-9">
+                                            <div class="col-md-4">
+                                                <label>Reason for Issue</label>
+                                            </div>
+                                            <div class="col-md-5">
+                                                <input type="text" class="form-control" [(ngModel)]="timereaseon">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div *ngIf="rdvehicleissue=='routechange'">
+                                    <div class="row">
+                                        <!-- <div class="col-md-1"></div> -->
+                                        <div class="col-md-9">
+                                            <div class="col-md-4">
+                                                <label>To Route <span class="red">*</span></label>
+                                            </div>
+                                            <div class="col-md-5">
+                                                <select2 [data]="SelectRouteData" [value]="routenoval" (update)="update1($event)"
+                                                placeholder="Select Route No" id="selec2-1"></select2>
+                                            </div>
+                                        </div>
+                                    </div><br>
+                                    <div class="row">
+                                    <div class="col-md-9">
+                                        <div class="col-md-4">
+                                            <label>Time <span class="red">*</span></label>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <input type="time" class="form-control" [(ngModel)]="routetime">
+                                        </div>
+                                    </div></div><br>
+                                    <div class="row">
+                                        <!-- <div class="col-md-1"></div> -->
+                                        <div class="col-md-9">
+                                            <div class="col-md-4">
+                                                <label>Reason for Change</label>
+                                            </div>
+                                            <div class="col-md-5">
+                                                <input type="text" class="form-control" [(ngModel)]="routechangereason">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-12 red" style="color: red !important;font-size: 14px !important;"><br />
+                                            <b>Note:</b>&nbsp; If you can change the route this vehicle will be in same route  
+                                        </div>
+                                    </div>
+                                </div>
+                                <div *ngIf="rdvehicleissue=='buschange'">
+                                    <div class="row">
+                                        <!-- <div class="col-md-1"></div> -->
+                                        <div class="col-md-9">
+                                            
+                                            <div class="col-md-3">
+                                                <input type="radio" name="change" value="rfid"
+                                                    [(ngModel)]="buschangerdselect">&nbsp; <label>RFID</label>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <input type="radio" name="change" value="nonrfid"
+                                                    [(ngModel)]="buschangerdselect">&nbsp; <label>NON - RFID</label>
+                                            </div>
+                                         
+                                        </div>
+                                    </div><br>
+                                    <div *ngIf="buschangerdselect=='rfid'">
+                                    <div class="row">
+                                        <!-- <div class="col-md-1"></div> -->
+                                        <div class="col-md-9">
+                                            <div class="col-md-4">
+                                                <label>To Vechicle No <span class="red">*</span></label>
+                                            </div>
+                                            <div class="col-md-5">
+                                                <select2 [data]="SelectVehicleNoData" [value]="buschangerfidvehicleno" (update)="updatevehicele($event)"
+                                                placeholder="Select Vehicel No" id="selec2-1"></select2>
+                                            </div>
+                                        </div>
+                                    </div><br>
+                                    <div class="row">
+                                        <div class="col-md-9">
+                                            <div class="col-md-4">
+                                                <label>Time <span class="red">*</span></label>
+                                            </div>
+                                            <div class="col-md-5">
+                                                <input type="time" class="form-control" [(ngModel)]="buschangerfidtime">
+                                            </div>
+                                        </div>
+                                    </div><br>
+                                    <div class="row">
+                                        <!-- <div class="col-md-1"></div> -->
+                                        <div class="col-md-9">
+                                            <div class="col-md-4">
+                                                <label>Reason for Chnage</label>
+                                            </div>
+                                            <div class="col-md-5">
+                                                <input type="text" class="form-control" [(ngModel)]="buschangerfidreason">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div *ngIf="buschangerdselect=='nonrfid'">
+                                    <div class="row">
+                                        <!-- <div class="col-md-1"></div> -->
+                                        <div class="col-md-9">
+                                            <div class="col-md-4">
+                                                <label>To Vechicle No <span class="red">*</span></label>
+                                            </div>
+                                            <div class="col-md-5">
+                                                <input type="text" class="form-control" [(ngModel)]="buschangenonrfidvehicleno">
+                                            </div>
+                                        </div>
+                                    </div><br>
+                                    <div class="row">
+                                        <div class="col-md-9">
+                                            <div class="col-md-4">
+                                                <label>Time <span class="red">*</span></label>
+                                            </div>
+                                            <div class="col-md-5">
+                                                <input type="time" class="form-control" [(ngModel)]="buschangenonrfidtime">
+                                            </div>
+                                        </div>
+                                    </div><br>
+                                    <div class="row">
+                                        <!-- <div class="col-md-1"></div> -->
+                                        <div class="col-md-9">
+                                            <div class="col-md-4">
+                                                <label>Reason for Chnage</label>
+                                            </div>
+                                            <div class="col-md-5">
+                                                <input type="text" class="form-control" [(ngModel)]="buschangenonrfidreason">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12 text-center red" style="color: red !important;font-size: 10px !important;" *ngIf="requiredmsg"><br />
+                                        <b>Please enter mandatory fields</b>
+                                    </div>
+                                </div>
+                            </div>
+                           
+                            <div class="modal-footer">
+                                <span *ngIf="rdvehicleissue">
+                                <button type="button" class="btn btn-primary1" 
+                                    style="font-size: 10px;font-weight: bold;color:white;" [ngClass]="[ savebutton ? 'disableclass' : '']"
+                                    (click)="UpdateVehicle()">Save</button></span>
+                                <button type="button" class="btn btn-danger"
+                                    (click)="modal.close('Save click')">Close</button>
+                            </div>
+                        </div>
+
+                    </div>
+                </ng-template>
+            </div>
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,31 @@
+.from-control{
+    font-size: 16px !important;
+    color: black !important;
+}
+#pcontent{
+     height: 693px !important;
+}
+
+/* @media only screen and (max-width: 1400px) {
+
+} */
+
+#externalemp{
+height: 520px !important;
+overflow-y: scroll !important; 
+}
+
+
+
+@media only screen and (max-width: 1400px) {
+
+    #pcontent{
+        height: 530px !important;
+   }
+   #externalemp{
+    height: 418px !important;
+    overflow-y : scroll !important; 
+    }
+    
+   
+}

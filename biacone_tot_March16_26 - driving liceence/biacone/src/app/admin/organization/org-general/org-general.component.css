@@ -1,0 +1,21 @@
+.btn-space-right {
+    margin-right:14px;
+}
+
+.btn-space-left {
+    margin-left:14px;
+}
+
+.btn-wide  {
+    height: 36px !important;
+    border-radius: 3px !important;
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+}
+
+input[type=checkbox] {
+    width: 14px !important;
+}
+
+
+

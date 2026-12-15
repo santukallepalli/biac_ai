@@ -1,0 +1,57 @@
+<div class="portlet light bordered" style="padding: 40px 10px 70px 10px !important;" id="vendorlst">
+    <p-toast position="center"></p-toast>
+    <div class="portlet-title">
+        <!-- <h1 style="margin:15px 0 30px; ">List of Visitors</h1>  -->
+
+     
+        
+           
+            <br /><br /><br />
+                <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger" class="table table-bordered table-hover text-center dt-responsive dataTable no-footer dtr-inline">
+                    <thead>
+                        <tr>
+
+                            <th id="sn">S&nbsp;No</th>
+                            <th class="text-center">Vendor&nbsp;Name</th>
+                            <th class="text-center" >Remarks</th>
+                            <th class="text-center" >Status</th>
+                            <th class="text-center" >Action</th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let bus of getbuses;let i=index">
+                            <td  style="width: 50px !important;text-align: center !important;"> {{i+1}} </td>
+                            <td>{{bus.vendorName}}</td>
+                            <td>{{bus.description}}</td>
+                            <td class="text-center" id="adminth">
+
+                                <span *ngIf="bus.isActive==true">
+                                    <button class="btn btn-xs btn-success" (click)="vehicleStatus(bus,false)">Active</button>
+                                </span>
+                                <span *ngIf="bus.isActive==false">
+                                    <button class="btn btn-xs btn-danger" (click)="vehicleStatus(bus,true)">InActive</button>
+                                </span>
+                            </td>
+                            <td class="text-center" id="adminth">
+                                <div class="row">
+                                    <div class="col-3">
+                                        <button class="btn btn-success allbutton fa fa-edit btn-wide" (click)="editvendroBus(bus.vendorId)"
+                                                style="height: 30px !important;border-radius: 3px !important;">
+                                            &nbsp;Edit
+                                        </button>
+                                    </div>
+
+                                </div>
+                            </td>
+                        </tr>
+                  
+                    </tbody>
+
+                </table>
+
+
+
+            </div>
+        </div>
+   

@@ -1,0 +1,772 @@
+
+<nav class="u-full-width no-print" style="position: fixed;z-index: 100;">
+    <div id="mobile-search">
+      <div class="has-addon left-addon dropdown-typeahead">
+        <i class="addon icon-search"></i>
+        <input aria-label="Search for a company" type="search" autocomplete="off" spellcheck="false"
+          placeholder="Search for a company" class="u-full-width" data-company-search="true" style="margin-bottom: 0px;">
+        <ul class="dropdown-content"></ul>
+      </div>
+    </div>
+  
+    <ul class="bottom-menu-bar hide-from-tablet-landscape">
+  
+      <li class="">
+        <a href="index.html">
+  
+          <br>
+  
+        </a>
+      </li>
+      <li class="">
+        <a href="#">
+        </a>
+      </li>
+  
+      <li>
+        <button type="button" onclick="MobileMenu.toggleSearch(this)" class="search-button" title="Search">
+          <i class="icon-search" style="font-size: 18px"></i>
+        </button>
+      </li>
+  
+      <li>
+        <button class="button-plain" onclick="Modal.showInModal()">
+  
+          <i class="icon-tools"></i>
+          <br>
+          Tools
+        </button>
+      </li>
+      <li class="">
+        <a href=" ">
+  
+          <br>
+  
+        </a>
+      </li>
+  
+    </ul>
+  
+    <div class="top-nav-holder">
+      <div class="container">
+        <div class="layer-holder top-navigation">
+          <div class="layer flex flex-space-between" style="align-items: center;
+              height: 50px">
+            <div class="flex" style="align-items: center">
+              <h1 class="logo" style="color: #000000; ">
+                <b>Deo Scanner </b>&nbsp;
+                <!-- <img alt="" style=" cursor: pointer;" src="../assets/images/d-scanner.png" width="40"> -->
+  
+                <span style="font-size: 15px;margin-top:-5px">
+                  <!-- <b>IMS</b> -->
+                  IMS
+                </span>
+              </h1>
+  
+              <a class="logo-holder">
+                <!-- <img alt="Screener Logo" class="logo"
+                  src="./assets/logo-black.f44abb4998d1.svg"> -->
+              </a>
+              <div class="desktop-links" style="margin-left: 48px">
+                
+              </div>
+            </div>
+  
+            <div class="show-from-tablet-landscape flex flex-gap-16" style="justify-content: flex-end;
+                flex: 1 1 400px">
+              <div class="search" id="desktop-search"> </div>
+              <div class="flex flex-gap-8" style="margin: 4px">
+                <a class="button account btn-danger" style="color: white;" (click)="GoBack()">
+                  <i class="bi bi-house-fill"></i><br>
+                  <sub>Home</sub>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+  
+   
+  
+  <div class="flex-grow container"> 
+    <div id="section1"></div> 
+    <div class="card card-large sections" style="border-radius: 16px !important; margin-top: 55px;">
+      <div class="flex flex-space-between flex-gap-8">
+        <div class="flex-row flex-wrap flex-align-center flex-grow" style="flex-basis: 300px">
+          <h1 class="margin-0 show-from-tablet-landscape" style="font-size: 40px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #22222F;text-transform: capitalize;">
+            Integrated Management System&nbsp;(IMS)</h1>
+        </div>
+        <form method="post" class="flex margin-0" style="align-items: center">
+          <input type="hidden" name="csrfmiddlewaretoken"
+            value="YYQtOeiE2UzgpjG09pQgauhrKK5hp97cucWg6X1aoevj7PB0YtbvAYlTOaE7i4mS">
+          <input type="hidden" name="next" value=" ">
+  
+          <div class="search" id="desktop-search">
+            
+          </div>
+  
+          <!-- <button class="margin-right-8 plausible-event-name=Excel+Company plausible-event-user=unregistered"
+            formaction="" aria-label="Export to Excel" style="    width: 250px;
+              font-size: 16px;
+              font-weight: bold;
+          ">
+            <i class="icon-download"></i>
+            <span class="hide-on-mobile"> <i class="bi bi-download"></i> Export to Excel</span>
+          </button> -->
+  
+           
+  
+        </form>
+      </div>
+  
+  
+      <div class="company-links show-from-tablet-landscape" style="font-weight: 400;
+              margin-top: 6px">
+        <i class="icon-date"></i>&nbsp;&nbsp;
+        <span style="font-size: 1.8rem;">Date: {{todayDate}}</span>
+      </div>
+      <div class="company-info">      
+         
+  
+        <div class="company-profile">
+          <div class="flex flex-column" style="flex: 1 1;"
+            style="border:1px solid hsla(216, 41%, 87%, 0.8);;padding: 12px 24px 16px;height: 205px;box-shadow: 1px 1px 3px grey !important;">
+            <label class="name" style="font-size: 12px;"> Pass  </label>
+            <div class="sub show-more-box about" style="flex-basis: 115px">
+              <li class="flex flex-space-between" data-source="default">
+                <span class="name" style="color:black; font-size: 15px;">
+                  Total Pass 
+                </span>
+                <b>{{passDetailsMenu.TOTLAB}}</b>
+  
+              </li>
+  
+              <li class="flex flex-space-between" data-source="default">
+                <span class="name" style="color:black; font-size: 15px;">
+                  Total Worker 
+                </span>
+                <a class="text-primary" style="cursor: pointer;color: #0d6efd;" (click)="GetPassDetials(1)">
+                  <span class="number" data-bs-toggle="modal" data-bs-target="#myModal1"><b>{{passDetailsMenu.TOTW}}</b></span>
+                </a>
+  
+              </li>
+  
+              <li class="flex flex-space-between" data-source="default">
+                <span class="name" style="color:black; font-size: 15px;">
+                  Total Supervisor
+                </span>
+                <a class="text-primary" style="cursor: pointer;color: #0d6efd;" (click)="GetPassDetials(2)">
+                  <span class="number" data-bs-toggle="modal"
+                    data-bs-target="#myModal1"><b>{{passDetailsMenu.TOTSUP}}</b></span>
+                </a>
+  
+              </li>
+  
+              <li class="flex flex-space-between" data-source="default">
+                <span class="name" style="color:black; font-size: 15px;">
+                  Total Driver
+                </span>
+                <span class="nowrap value">
+                  <a class="text-primary" style="cursor: pointer;color: #0d6efd;" (click)="GetPassDetials(3)">
+                    <span class="number" data-bs-toggle="modal"
+                      data-bs-target="#myModal1"><b>{{passDetailsMenu.TOTVD}}</b></span>
+                  </a>
+                </span>
+              </li>
+              <li class="flex flex-space-between" data-source="default">
+                <span class="name" style="color:black; font-size: 15px;">
+                  Total Vehicle
+                </span>
+                <span class="nowrap value">
+                  <a class="text-primary" style="cursor: pointer;color: #0d6efd;" (click)="GetPassDetials(4)">
+                    <span class="number" data-bs-toggle="modal"
+                      data-bs-target="#myModal1"><b>{{passDetailsMenu.TOTVEH}}</b></span>
+                  </a>
+                </span>
+              </li>
+  
+  
+              <li class="flex flex-space-between" data-source="default">
+                <span class="name">
+                 &nbsp;&nbsp;&nbsp;
+                </span>
+                <span class="nowrap value">
+                  <a class="text-primary" style="cursor: pointer;color: #0d6efd;">
+                    <span class="number" data-bs-toggle="modal"
+                      data-bs-target="#myModal1"><b> &nbsp;&nbsp;&nbsp;</b></span>
+                  </a>
+                </span>
+              </li>
+            
+            </div>
+          </div>
+        </div>
+        <div class="company-profile">
+          <div class="flex flex-column" style="flex: 1 1;"
+            style="border:1px solid hsla(216, 41%, 87%, 0.8);;padding: 12px 24px 16px;height: 205px;box-shadow: 1px 1px 3px grey !important;">
+            <label class="name" style="font-size: 12px;">Visitors  </label>
+            <div class="sub show-more-box about" style="flex-basis: 115px">
+              <li class="flex flex-space-between" data-source="default">
+                <span class="name" style="color:black; font-size: 15px;">
+                  Total In
+                </span>
+                <a class="text-primary" style="cursor: pointer;color: #0d6efd;" (click)="GetVisitorList(1)">
+                  <span class="number" data-bs-toggle="modal" data-bs-target="#myModal"><b>{{mainScreener.INV}}</b></span>
+                </a>
+  
+              </li>
+  
+              <li class="flex flex-space-between" data-source="default">
+                <span class="name" style="color:black; font-size: 15px;">
+                  Total Out
+                </span>
+                <a class="text-primary" style="cursor: pointer;color: #0d6efd;" (click)="GetVisitorList(2)">
+                  <span class="number" data-bs-toggle="modal"
+                    data-bs-target="#myModal"><b>{{mainScreener.OUTV}}</b></span>
+                </a>
+  
+              </li>
+  
+              <li class="flex flex-space-between" data-source="default">
+                <span class="name" style="color:black; font-size: 15px;">
+                  No Show
+                </span>
+                <span class="nowrap value">
+                  <a class="text-primary" style="cursor: pointer;color: #0d6efd;" (click)="GetVisitorList(3)">
+                    <span class="number" data-bs-toggle="modal"
+                      data-bs-target="#myModal"><b>{{mainScreener.PENV}}</b></span>
+                  </a>
+                </span>
+              </li>
+              <li class="flex flex-space-between" data-source="default">
+                <span class="name" style="color:black; font-size: 15px;">
+                  In But Not Out
+                </span>
+                <span class="nowrap value">
+                  <a class="text-primary" style="cursor: pointer;color: #0d6efd;" (click)="GetVisitorList(4)">
+                    <span class="number" data-bs-toggle="modal"
+                      data-bs-target="#myModal"><b>{{mainScreener.INBNOUT}}</b></span>
+                  </a>
+                </span>
+              </li>
+  
+              <li class="flex flex-space-between" data-source="default">
+                <span class="name">
+                 &nbsp;&nbsp;&nbsp;
+                </span>
+                <span class="nowrap value">
+                  <a class="text-primary" style="cursor: pointer;color: #0d6efd;" (click)="GetVisitorList(4)">
+                    <span class="number" data-bs-toggle="modal"
+                      data-bs-target="#myModal1"><b> &nbsp;&nbsp;&nbsp;</b></span>
+                  </a>
+                </span>
+              </li>
+            </div>
+          </div>
+        </div>
+  
+        <div class="company-ratios" style="box-shadow: 1px 1px 3px grey !important;">
+  
+          <ul id="top-ratios" style="margin-top: 15px !important;">
+            <li class="flex flex-space-between" data-source="default" *ngIf="selectedUnit.UnitName=='IMS'">
+              <span class="name" style="width: 200px;">
+                <b>Total&nbsp;IMS&nbsp;Units</b>
+              </span>
+              <span class="nowrap value">
+                <span class="number">{{mainScreener.TOTORG}}</span>
+              </span>
+            </li>
+  
+            <li class="flex flex-space-between" data-source="default">
+              <span class="name" style="width: 200px;">
+                <b>Total&nbsp;Registered&nbsp;Users</b>
+              </span>
+              <span class="nowrap value">
+                <span class="number">&nbsp;{{mainScreener.TOTEMP}}</span>
+              </span>
+            </li>
+
+            <!-- <li class="flex flex-space-between" data-source="default"  >
+                <span class="name" style="width: 200px;">
+                  <b>Total Registered  Units</b>
+                </span>
+                <span class="nowrap value">
+                  <span class="number">{{mainScreener.TOTV}} </span>
+                </span>
+              </li> -->
+  
+  
+            <li class="flex flex-space-between" data-source="default">
+              <span class="name" style="width: 200px;">
+                <b>Total&nbsp;Registered&nbsp;Workers&nbsp;</b>
+              </span>
+              <span class="nowrap value">
+                <span class="number">{{mainScreener.TOTLAB}}</span>
+              </span>
+  
+            </li>
+            <!-- <br> -->
+            
+
+            <li class="flex flex-space-between" data-source="default" style="margin-top: 25px !important;">
+                <span class="name" style="width: 200px;">
+                  <b>Total Registered Vehicles</b>
+                </span>
+                <span class="nowrap value"> <span class="number">{{mainScreener.TOTVEH}}</span> </span>
+              </li>
+  
+            <!-- <li class="flex flex-space-between" data-source="default" style="margin-top: 25px !important;">
+              <span class="name" style="width: 200px;">
+                <b>Year of Incorporation</b>
+              </span>
+              <span class="nowrap value">
+                <span class="number">2000 </span>
+              </span>
+            </li> -->
+            <!-- <br> -->
+            <li class="flex flex-space-between" data-source="default" style="margin-top: 25px !important;">
+              <span class="name" style="width: 200px;">
+                <b>Total Visitors</b>
+              </span>
+              <span class="nowrap value">
+                <span class="number">{{mainScreener.TOTV}} </span>
+              </span>
+            </li>
+            <li class="flex flex-space-between" data-source="default" style="margin-top: 25px !important;">
+              <span class="name" style="width: 200px;">
+                <b>Total Vendors</b>
+              </span>
+              <span class="nowrap value">
+                <span class="number">{{mainScreener.TOTVEN}} </span>
+              </span>
+            </li>
+
+            
+  
+             
+  
+          </ul>
+  
+          <!-- The Modal -->
+          <div class="modal" id="myModal">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+              <div class="modal-content">
+  
+                <!-- Modal Header -->
+                <div class="modal-header">
+                  <h6 class="modal-title">Visitors {{visitorVal }}</h6>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+  
+                <!-- Modal body -->
+                <div class="modal-body" style="height:300px !important; overflow-y:scroll !important;">
+                  <table class="table table-striped text-nowrap striped mark-visited">
+                    <thead class="table-success" style="text-align: center !important;">
+                      <tr>
+                        <th>S.no</th>
+                        <th>Visitor&nbsp;Name</th>
+                        <th>Phone&nbsp;number</th>
+                        <th>Company&nbsp;Name</th>
+                        <th>Visiting&nbsp;Purpose</th>
+                        <th>Whom&nbsp;to&nbsp;Meet</th>
+                        <th>Requested&nbsp;By</th>
+  
+                      </tr>
+                    </thead>
+                    <tbody style="text-align: center !important;">
+                      <tr *ngFor="let item of visitorlist;let i=index">
+                        <td>{{i+1}}</td>
+                        <td>{{item.VisitorName}}</td>
+                        <td>{{item.Phonenumber}}</td>
+                        <td>{{item.Companyname}}</td>
+                        <td>{{item.VisitngPurpose}}</td>
+                        <td>{{item.WhomToMeet}}</td>
+                        <td>{{item.RequestedBy}}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+  
+                <!-- Modal footer -->
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal">Close</button>
+                </div>
+  
+              </div>
+            </div>
+          </div>
+  
+          <div class="modal" id="myModal1">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+              <div class="modal-content">
+  
+                <!-- Modal Header -->
+                <div class="modal-header">
+                  <h6 class="modal-title"> {{passVal }}</h6>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+  
+                <!-- Modal body -->
+                <div class="modal-body" style="height:300px !important; overflow-y:scroll !important;">
+                  <table class="table table-striped text-nowrap striped mark-visited">
+                    <thead class="table-success" style="text-align: center !important;">
+                      <tr>
+                       
+                        <th>Registered</th>
+                        <th>IN</th>
+                        <th>OUT</th>
+                      
+  
+                      </tr>
+                    </thead>
+                    <tbody style="text-align: center !important;">
+                      <tr>
+                        <td style="text-align: center !important;">{{passALLDetails.TOTR}}</td>
+                        <td style="text-align: center !important;">{{passALLDetails.TOTIN}}</td>
+                        <td style="text-align: center !important;">{{passALLDetails.TOTOUT}}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+  
+                <!-- Modal footer -->
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal">Close</button>
+                </div>
+  
+              </div>
+            </div>
+          </div>
+          <div class="modal" id="myModal2">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+              <div class="modal-content">
+  
+                <!-- Modal Header -->
+                <div class="modal-header">
+                  <h6 class="modal-title"> Shift- {{VehicleVal }}</h6>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+  
+                <!-- Modal body -->
+                <div class="modal-body" style="height:300px !important; overflow-y:scroll !important;">
+                  <table class="table table-striped text-nowrap striped mark-visited">
+                    <thead class="table-success" style="text-align: center !important;">
+                      <tr>
+                        <th>S.no</th>
+                        <th>Route&nbsp;Name</th>
+                        <th>Date&Time</th>
+  
+                      </tr>
+                    </thead>
+                    <tbody style="text-align: center !important;">
+                      <tr *ngFor="let item of routeList;let i=index">
+                        <td style="text-align: center !important;">{{i+1}}</td>
+                        <td style="text-align: center !important;">{{item.RouteName}}</td>
+                        <td style="text-align: center !important;">{{item.Datetime}}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+  
+                <!-- Modal footer -->
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal">Close</button>
+                </div>
+  
+              </div>
+            </div>
+          </div>
+        </div> 
+  
+      </div>
+  <!-- vehicle -->
+      <div class="container m-3">
+        <div class="">
+          <div class="row mt-3">
+            <h3><b> Buses</b></h3>
+            <div class="col-md-4">
+              <h4 class="mt-3"><b>Shift-A</b></h4>
+              <div class="company-ratios" id="cration" style="padding: 24px 25px 16px 1px !important;"> 
+  
+                <ul id="top-ratios d-inline-flex">
+                  <li class="flex flex-space-between" data-source="default">
+                    <span class="name" style="width: 110px;">
+                       Total Vehicle&nbsp;&nbsp; 
+                    </span>
+                    <span class="nowrap value">
+                      <span class="number">
+                        <b> {{AShiftData.TOTVEH}}</b>
+                      </span>
+                    </span>
+                  </li> 
+                  <li class="flex flex-space-between" data-source="default">
+                    <span class="name">
+                      IN&nbsp;&nbsp; 
+                    </span>
+                    <span class="nowrap value">
+                      <span class="number">
+                        <a class="text-primary" style="cursor: pointer;color: #0d6efd;" (click)="GetShiftWiseList(1,'In')">
+                          <span class="number" data-bs-toggle="modal"
+                            data-bs-target="#myModal2"><b> {{AShiftData.TOTIN}}</b></span>
+                        </a>
+                      </span>
+                    </span>
+                  </li>
+                
+                   
+                  <li class="flex flex-space-between" data-source="default">
+                    <span class="name" style="width: 50px;">
+                     OUT&nbsp;&nbsp; 
+                    </span>
+                    <span class="nowrap value">
+                      <span class="number"> 
+                        <a class="text-primary" style="cursor: pointer;color: #0d6efd;" (click)="GetShiftWiseList(1,'Out')">
+                          <span class="number" data-bs-toggle="modal"
+                            data-bs-target="#myModal2"><b> {{AShiftData.TOTOUT}}</b></span>
+                        </a>
+                      </span>
+                    </span>
+                  </li>
+                  <li class="flex flex-space-between" data-source="default">
+                    <span class="name">
+                        Before 5:40 IN 
+                    </span>
+                    <span class="nowrap value">
+                      <span class="number">
+                        <a class="text-primary" style="cursor: pointer;color: #0d6efd;"
+                        (click)="GetShiftWiseList(1,'BeforeIn')">
+                        <span class="number" data-bs-toggle="modal" data-bs-target="#myModal2"><b>
+                            {{AShiftData.TOTONTIME}}</b></span>
+                      </a>
+                      </span>
+                    </span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <h4 class="mt-3"><b>Shift-B</b></h4>
+              <div class="company-ratios" id="cration" style="padding: 24px 25px 16px 1px !important;">
+                <ul id="top-ratios d-inline-flex">
+                  <li class="flex flex-space-between" data-source="default">
+                    <span class="name" style="width: 110px;">
+                       Total Vehicle&nbsp;&nbsp; 
+                    </span>
+                    <span class="nowrap value">
+                      <span class="number"> <b>{{BShiftData.TOTVEH}}</b></span>
+                    </span>
+                  </li> 
+                  <li class="flex flex-space-between" data-source="default">
+                    <span class="name">
+                      IN&nbsp;&nbsp; 
+                    </span>
+                    <span class="nowrap value">
+                      <span class="number">
+                        <a class="text-primary" style="cursor: pointer;color: #0d6efd;" (click)="GetShiftWiseList(2,'In')">
+                          <span class="number" data-bs-toggle="modal"
+                            data-bs-target="#myModal2"><b> {{BShiftData.TOTIN}}</b></span>
+                        </a>
+                      </span>
+                    </span>
+                  </li>
+                   
+                  <li class="flex flex-space-between" data-source="default">
+                    <span class="name" style="width: 50px;">
+                     OUT&nbsp;&nbsp; 
+                    </span>
+                    <span class="nowrap value">
+                      <span class="number">
+                        <a class="text-primary" style="cursor: pointer;color: #0d6efd;" (click)="GetShiftWiseList(2,'Out')">
+                          <span class="number" data-bs-toggle="modal"
+                            data-bs-target="#myModal2"><b> {{BShiftData.TOTOUT}}</b></span>
+                        </a>
+                      </span>
+                    </span>
+                  </li>
+                  <li class="flex flex-space-between" data-source="default">
+                    <span class="name">
+                        Before 13:40 IN
+                    </span>
+                    <span class="nowrap value">
+                      <span class="number">
+                        <a class="text-primary" style="cursor: pointer;color: #0d6efd;"
+                        (click)="GetShiftWiseList(2,'BeforeIn')">
+                        <span class="number" data-bs-toggle="modal" data-bs-target="#myModal2"><b>
+                            {{BShiftData.TOTONTIME}}</b></span>
+                      </a>
+                      </span>
+                    </span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <h4 class="mt-3"><b>Shift-C</b></h4>
+              <div class="company-ratios" id="cration" style="padding: 24px 25px 16px 1px !important;">
+                <ul id="top-ratios d-inline-flex">
+                  <li class="flex flex-space-between" data-source="default">
+                    <span class="name" style="width: 110px;">
+                       Total Vehicle&nbsp;&nbsp; 
+                    </span>
+                    <span class="nowrap value">
+                      <span class="number"><b>{{CShiftData.TOTVEH}}</b></span>
+                    </span>
+                  </li> 
+                  <li class="flex flex-space-between" data-source="default">
+                    <span class="name">
+                      IN&nbsp;&nbsp; 
+                    </span>
+                    <span class="nowrap value">
+                      <span class="number">
+                      <a class="text-primary" style="cursor: pointer;color: #0d6efd;" (click)="GetShiftWiseList(3,'In')">
+                        <span class="number" data-bs-toggle="modal"
+                          data-bs-target="#myModal2"><b> {{CShiftData.TOTIN}}</b></span>
+                      </a>
+                    </span>
+                  </span>
+                  </li>
+                   
+                  <li class="flex flex-space-between" data-source="default">
+                    <span class="name" style="width: 50px;">
+                     OUT&nbsp;&nbsp; 
+                    </span>
+                    <span class="nowrap value">
+                      <span class="number">
+                        <a class="text-primary" style="cursor: pointer;color: #0d6efd;"
+                        (click)="GetShiftWiseList(3,'Out')">
+                        <span class="number" data-bs-toggle="modal" data-bs-target="#myModal2"><b>
+                            {{CShiftData.TOTOUT}}</b></span>
+                      </a>
+                      </span>
+                    </span>
+                  </li>
+                  <li class="flex flex-space-between" data-source="default">
+                    <span class="name">
+                        Before 18:40 IN
+                    </span>
+                    <span class="nowrap value">
+                      <span class="number">
+                        <a class="text-primary" style="cursor: pointer;color: #0d6efd;"
+                        (click)="GetShiftWiseList(3,'BeforeIn')">
+                        <span class="number" data-bs-toggle="modal" data-bs-target="#myModal2"><b>
+                            {{CShiftData.TOTONTIME}}</b></span>
+                      </a>
+                      </span>
+                    </span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+  
+        </div>
+  
+      </div>
+  
+    </div>
+    
+  
+ 
+  
+    <section id="section3" class="card card-large sections">
+      <div class="flex flex-space-between" style="align-items: center;">
+        <div>
+          <h1 style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size:30px;">Peer Comparison</h1>
+        </div>
+  
+      </div>
+  
+      <div id="peers-table-placeholder">
+        <div class="responsive-holder fill-card-width" data-page-results="">
+          <table class="table table-striped data-table text-nowrap striped mark-visited">
+            <tbody>
+              <tr>
+                <th class="text" scope="colgroup">
+                  S.No.
+                </th>
+  
+                <th class="text" scope="colgroup">
+                  Name
+                </th>
+                <th scope="colgroup">
+                  Total IMS User
+  
+  
+                </th>
+  
+                <th scope="colgroup">
+  
+                  Total Visitors
+  
+  
+                </th>
+  
+                <th scope="colgroup">
+  
+                  Total Vehicles
+  
+                </th>
+  
+                <th scope="colgroup">
+  
+                  Total Workers
+  
+  
+                </th>
+  
+                <th scope="colgroup">
+  
+                  % Visitor Turnout
+  
+  
+                </th>
+  
+              </tr>
+  
+              <tr data-row-company-id="3365" *ngFor="let pdata of peersList;let i=index">
+  
+                <td class="text">{{i+1}}</td>
+  
+  
+                <td class="text">
+                  <a style="color: blue; text-decoration: underline;" (click)="GotoAnotherTab(pdata)">{{pdata.UnitName}}</a>
+                </td>
+                <td>{{pdata.TOTEMP}}</td>
+                <td>{{pdata.TOTV}}</td>
+                <td>{{pdata.TOTVEH}}</td>
+                <td>{{pdata.TOTLAB}}</td>
+                <td>{{pdata.VisitorTurnOut}}%</td>
+  
+              </tr>
+  
+  
+  
+  
+          </table>
+        </div>
+      </div>
+  
+  
+    </section>
+  
+    
+   
+  </div>
+  <br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
+  
+  <div style="background-color: #ffffff !important;  color: #000000;">
+    <div class="container nabar-fixed-bottom">
+      <div class="  text-center p-2" style="font-size: 20px;">
+        @ Design & Developed by
+        <a style="text-decoration: underline !important;" href="https://www.deoapps.com/" target="_blank">
+          <img src="../../../assets/images/logo (2).png" width="150">
+        </a>
+      </div>
+  
+    </div>
+  </div>
+  

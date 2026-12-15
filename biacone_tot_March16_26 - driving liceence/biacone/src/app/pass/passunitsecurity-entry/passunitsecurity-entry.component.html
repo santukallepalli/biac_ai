@@ -1,0 +1,137 @@
+<div class="container-fluid">
+    <div class="page-content" id="pcontent" style=" height: 680px !important;">
+        <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+        <div class="page-content-container">
+            <h3 class="sub-heading"><b>Pass Entries</b></h3>
+            <div class="portlet light bordered" id="vendorlst">
+                <p-toast position="center"></p-toast>
+                <div class="portlet-title">
+                    <!-- <h1 style="margin:15px 0 30px; ">List of Visitors</h1>  -->
+                    
+                    <div class="portlet-body">
+
+                        <table class="table table-bordered">
+                            <tr>
+                                <td>
+                                    <div class="row">
+                                      
+                                        <div class="col-md-3">
+                                            <label><b>Pass For</b></label>
+                                            <select class="form-control" [(ngModel)]="passFor" (change)="PassforChangeEvent($event)">
+                                                <option value="1" class="drop">Worker</option>
+                                                <option value="2" class="drop">Supervisor</option>
+                                                <option value="3" class="drop">Driver</option>
+                                                <option value="4" class="drop">Vehicle</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label><b>From</b></label>
+                                            <input type="date" class="form-control" [(ngModel)]="fromDate">
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label><b>TO</b></label>
+                                            <input type="date" class="form-control" [(ngModel)]="toDate">
+                                        </div>
+                                        <div class="col-md-1" style="margin-top: 20px; ">       
+                                            <button type="button" class="btn btn-primary btn-wide1 allbutton bi bi-search"
+                                            style=" height: 34px;" (click)="PassEntrySearch()">&nbsp; GO  </button>
+                                        </div>
+                                        <div class="col-md-1" style="margin-top: 20px; ">
+                                            <button type="button" class="btn btn-primary btn-wide1 allbutton bi bi-arrow-counterclockwise"
+                                                style="height: 34px;" (click)="PassEntrySearch()">
+                                                Refresh
+                                            </button>
+                                        </div>
+                                        </div>
+                                        <div class="row">
+                                        <div class="col-md-12" style="margin-top: 20px; ">
+
+                                            <div style="border:0.5px solid grey; height: 34px; ">
+
+                                                <div class="form-check-inline action ">
+                                                    <label class="form-check-label" for="check1">Status: </label>
+                                                </div>
+
+                                                <div class="form-check-inline action">
+                                                    <label class="form-check-label" for="check1">
+                                                        <input type="radio" class="form-check-input statusFilter"
+                                                            (click)="changeStatusFilter($event)" name="status"
+                                                            [(ngModel)]="status" value="IN">IN
+                                                    </label>
+                                                </div>
+                                                <div class="form-check-inline action">
+                                                    <label class="form-check-label" for="check1">
+                                                        <input type="radio" class="form-check-input statusFilter"
+                                                            (click)="changeStatusFilter($event)" name="status"
+                                                            [(ngModel)]="status" value="OUT" checked>OUT
+                                                    </label>
+                                                </div>
+                                              
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger"
+                                        class="table table-bordered table-hover text-center dt-responsive dataTable no-footer dtr-inline">
+                                        <thead>
+                                            <tr>
+
+                                                <th id="sn">S.No</th>
+                                                <th> <b>Pass&nbsp;No</b></th>
+                                                <th  class="text-center" >Full&nbsp;Name</th>
+                                                <th class="text-center">Vendor&nbsp;Name</th>
+                                                <th class="text-center">Unit</th>
+                                                <th class="text-center">Department</th>
+                                              
+                                                <th class="text-center">Pass&nbsp;For</th>
+                                                <th class="text-center">Work&nbsp;Location</th>
+                                                <th class="text-center">Date</th>
+                                                <th class="text-center">Time</th>
+                                                <th class="text-center">Status</th>
+                                                <th class="text-center">PassType</th>
+                                            </tr>
+
+                                        </thead>
+                                        <tbody>
+
+                                            <tr *ngFor="let pdata of passentrylist;let i=index">
+                                                <td>{{i+1}}</td>
+                                                <td> BIAC-{{pdata.passGenerationId}}</td>
+                                                <td>{{pdata.name}}</td>
+                                                <td>{{getfirmName(pdata.vendorID)}}</td>
+                                                <td>{{GetUnitCode(pdata.unitID)}}</td>
+                                                <td>{{getDepartmentName(pdata.deptID)}}</td>
+                                                <td>{{passForName}}</td>
+                                                <!-- <td>{{pdata.letterNo}}</td> -->
+                                                <td>{{pdata.workLocation}}</td>
+                                                <td>{{pdata.date}}</td>
+                                                <td>{{PassTime(pdata.time)}}</td>
+                                                <td>{{pdata.pstatus}}</td>
+                                                <td>{{pdata.passType}}</td>
+
+
+                                            </tr>
+
+                                        </tbody>
+
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+
+
+                        <!-- </div> -->
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+

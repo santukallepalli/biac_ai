@@ -1,0 +1,64 @@
+<div class="portlet light bordered">
+    <p-toast position="center"></p-toast>
+    <div class="portlet-title">
+        <!-- <h1 style="margin:15px 0 30px; ">List of Visitors</h1>  -->
+
+     
+        
+           
+            <br /><br /><br />
+
+            <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger" class="table table-bordered table-striped">
+                <thead class="thead-light border-radious">
+                    <tr>
+                        <th style="width: 50px !important;text-align: center !important;">S&nbsp;No  </th>
+                        <!-- <th style="width: 100px !important;"> Vendor&nbsp;Name</th> -->
+                        <th> Vehicle&nbsp;Registration&nbsp;No                        </th>
+                        <th> Permit&nbsp;Validity                        </th>
+                        <th> Permit&nbsp;Submitted                        </th>
+                        <th> Permit&nbsp;Valid                        </th>
+                        <th> Document</th>
+                        <th style="display: none;"> Remarks         </th>
+                        <th style="width: 56px !important; text-align: center !important;">Status</th>
+                        <th style="width: 84px !important; text-align: center !important;">Action</th>
+
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let permitdata of permitdetails;let i=index">
+                        <td id="bgstyle" style="width: 50px !important;text-align: center !important;"> {{i+1}} </td>
+                        <!-- <td>{{permitdata.vendorName}}</td> -->
+                        <!-- <td>{{GetVendroName(permitdata.vendorId)}}</td> -->
+                        <td>{{GetVehicleRegNo(permitdata.vehicleRegId)}}</td>
+                        <td>{{permitdata.permitValidity |  date: 'dd-MM-yyyy'}}</td>
+                       
+                        <td> {{permitdata.isPermitSubmitted ==true?'Yes':'No'}}</td>
+                        <td> {{permitdata.isPermitValid ==true?'Yes':'No'}}</td>
+                        <td> <span *ngIf="permitdata.documentUpload"> <a href="{{permitdata.documentUpload}}" target="_blank">download</a></span>
+                        <span *ngIf="!permitdata.documentUpload">download</span>
+                        </td>
+                        <td style="display: none;"> {{permitdata.description}}</td>
+                        <td class="text-center" id="adminth">
+                            <div class="col-3" style="margin-top: 3px !important;">
+                                <p-inputSwitch onLabel="Y" offLabel="N" (ngModelChange)="vehicleStatus(permitdata,permitdata.isActive)"  [ngModel]="permitdata.isActive ===true"></p-inputSwitch>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="row">
+                                <div class="col-3">
+                                    <button class="btn btn-success allbutton fa fa-edit btn-wide" (click)="editpermit(permitdata.vehiclepermitId)"
+                                            style="height: 30px !important;border-radius: 3px !important;">
+                                        &nbsp;Edit
+                                    </button>
+                                </div>
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+    

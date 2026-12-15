@@ -1,0 +1,244 @@
+<div class="container-fluid">
+    <div class="page-content" id="pcontent">
+        <div class="page-content-container">
+            <div class="col-md-2"></div>
+            <div class="col-md-10">
+                <div class="row" style="padding:10px 0px 15px 0px;">
+                    <div class="col-md-1 col-xs-1"></div>
+                    <div class="col-md-3 col-xs-3">
+                        <label>From</label> &nbsp;&nbsp;
+                        <input type="date" class="form-control" [ngModel]="fromDate | date:'yyyy-MM-dd'"
+                            (ngModelChange)="fromDate = $event">
+                        <!-- <div class="input-group date date-picker" data-date-format="dd-mm-yyyy">
+                        <p-calendar placeholder="From Date" [(ngModel)]="fromDate" dateFormat="dd-mm-yy" [inputStyle]="{'padding':'0 0 0 10.5px'}"  [showIcon]="true"></p-calendar>
+                    </div> -->
+                    </div>
+
+                    <div class="col-md-3 col-xs-3">
+                        <label>TO</label>&nbsp;&nbsp;
+                        <input type="date" class="form-control" [ngModel]="toDate | date:'yyyy-MM-dd'"
+                            (ngModelChange)="toDate = $event">
+                        <!-- <div class="input-group date date-picker" data-date-format="dd-mm-yyyy">
+                        <p-calendar placeholder="To Date" [(ngModel)]="toDate" dateFormat="dd-mm-yy" [inputStyle]="{'padding':'0 0 0 10.5px'}"  [showIcon]="true"></p-calendar>
+                    </div> -->
+                    </div>
+
+                    <div class="col-md-2 col-xs-3">
+                        <button type="button" class="btn btn-primary btn-wide1 allbutton bi bi-search"
+                            style="height: 34px; margin-top: 25px;"
+                            (click)="GetVisitorDBDetails()">&nbsp;<b>GO </b></button>
+
+                    </div>
+                    <div class="col-md-1 col-xs-3">
+                        <button type="button" class="btn btn-primary btn-wide1 allbutton bi bi-arrow-counterclockwise"
+                            style="height: 34px;margin-top: 25px;" (click)="RefereshVisitorDBDetails()">
+                            Refresh
+                        </button>
+                    </div>
+                    <!-- <div class="col-md-4 text-right">
+                    <button type="button" class="dt-button buttons-print btn dark btn-outline" >Print</button>
+                    <button type="button" class="dt-button buttons-pdf buttons-html5 btn green btn-outline" style="margin:5px;">PDF</button>
+                    <button type="button" class="dt-button buttons-csv buttons-html5 btn purple btn-outline" style="margin:5px;">CSV</button>
+
+                </div> -->
+
+                </div>
+            </div>
+            <div class="col-md-2">
+                <!-- <h4><b>Visitors</b></h4> -->
+                <div class="portlet light bordered portlet-fit portlet-form" style=" padding: 5px;">
+                    <div class="portlet-body">
+                        <div class="form-body">
+
+                            <div>
+                                <label class="control-label">
+                                    <b>Visitors</b>
+                                </label>
+                            </div>
+                            <div>
+                                <table class="table table-bordered">
+
+                                    <tbody>
+                                        <tr>
+                                            <td>Registered</td>
+                                            <td>{{totalVisitors.RegisteredCount}}</td>
+
+                                        </tr>
+
+                                        <tr>
+                                            <td>In</td>
+                                            <td>{{totalVisitors.InCount}}</td>
+                                        </tr>
+
+                                        <tr>
+                                            <td>Out</td>
+                                            <td>{{totalVisitors.OutCount}}</td>
+                                        </tr>
+
+                                        <tr>
+                                            <td>Total</td>
+                                            <td>{{totalVisitors.Total}}</td>
+                                        </tr>
+
+
+                                    </tbody>
+                                </table>
+                            </div>
+
+
+
+                            <div>
+                                <label class="control-label">
+                                    <b>Units</b>
+                                </label>
+
+                            </div>
+                            <div>
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th style="color: white;">Unit</th>
+                                            <th style="color: white;">Reg</th>
+                                            <th style="color: white;">In</th>
+                                            <th>Out</th>
+                                <!-- <th>Total</th> -->
+                                        </tr>
+                                    </thead>
+                                    <tbody *ngFor="let visitors of unitVisitors">
+                                        <tr>
+                                            <td>{{visitors.UnitName}}</td>
+                                            <td>{{visitors.RegCount}}</td>
+                                            <td>{{visitors.InCount}}</td>
+                                            <td>{{visitors.OutCount}}</td>
+                                <!-- <td>{{visitors.Total}}</td> -->
+
+                                        </tr>
+
+
+                                    </tbody>
+                                </table>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-10">
+                <div style=" padding: 0px;background-color: #e9ecf3;">
+                    <div class="col-lg-6 col-xs-12 col-sm-12">
+                        <h4><b>Visitor Type wise</b></h4>
+                        <div class="portlet light bordered">
+                            <div id="visitorColumchart" style="height: 250px; width: 100%;"></div>
+                            <!-- <canvasjs-chart [styles]="{width: '100%', height: '250px'}"
+                                [options]="visitorColumchart"></canvasjs-chart> -->
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6 col-xs-12 col-sm-12">
+                        <h4><b> &nbsp;</b></h4>
+                        <div class="portlet light bordered">
+
+                            <!-- <canvasjs-chart [styles]="{width: '100%', height: '250px'}"
+                                [options]="visitorPiechart"></canvasjs-chart> -->
+                            <div id="visitorPiechart" style="height: 250px; width: 100%;"></div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- <br> -->
+
+
+            <div class="col-md-10">
+                <div style=" padding: 0px;background-color: #e9ecf3;">
+                    <div class="col-lg-6 col-xs-12 col-sm-12">
+                        <h4><b>Unit Wise</b></h4>
+                        <div class="portlet light bordered">
+
+                            <!-- <canvasjs-chart [styles]="{width: '100%', height: '250px'}"
+                                [options]="unitwiseColumchart"></canvasjs-chart> -->
+
+                            <div id="unitwiseColumchart" style="height: 250px; width: 100%;"></div>
+
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6 col-xs-12 col-sm-12">
+                        <h4><b> &nbsp;</b></h4>
+
+                        <div class="portlet light bordered">
+
+                            <!-- <canvasjs-chart [styles]="{width: '100%', height: '250px'}"
+                                [options]="unitwisePiechart"></canvasjs-chart> -->
+
+                            <div id="unitwisePiechart" style="height: 250px; width: 100%;"></div>
+                            <button [ngClass]="'backButton'" *ngIf="this.isButtonVisible"
+                                (click)="handleClick($event)">Back</button>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<ng-template #visitormodel let-modal style="height: auto;">
+    <div class="modal-content" 
+        style="border: 3px solid #8cb9f8 !important; width: 850px; text-align: center; height: auto;">
+        <div>
+            <div class="modal-header modal-header-background text-center">
+                <h4 class="modal-title" style="color: white;"><b>{{typeName}}</b></h4>
+                <label class="close" data-dismiss="modal" aria-label="Close" (click)="modal.close('Save click')">
+                    <span aria-hidden="true"><b style="color: white;">&times;</b></span>
+                </label>
+
+            </div>
+            <div class="modal-body" id="visitorDashboadrd">
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr id="visitfont">
+                            <th style="color: white;">Name</th>
+                            <th style="color: white;">Unit</th>
+                            <th style="color: white;">Coming From</th>
+                            <th style="color: white;">Mobile No</th>
+                            <th style="color: white;">Date</th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                        <tr *ngFor="let visitor of visitorList ;let i=index">
+                            <td>{{visitor.Name}} </td>
+                            <td>{{visitor.VisitCompany}} </td>
+                            <td>{{visitor.ComingFrom}} </td>
+                            <td>{{visitor.MobileNo}} </td>
+                            <td>{{visitor.Date| date: 'dd-MM-yyyy'}} </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+
+            </div>
+            <div class="modal-footer">
+            </div>
+
+        </div>
+    </div>
+</ng-template>
+
+
+
+
+<!-- <div class="container-fluid">
+    <div class="page-content" id="pcontent">
+        <div class="page-content-container">
+            <div>
+
+                <canvasjs-chart [options]="chartOptions"></canvasjs-chart>    
+            </div>
+              
+        </div>
+    </div>
+
+</div> -->

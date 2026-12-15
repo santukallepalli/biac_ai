@@ -1,0 +1,37 @@
+thead { 
+    background-attachment:fixed;
+    background: linear-gradient(#3e779d, #65a9d7) !important;
+    color: white;
+  }
+  headbody { 
+    background-attachment:fixed;
+    background: linear-gradient(#3e779d, #65a9d7) !important;
+    color: white;
+  }
+  th{
+    color: white !important;
+    border: 1px solid #a6a6a6 !important;
+  }
+  #vendorlst{
+    height: 520px !important;
+    overflow-y: scroll !important;
+}
+
+::ng-deep .my-class .modal-dialog { 
+    margin-left: 340px;
+    margin-top: 150px; 
+}
+.modal-header-background{
+    background-color: #337ab7;
+  }
+
+ 
+::ng-deep .btn-showall-color {
+    background-color: green !important;
+    color: white !important;
+}
+
+::ng-deep .dataTables_filter{
+  float: left !important;
+}
+

@@ -1,0 +1,100 @@
+export class FirmRegistrationModel{
+    contractorId:number;
+    firmName:string;
+    presentAddress:string;
+    permanentAddress:string;
+    contactNo:string;
+    email:string;
+    whetherFirmIs:string;
+    nameOfOwner:string;
+    contractLicenseNo:string;
+    contractLicense:Date;
+    contractLicenseExpiryDate:Date;
+    natureOfContractWork:string;
+    periodOfWork:string;
+    fromDate:Date;
+    toDate:Date;
+    shiftTimings:string;
+    noOfSupervisingStaff:number;
+    noOfWorkers:number;
+    noOfContractDrivers:number;
+    noOfContractVehicles:number;
+    noOfTemporaryPassesObtainedFromUnit:number;
+    remarks:string;
+    isApproved:boolean;
+    status:string;
+    rejectedRemarks:string;
+    dateOfEstablishment:Date;
+    submission:string;
+    unitID:number;
+    panNumber:string;
+    securitySubmission:string;
+    clearanceSubmission:string;
+    hodAdminApprovalSubmission:string;
+    shortName:string;
+    vendorTypeMasterId:number;
+}
+export class ContractAgency{
+    contractorId:number;
+    firmName:string;
+    presentAddress:string;
+    permanentAddress:string;
+    contactNo:string;
+    email:string;
+    whetherFirmIs:string;
+    nameOfOwner:string;
+    contractLicenseNo:string;
+    contractLicense:Date;
+    contractLicenseExpiryDate:Date;
+    natureOfContractWork:string;
+    periodOfWork:string;
+    fromDate:Date;
+    toDate:Date;
+    remarks:string;
+    isApproved:boolean;
+    status:string;
+    rejectedRemarks:string;
+    dateOfEstablishment:Date;
+    submission:string;
+    unitID:number;
+    panNumber:string
+    securitySubmission:string;
+    clearanceSubmission:string;
+    hodAdminApprovalSubmission:string;
+    shortName:string;
+    vendorTypeMasterId:number;
+    
+}
+export class ContractAgencyStaff{
+    shiftTimings:string;
+    contractAgencyStaffId:number;
+    noOfSupervisingStaff:number;
+    noOfWorkers:number;
+    noOfContractDrivers:number;
+    noOfContractVehicles:number;
+    noOfTemporaryPassesObtainedFromUnit:number;
+    remarks:String;
+    unitID:number;
+    contractorId:number;
+    contractLicenseExpiryDate:Date;
+}
+export class MContractRequest{
+    contractAgency:ContractAgency;
+    contractAgencyStaff:ContractAgencyStaff;
+}
+
+
+export class VehicleDetailsModel{
+    typeOfVehicle:string;
+    vehicleRegNo:string;
+    regValidityUpto:string;
+    insuranceValidity:string;
+    pollutionValidity:string;
+    vehicleFitnessValidity:string;
+    roadTaxValidity:string;
+    vehiclePermitValidity:string;
+    status:string;
+    remarks:string;
+    vehicleRegId:string;
+    unitName:string;
+}

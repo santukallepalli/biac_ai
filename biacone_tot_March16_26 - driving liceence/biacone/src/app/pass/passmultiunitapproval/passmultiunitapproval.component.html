@@ -1,0 +1,111 @@
+
+<div class="container-fluid">
+    <p-toast position="center"></p-toast>
+    <div class="page-content" id="pcontent">
+        <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+       
+        <div class="page-content-container"> <br> <br>
+            <h3>Muliti Units Pass Approval</h3>
+          
+        </div>
+
+
+
+        <div class="" style="margin-bottom: -10px !important; padding-left: 0px!important;">
+            <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+            <div class="page-content-container">
+
+<div class="portlet light bordered" style="overflow-x: hidden !important; overflow-y: hidden !important; padding: 0px ;"  >
+                                                
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                 <!-- <div class="col-md-1"></div> -->
+                <div class="col-md-12">
+                    <form class="form-horizontal" action="#" id="form1" [formGroup]="PassForm">
+                <div  style="margin: 10px 0;">
+
+                    
+                    <div class="col-md-3">  
+                        <label><b>Vendor</b></label>
+                        <select class="form-control" formControlName="vendorId" (change)="getpassesList()">
+                            <option value="" class="drop">Select Vendor<span class="red">*</span></option>
+                            <option *ngFor="let firm of firmregdetails" value="{{firm.contractorId}}">{{firm.firmName}}</option>
+                        </select>
+                    
+                    </div>
+                    <div  class="col-md-3">
+                        <label><b>Pass for<span class="red">*</span></b></label>
+                        <select class="form-control" formControlName="passFor" (change)="getpassesList()">
+                            <option value="" class="drop">Select Pass</option>   
+                        <option value="1" class="drop">Worker</option>   
+                        <option value="2" class="drop">Supervisor</option>   
+                        <option value="3" class="drop">Driver</option>      
+                      
+                        </select>
+                    </div> 
+                     
+                
+                  
+                </div>
+
+
+           
+           
+            </form>
+        </div>
+                
+        </div>
+<br><br>
+        <table *ngIf="passlist.length>0" class="table table-bordered table-hover text-center dt-responsive " style="margin-top: 10px;">
+            <thead >
+                <tr class="bg-primary" id="row">
+                        <th></th>
+                    <th  id="sn">S.No</th>
+                    <th> <b>Pass&nbsp;No</b></th>
+                    <th  class="text-center" >Full&nbsp;Name</th>
+                    <th  class="text-center" >Village</th>
+                
+                        <th  class="text-center" >Vehicle&nbsp;No</th>
+                    <th  class="text-center" >ID&nbsp;Proof</th>
+                    <th  class="text-center" >Mobile&nbsp;No</th>
+                        
+                    <!-- <th  class="text-center" > Photo</th> -->
+                        
+                    <th  class="text-center"  >Remarks</th>
+                </tr>
+            </thead>
+            <tbody >
+                <tr *ngFor="let passdata of passlist;let i=index">
+                    <td><input type="checkbox"
+                        [(ngModel)]="passdata.selected"> </td>
+                    <td>{{i+1}}</td>
+                    <td> BIAC-{{passdata.passGenerationId}}</td>
+                    <td>{{passdata.name}}</td>
+                    <td>{{passdata.village}}</td>
+                    <td>{{passdata.vehicleno}}</td>
+                    <td>{{passdata.Idproof}}</td>
+                    <td>{{passdata.phoneno}}</td>
+                    <!-- <td>
+                        <span>{{passdata.photo}}</span> 
+                    </td> -->
+                    <td>{{passdata.remarks}}</td>
+                </tr>
+               </tbody>
+        </table>
+        <div class="form-inline text-center" *ngIf="passlist.length>0">
+            <a class="btn btn-info" style="color:white;margin-left: 20px;"
+            [ngClass]="[ savebutton ? 'disableclass' : '']" (click)="Applypass()"><i class="fa fa-pencil"></i> Apply</a>
+            <a class="btn btn-danger" style="margin-left: 20px;color:white;"><i class="bi bi-arrow-counterclockwise"></i> Clear </a>
+
+            
+            <br><br> 
+        </div>
+        </div>
+        </div>
+        </div>
+      </div>
+      </div>
+      </div>
+      </div>  
+

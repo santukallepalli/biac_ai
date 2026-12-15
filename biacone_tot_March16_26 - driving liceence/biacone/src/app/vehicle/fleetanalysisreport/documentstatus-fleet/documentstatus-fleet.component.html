@@ -1,0 +1,214 @@
+<div class="container-fluid">
+    <div class="page-content" id="pcontent" style=" height: 680px !important;">
+        <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+        <div class="page-content-container">
+            <div>
+                <div class="page-content-col" id="page-col">
+                    <br>
+                    <h3> <b>Documents status</b></h3>
+                    <div class="row">
+                        <!-- <div class="col-md-2">
+                        </div><br> -->
+                        <div class="col-md-12">
+                            <!-- BEGIN EXAMPLE TABLE PORTLET-->
+                            <div class="portlet light bordered" id="bordered"
+                                style="padding: 0px 0px 0px 0px !important;">
+                                <div class="portlet-title">
+
+                                    <div class="portlet-body" id="portlet-body">
+
+
+                                        <div class="row" style="padding: 0px 0px;">
+                                            <div class="col-md-12" id="col">
+                                                <div class="col-md-6">
+                                                    <div class="col-md-12" id="col">
+                                                        <div class="col-lg-6">
+                                                            <label class="control-label">
+                                                                <b>Vendor Name
+                                                                </b></label>
+                                                        </div>
+                                                        <div class="col-lg-6">
+                                                            <select class="form-control" name="delivery"
+                                                                [(ngModel)]="VendorId">
+                                                                <option value="">Select</option>
+                                                                <option value="0">All</option>
+                                                                <option *ngFor="let bus of vendorbuslst"
+                                                                    [value]="bus.contractorId">
+                                                                    {{bus.firmName}}</option>
+
+                                                            </select>
+                                                        </div>
+
+                                                    </div>
+                                                    <div style="height: 48px;"></div>
+                                                    <div class="col-md-12" id="col">
+                                                        <div class="col-lg-6">
+                                                            <label class="control-label">
+                                                                <b>Expiry in Next
+                                                                </b></label>
+                                                        </div>
+                                                        <div class="col-lg-6">
+                                                            <select class="form-control" name="delivery"
+                                                                [(ngModel)]="expiresDays">
+                                                                <option value=""> Select</option>
+                                                                <option value="0"> All</option>
+                                                                <option value="7">Next 7 Days</option>
+                                                                <option value="10">Next 10 Days</option>
+                                                                <option value="15">Next 15 Days</option>
+                                                                <option value="20">Next 20 Days</option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                    <div style="height: 48px;"></div>
+                                                    <div class="col-md-12" id="col">
+                                                        <div class="col-lg-6">
+                                                            <label class="control-label">
+                                                                <b>Document Type
+                                                                </b></label>
+                                                        </div>
+                                                        <div class="col-lg-6">
+                                                            <select class="form-control" name="delivery"
+                                                                [(ngModel)]="documentType">
+                                                                <option *ngFor="let type of documentTypelst"
+                                                                    value="{{type.id}}">{{type.name}}</option>
+                                                            </select>
+                                                        </div>
+
+                                                    </div>
+                                                    <div style="height: 48px;"></div>
+                                                    <!-- <div class="col-md-12" id="col">
+                                                <div class="col-lg-6">
+                                                    <div class="input-group input-small date date-picker" data-date-format="dd-mm-yyyy" >
+                                                        <input type="text" class="form-control" placeholder="From Date" readonly>
+                                                        <span class="input-group-btn">
+                                                            <button class="btn default" type="button">
+                                                                <i class="fa fa-calendar"></i>
+                                                            </button>
+                                                        </span> 
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-6">
+                                                    <div class="input-group input-small date date-picker" data-date-format="dd-mm-yyyy" >
+                                                        <input type="text" class="form-control" placeholder="To Date" readonly>
+                                                        <span class="input-group-btn">
+                                                            <button class="btn default" type="button">
+                                                                <i class="fa fa-calendar"></i>
+                                                            </button>
+                                                        </span> 
+                                                    </div>
+                                                </div>
+                                            </div> -->
+
+                                                    <!-- <div class="col-md-12" id="col">
+
+                                                <div class="col-lg-6">
+                                                    <label><b>From Date</b></label>
+                                                    <input type="date" class="form-control" [(ngModel)]="fromDate">
+                                                </div>
+                                                <div class="col-lg-6">
+                                                    <label><b>To Date</b></label>
+                                                    <input type="date" class="form-control" [(ngModel)]="todate">
+                                                </div>
+
+                                            </div> -->
+                                                    <div class="col-lg-12" id="col"
+                                                        style="margin-top: 10px;margin-left: -15px;">
+                                                        <a class="btn btn-primary btn-wide1 allbutton pull-right"
+                                                            (click)="GetDocumentStatus()">Submit</a>
+
+                                                    </div>
+                                                </div>
+
+                                                <!-- <div class="col-md-12" id="col">
+                                                <div class="col-lg-6">
+                                                    <label class="control-label">
+                                                    <b>To Date
+                                                    </b></label>
+                                                </div>
+                                                <div class="col-lg-6">
+                                                     <input type="date" class="form-control">
+                                                </div>
+                                             
+                                            </div>   -->
+                                                <div class="col-md-6">
+                                                    <div class="col-md-12" style="overflow-y: auto; min-height:400px;">
+                                                        <div *ngFor="let documentlst of documentstatuslst;">
+                                                            <div *ngIf="documentlst.vehicleDocumentDetails.length>0">
+                                                                <div class="col-md-12"
+                                                                    style="margin-top: 5px !important;">
+                                                                    <div class="col-lg-6">
+                                                                        <label class="control-label">
+                                                                            <b>Vendor Name
+                                                                            </b></label>
+                                                                    </div>
+                                                                    <div class="col-lg-6">
+                                                                        <label class="control-label"
+                                                                            style="float: left;">
+                                                                            <b>{{documentlst.vendorName}}
+                                                                            </b></label>
+                                                                    </div>
+
+                                                                </div>
+                                                                <div class="col-md-12">
+                                                                    <table
+                                                                        class="table table-bordered table-hover text-center dt-responsive">
+                                                                        <thead>
+                                                                            <tr>
+                                                                                <th class="text-center" id="sn">S.No
+                                                                                </th>
+                                                                                <th class="text-center">Vehicle&nbsp;No
+                                                                                </th>
+                                                                                <th class="text-center">Unit
+                                                                                </th>
+                                                                                <th class="text-center">Document Type
+                                                                                </th>
+                                                                                <th class="text-center">
+                                                                                    To&nbsp;Expire&nbsp;on
+                                                                                </th>
+                                                                                <th class="text-center">Remarks </th>
+
+                                                                            </tr>
+
+                                                                        </thead>
+
+                                                                        <tbody>
+                                                                            <tr
+                                                                                *ngFor="let detail of documentlst.vehicleDocumentDetails;let i=index">
+
+                                                                                <td>{{i+1}}</td>
+                                                                                <td>{{detail.vehicleRegNo}}</td>
+                
+                                                                                <td>{{GetUnitCode(detail.unitId)}} 
+                                                                                </td>
+                                                                                <td>{{getdocumentType()}} 
+                                                                                </td>
+                                                                                <td>{{detail.expiresOn}} &nbsp; Days
+                                                                                </td>
+                                                                                <td>{{detail.remarks}}</td>
+
+                                                                            </tr>
+
+
+                                                                        </tbody>
+                                                                    </table>
+
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- <div class="col-md-2">
+
+                        </div> -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

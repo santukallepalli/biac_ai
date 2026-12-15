@@ -1,0 +1,345 @@
+<div class="container-fluid">
+
+                   
+    <div class="page-content" id="pcontent" 
+    style="padding-bottom: 0px; margin-bottom: 0px; padding-left: 150px; height: auto !important;">
+    
+    
+         <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+        <div class="page-content-container" style="margin-top:30px;">
+             
+          <span style="color: red; font-size: 14px;"> <b>Note:</b> Based on vehicle type not mandatory all vehicle parameters.</span> 
+            <div class="pull-right">
+                <a class="btn btn-primary1" (click)="back()">Back</a>
+            </div>     
+            <ul class="nav nav-pills" role="tablist" 
+            style="margin-top: 8px; background-color: #79050f;width: 1241px;border-radius: 0px 0px 20px 0px !important;">
+                <li class="nav-item active " >
+                  <a class="nav-link " data-toggle="pill" href="#interior">Registration</a>
+                </li>
+                <li class="nav-item ">
+                  <a class="nav-link" data-toggle="pill" href="#mechanical">Pollution Certificate</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-toggle="pill" href="#insu">Insurance </a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" data-toggle="pill" href="#exterior">Fitness </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-toggle="pill" href="#spares">Permit </a>
+                  </li>
+                  <li class="nav-item">
+                    <a class="nav-link" data-toggle="pill" href="#lights">Road Tax</a>
+                  </li>
+                  <li class="nav-item">
+                    <a class="nav-link" data-toggle="pill" href="#others">Others</a>
+                  </li>
+                  <li class="nav-item">
+                    <a class="nav-link" data-toggle="pill" href="#applypass">Apply Pass</a>
+                  </li>
+                  
+            </ul>
+             
+                <!--Tab-Content-->
+                <div class="tab-content">
+                     <!--interior-->
+                    <div id="interior" class="tab-pane in active">
+                         
+                        <div class="col-md-10">
+                            <div class="portlet light portlet-fit portlet-form bordered" style="margin-top: 0px !important;">
+                                <div class="portlet-body">
+                                    <div class="form-body">
+                                     
+                                         <h5 class="text-left" style="margin-left: 5px;padding : 5px !important; margin-top:5px !important;font-weight: bold;">Vehicle Registration
+                                        <span style="float: right;">Name:&nbsp;  {{firmName}}</span>
+                                        </h5>
+                                        
+
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-10">
+                            <div class="portlet light portlet-fit portlet-form bordered" style="margin-top: 0px !important;">
+                                <div class="portlet-body">
+                                   <app-vehicleregistration-form></app-vehicleregistration-form>
+                                
+                                </div>
+                            
+                            </div>
+                        </div>
+                     
+                        <div class="col-md-10">
+                            <div class="portlet light portlet-fit portlet-form" style="margin-top: 30px !important;">
+                                <div class="portlet-body">
+                                   <app-vehicleregistration-list></app-vehicleregistration-list>
+                                
+                                </div>
+                            
+                            </div>
+                        </div>
+                      
+
+                     </div>
+                     <!--interior-->
+
+                     <!--mechanical-->
+                    <div id="mechanical" class="tab-pane in" style="padding:0px; margin-left:-13px !important">
+
+
+                        <div class="col-md-10">
+                            <div class="portlet light portlet-fit portlet-form bordered" style="margin-top: 0px !important;">
+                                <div class="portlet-body">
+                                    <div class="form-body">
+                                     
+                                         <h5 class="text-left" style="margin-left: 5px;padding : 5px !important; margin-top:5px !important;font-weight: bold;">Pollution Certificate
+                                         <span style="float: right;">Name:&nbsp;  {{firmName}}</span>
+                                        </h5>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-10">
+                            <div class="portlet light portlet-fit portlet-form bordered" style="margin-top: 0px !important;">
+                                <div class="portlet-body">
+                                    <app-pollutioncertificate-form></app-pollutioncertificate-form>
+                                
+                                </div>
+                            
+                            </div>
+                        </div>
+                       
+                        <div class="col-md-10">
+                            <div class="portlet light portlet-fit portlet-form" style="margin-top: 30px !important;">
+                                <div class="portlet-body">
+                                    <app-pollutioncertificate-list></app-pollutioncertificate-list>
+                                
+                                </div>
+                            
+                            </div>
+                        </div>
+                        </div>
+                       
+                     <!--mechanical-->
+
+
+                      <!--Exterior-->
+                    <div id="insu" class="tab-pane in" style="padding:0px; margin-left:-13px !important">
+                         
+                        <div class="col-md-10">
+                            <div class="portlet light portlet-fit portlet-form bordered" style="margin-top: 0px !important;">
+                                <div class="portlet-body">
+                                    <div class="form-body">
+                                        <h5 class="text-left" style="margin-left: 5px;padding : 5px !important; margin-top:5px !important;font-weight: bold;">Vehicle Insurance
+                                        <span style="float: right;">Name:&nbsp;  {{firmName}}</span>
+                                    </h5>        
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-10">
+                            <div class="portlet light portlet-fit portlet-form bordered" style="margin-top: 0px !important;">
+                                <div class="portlet-body" >
+                                   <app-vehicleinsurance-form></app-vehicleinsurance-form>
+                                </div>
+                            
+                            </div>
+                        </div>
+                      
+                        <div class="col-md-10">
+                            <div class="portlet light portlet-fit portlet-form" style="margin-top: 30px !important;">
+                                <div class="portlet-body">
+                                   <app-vehicleinsurance-list></app-vehicleinsurance-list>
+                                </div>
+                            
+                            </div>
+                        </div>
+
+                     </div>
+                     <!--interior-->
+
+
+
+                       <!--Exterior-->
+                    <div id="exterior" class="tab-pane in" style="padding:0px; margin-left:-13px !important">
+                         
+                        <div class="col-md-10">
+                            <div class="portlet light portlet-fit portlet-form bordered" style="margin-top: 0px !important;">
+                                <div class="portlet-body">
+                                    <div class="form-body">
+                                        <h5 class="text-left" style="margin-left: 5px;padding : 5px !important; margin-top:5px !important;font-weight: bold;">Vehicle Fitness
+                                            <span style="float: right;">Name:&nbsp;  {{firmName}}</span>  
+                                        </h5>     
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-10">
+                            <div class="portlet light portlet-fit portlet-form bordered" style="margin-top: 0px !important;">
+                                <div class="portlet-body" >
+                                   <app-vehiclefitness-form></app-vehiclefitness-form>
+                                </div>
+                            
+                            </div>
+                        </div>
+                      
+                        <div class="col-md-10">
+                            <div class="portlet light portlet-fit portlet-form" style="margin-top: 30px !important;">
+                                <div class="portlet-body">
+                                   <app-vehiclefitness-list></app-vehiclefitness-list>
+                                </div>
+                            
+                            </div>
+                        </div>
+
+                     </div>
+                     <!--interior-->
+
+
+
+                     <!--Spares -->
+                    <div id="spares" class="tab-pane in">
+                         
+                        <div class="col-md-10">
+                            <div class="portlet light portlet-fit portlet-form bordered" style="margin-top: 0px !important;">
+                                <div class="portlet-body">
+                                    <div class="form-body">
+                                         
+
+                                        <h5 class="text-left" style="margin-left: 5px;padding : 5px !important; margin-top:5px !important;font-weight: bold;">Vehicle Permit
+                                            <span style="float: right;">Name:&nbsp;  {{firmName}}</span>     
+                                        </h5> 
+
+
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-10">
+                            <div class="portlet light portlet-fit portlet-form bordered" style="margin-top: 0px !important;">
+                                <div class="portlet-body" >
+                                   <app-vehiclepermit-form></app-vehiclepermit-form>
+                                </div>
+                            
+                            </div>
+                        </div>
+                     
+                        <div class="col-md-10">
+                            <div class="portlet light portlet-fit portlet-form" style="margin-top: 30px !important;">
+                                <div class="portlet-body">
+                                   <app-vehiclepermit-list></app-vehiclepermit-list>
+                                </div>
+                            
+                            </div>
+                        </div>
+                     </div>
+                     <!--Spares -->
+
+                     <!--Light -->
+                    <div id="lights" class="tab-pane in">
+                         
+                        <div class="col-md-10">
+                            <div class="portlet light portlet-fit portlet-form bordered" style="margin-top: 0px !important;">
+                                <div class="portlet-body">
+                                    <div class="form-body">                                        
+                                        <h5 class="text-left" style="margin-left: 5px;padding : 5px !important; margin-top:5px !important;font-weight: bold;">Road Tax                                        
+                                            <span style="float: right;">Name:&nbsp;  {{firmName}}</span>
+                                        </h5> 
+                                        </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-10">
+                            <div class="portlet light portlet-fit portlet-form bordered" style="margin-top: 0px !important;">
+                                <div class="portlet-body" >
+                                   <app-roadtax-form></app-roadtax-form>
+                                </div>
+                            
+                            </div>
+                        </div>
+                      
+                        <div class="col-md-10">
+                            <div class="portlet light portlet-fit portlet-form" style="margin-top: 30px !important;">
+                                <div class="portlet-body" >
+                                   <app-roadtax-list></app-roadtax-list>
+                                </div>
+                            
+                            </div>
+                        </div>
+                     </div>
+                     <!--Light -->
+                     <div id="others" class="tab-pane in">
+                         
+                        <div class="col-md-10">
+                            <div class="portlet light portlet-fit portlet-form bordered" style="margin-top: 0px !important;">
+                                <div class="portlet-body">
+                                    <div class="form-body">                                        
+                                        <h5 class="text-left" style="margin-left: 5px;padding : 5px !important; margin-top:5px !important;font-weight: bold;">Vehicel Others                                    
+                                            <span style="float: right;">Name:&nbsp;  {{firmName}}</span>
+                                        </h5> 
+                                        </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-10">
+                            <div class="portlet light portlet-fit portlet-form bordered" style="margin-top: 0px !important;">
+                                <div class="portlet-body" >
+                                   <app-vehicleothers-form></app-vehicleothers-form>
+                                </div>
+                            
+                            </div>
+                        </div>
+                       
+                        <div class="col-md-10">
+                            <div class="portlet light portlet-fit portlet-form" style="margin-top: 30px !important;">
+                                <div class="portlet-body" >
+                                   <app-vehicleothers-list></app-vehicleothers-list>
+                                </div>
+                            
+                            </div>
+                        </div>
+                     </div>
+                     <div id="applypass" class="tab-pane in">
+                         
+                        <div class="col-md-10">
+                            <div class="portlet light portlet-fit portlet-form bordered" style="margin-top: 0px !important;">
+                                <div class="portlet-body">
+                                    <div class="form-body">                                        
+                                        <h5 class="text-left" style="margin-left: 5px;padding : 5px !important; margin-top:5px !important;font-weight: bold;">Apply Pass                                 
+                                            <span style="float: right;">Name:&nbsp;  {{firmName}}</span>
+                                        </h5> 
+                                        </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-10">
+                            <div class="portlet light portlet-fit portlet-form bordered" style="margin-top: 0px !important;">
+                                <div class="portlet-body" >
+                                   <app-vehicleapplypass></app-vehicleapplypass>
+                                </div>
+                            
+                            </div>
+                        </div>
+                     </div>
+                </div>
+                <!--Tab-Content-->
+         </div>
+         
+
+        
+
+    </div>
+
+    
+</div>

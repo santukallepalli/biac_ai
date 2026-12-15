@@ -1,0 +1,72 @@
+tr{
+    color: #fff !important;
+  }
+  .bg-primary{
+    background-color: #337ab7 !important;
+    color: #fff !important;
+  
+  }
+  
+  h3, h4{
+    line-height: 40px;
+    
+  }
+  td{
+    padding: 2px !important;
+    /* margin: 5px !important; */
+  }
+  /* h3{
+    color: #fff;
+  } */
+  
+  /* new css */
+  
+  td{
+    font-size: 9px !important;
+  } 
+  h4,th {
+  font-size: 12px !important;}
+  
+  h4{
+  padding: 0px !important;
+  margin: 0px !important;
+  
+  }
+  .page-header .navbar-collapse {
+  margin-top: 74px !important;}
+  .btn-primary {
+    background-attachment:fixed;
+    background: linear-gradient(#3e779d, #65a9d7) !important;
+  }
+  .fa-print, 
+          .fa-file-pdf-o,
+          .fa-file-excel-o,
+          .fa-expand
+          {
+              font-size: 22px;
+              color: rgb(255, 255, 255);
+              padding-left:10px ;
+              margin-top: 10px;
+              background-color: #337ab7;
+              height: 40px;
+              width: 40px;
+              border-radius: 50%;
+              padding-top: 12px;
+              cursor: pointer;
+          }
+
+          .dt-buttons {
+            margin-top: -500px !important;
+          }
+          #DataTables_Table_1_filter{
+            margin-right: 52px !important;
+          }
+          
+          ::ng-deep .dataTables_filter{
+            float: left !important;
+          }
+          .disableclass{
+            pointer-events: none; cursor: not-allowed; 
+          }
+          
+            

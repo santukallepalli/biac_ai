@@ -1,0 +1,216 @@
+<div class="container-fluid">
+    <div class="page-content" id="pcontent" style="min-height: 218px;">
+        <p-toast position="center"></p-toast>
+        <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+        <div class="page-content-container"><br>
+            <h3>Application for Security Clearence</h3>
+            <div class="pull-right" style="margin-top: -35px;">
+                <a class="btn btn-primary1" (click)="back()">Back</a>
+            </div>
+
+            <div>
+
+            </div>
+
+        </div>
+        <div class="">
+            <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+            <div class="page-content-container">
+
+                <div class="row">
+                    <!-- BEGIN Row -->
+                    <!-- <h3> Statutory Documents Reports </h3>   -->
+                    <!----GRID-->
+
+
+                    <div class="col-md-12">
+                   
+                        <div class="portlet light bordered">
+
+                            <div class="row" style="padding: 10px; margin-bottom: 10px;">
+
+
+                                <div class="col-lg-3" style="margin-bottom: 10px;">
+                                    <label class="control-label">
+                                        <b>Letter Ref No</b>
+                                    </label>
+                                    <input type="text" class="form-control" [(ngModel)]="letterRefNo">
+                                </div>
+
+                                <div class="col-lg-3" style="margin-bottom: 10px;">
+                                    <label class="control-label">
+                                        <b>Date</b>
+                                    </label>
+                                    <div>
+                                        <input type="date" class="form-control" [min]="minimumDate | date:'yyyy-MM-dd'" placeholder="Select Date" [(ngModel)]="selDate">
+                                       
+                                    </div>
+                                </div>
+
+
+                             
+
+
+
+                                <table class="table table-bordered table-hover text-center dt-responsive "
+                                    style="margin-top: 20px;">
+                                    <thead>
+                                        <tr>
+
+                                            <th id="sn" style="width: 50px !important;">S.No</th>
+
+                                            <th class="text-center">Statutory&nbsp;Requirements</th>
+
+                                            <th class="text-center">Available</th>
+
+                                            <th class="text-center">Upload</th>
+
+                                            <th  class="text-center" >Download</th>
+                                            <th class="text-center">Remarks</th>
+
+                                        </tr>
+
+
+
+
+                                    </thead>
+                                    <tbody>
+
+
+
+                                        <tr>
+
+                                            <td>1.</td>
+                                            <td class="text-left">
+                                                Copy of certificate issue by Registrar of Companies or any other
+                                                central/state govt.authority regestering for similar nature of work
+                                            </td>
+                                            <td class="text-center" style="text-align: center;">
+                                            <span *ngIf="iscOfCertificate">Yes</span>
+                                            <span *ngIf="!iscOfCertificate">No</span>
+                                            </td>
+                                            <td class="text-left">Upload Document
+                                                <input  type="file"   (change)="oncertificatecopyChange($event)"></td>
+                                                <td class="text-left">
+                                                    <span *ngIf="iscOfCertificate"> <a href="{{securityClr.copyOfCertificate}}" target="_blank">download</a></span>
+                                                    <span *ngIf="!iscOfCertificate">no file</span>
+                                                   
+                                                 </td>
+                                            <td></td>
+
+                                        </tr>
+
+                                        <tr>
+
+                                            <td>2.</td>
+                                            <td class="text-left">
+                                                Company's profile giving details of owner/director's employees contact
+                                                addresses ( Registered office /Branch offices) & telephone nos ( format
+                                                C1 as attached ).
+                                            </td>
+                                            <td class="text-center" style="text-align: center;">
+                                                <span *ngIf="iscompanysProfile">Yes</span>
+                                                <span *ngIf="!iscompanysProfile">No</span>
+                                                </td>
+                                            <td class="text-left">Upload Document
+                                                <input  type="file"    (change)="oncompanyprofileChange($event)"></td>
+                                                <td class="text-left">
+                                                    <span *ngIf="iscompanysProfile">  <a href="{{securityClr.companysProfile}}" target="_blank">download</a> </span>
+                                                    <span *ngIf="!iscompanysProfile">no file</span>
+                                                  
+                                                </td>
+                                            <td></td>
+
+                                        </tr>
+
+                                        <tr>
+
+                                            <td>3.</td>
+                                            <td class="text-left">Copy of valid contract /agreement with client</td>
+                                            <td class="text-center" style="text-align: center;">
+                                                <span *ngIf="iscOfValidContract">Yes</span>
+                                                <span *ngIf="!iscOfValidContract">No</span>
+                                                </td>
+                                            <td class="text-left">Upload Document
+                                                <input  type="file"    (change)="onvalidaggrementFileChange($event)"></td>
+                                                <td class="text-left">
+                                                    <span *ngIf="iscOfValidContract"> <a href="{{securityClr.copyOfValidContract}}" target="_blank">download</a> </span>
+                                                    <span *ngIf="!iscOfValidContract">no file</span>
+                                                </td>
+                                            <td></td>
+
+                                        </tr>
+
+                                        <tr>
+
+                                            <td>4.</td>
+                                            <td class="text-left">PF and ESI paying for all contract staff/workers</td>
+                                            <td class="text-center" style="text-align: center;">
+                                                <span *ngIf="ispfAndEsi">Yes</span>
+                                                <span *ngIf="!ispfAndEsi">No</span>
+                                                </td>
+                                            <td class="text-left">Upload Document
+                                                <input  type="file"    (change)="onpfandesidocumentChange($event)"></td>
+                                                <td class="text-left">
+                                                    <span *ngIf="ispfAndEsi"> <a href="{{securityClr.pfAndESIpaying}}" target="_blank">download</a></span>
+                                                    <span *ngIf="!ispfAndEsi">no file</span>
+                                                   
+                                                </td>
+                                            <td></td>
+
+                                        </tr>
+
+                                        <tr>
+
+                                            <td>5.</td>
+                                            <td class="text-left">Any other security clearance from BIAC is obtained
+                                                earlier?</td>
+                                                <td class="text-center" style="text-align: center;">
+                                                    <span *ngIf="isotherSecurity">Yes</span>
+                                                    <span *ngIf="!isotherSecurity">No</span>
+                                                    </td>
+                                            <td class="text-left">Upload Document
+                                                <input  type="file"   (change)="onothersecurityFileChange($event)"></td>
+                                                <td class="text-left">
+                                                    <span *ngIf="isotherSecurity"> <a href="{{securityClr.anyOtherSecurityClearance}}" target="_blank">download</a></span>
+                                                    <span *ngIf="!isotherSecurity">no file</span>
+                                                   
+                                                </td>
+                                            <td></td>
+
+
+
+
+
+                                </table>
+
+
+
+                                <div class="form-inline text-center">
+
+                                    <a class="btn btn-primary1" [ngClass]="[ savebutton ? 'disableclass' : '']"  (click)="UpdateStatus()"><i class="fa fa-save"></i> Save</a>
+
+
+                                    <a  (click)="GotoSecurityApproval()" class="btn btn-info" style="margin-left: 20px;color:white;"><i
+                                            class="fa fa-pencil"></i> Apply</a>
+
+                                    <a class="btn btn-danger" style="margin-left: 20px;color:white;"> <i class="bi bi-arrow-counterclockwise"></i>
+                                        Clear</a>
+                                    <br><br>
+                                </div>
+
+
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+
+            </div>
+
+        </div>
+    </div>
+</div>

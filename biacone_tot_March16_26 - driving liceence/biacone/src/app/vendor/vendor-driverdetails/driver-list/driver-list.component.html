@@ -1,0 +1,92 @@
+<div class="portlet light bordered" style="padding: 40px 10px 70px 10px !important;">
+    <p-toast position="center"></p-toast>
+    <div class="portlet-title">
+        <!-- <h1 style="margin:15px 0 30px; ">List of Visitors</h1>  -->
+
+
+
+        <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger"
+            class="table-responsive table table-bordered table-striped">
+            <thead class="thead-light border-radious">
+                <tr>
+                    <th style="width: 50px !important;text-align: center !important;">S&nbsp;No </th>
+                    <!-- <th style="width: 100px !important;"> Vendor&nbsp;Name</th> -->
+                    <th> Driver&nbsp;Name </th>
+                    <th style="display: none;"> Date&nbsp;of&nbsp;Birth</th>
+                    <th> Phone&nbsp;No</th>
+                    <th style="display: none;"> Village </th>
+                    <th style="display: none;"> Vehicle No </th>
+                    <th style="display: none;"> Designation </th>
+                    <th> ID&nbsp;Proof&nbsp;Type</th>
+                    <th> ID&nbsp;Proof&nbsp;No</th>
+                    <th style="display: none;"> Driver&nbsp;License&nbsp;Validity </th>
+                    <th> Driver&nbsp;License&nbsp;Avaliable </th>
+                    <th style="display: none;"> Gender</th>
+                    <th style="display: none;"> Remarks</th>
+                    <th style="display: none;"> Status</th>
+                    <th> Photo</th>
+                    <th style="width: 56px !important; text-align: center !important;">Status</th>
+                    <th style="width: 84px !important; text-align: center !important;">Action</th>
+                    <th>Apply&nbsp;Pass</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let driverdata of vendordetailslst;let i=index">
+                    <td id="bgstyle" style="width: 50px !important;text-align: center !important;"> {{i+1}} </td>
+                    <!-- <td>{{driverdata.vendorName}}</td> -->
+                    <!-- <td>{{GetVendroName(driverdata.contractorId)}}</td> -->
+                    <td>{{driverdata.driverName}}</td>
+                    <td style="display: none;">{{driverdata.dateOfBirth | date: 'dd-MM-yyyy'}}</td>
+                    <td> {{driverdata.contactNo}}</td>
+                    <td style="display: none;"> {{driverdata.village}}</td>
+                    <td style="display: none;"> {{driverdata.vehicleNo}}</td>
+                    <td style="display: none;"> {{driverdata.designation}}</td>
+                    <td> {{driverdata.iDProofType}}</td>
+                    <td> {{driverdata.iDProofNo}}</td>
+                    <td style="display: none;"> {{driverdata.driverIdLicenseIdAvaliable}}</td>
+                    <td> {{driverdata.driverIdLicenseIdValidity | date: 'dd-MM-yyyy'}}</td>
+                    <td style="display: none;"> {{driverdata.gender}}</td>
+                    <td style="display: none;"> {{driverdata.remarks}}</td>
+                    <td style="display: none;"> {{driverdata.status}}</td>
+                    <td> <span *ngIf="driverdata.photo"> <a href="{{driverdata.photo}}"
+                                target="_blank">download</a></span>
+                        <span *ngIf="!driverdata.photo">download</span>
+                    </td>
+                    <td class="text-center" id="adminth">
+                        <div class="col-3" style="margin-top: 3px !important;">
+                            <p-inputSwitch onLabel="Y" offLabel="N"
+                                (ngModelChange)="vehicleStatus(driverdata,driverdata.status)"
+                                [ngModel]="driverdata.status ==='Active'"></p-inputSwitch>
+                        </div>
+                        <!-- <span *ngIf="driverdata.status=='Active'">
+                                <button class="btn btn-xs btn-success"  (click)="vehicleStatus(driverdata,'InActive')">Active</button>
+                            </span>
+                            <span *ngIf="driverdata.status=='InActive'">
+                                <button class="btn btn-xs btn-danger" (click)="vehicleStatus(driverdata,'Active')">InActive</button>
+                            </span> -->
+                    </td>
+                    <td>
+                        <div class="row">
+                            <div class="col-3">
+                                <button [disabled]="driverdata.editShow"
+                                    class="btn btn-success allbutton fa fa-edit btn-wide"
+                                    (click)="editDriver(driverdata.contractorDriverId)"
+                                    style="height: 30px !important;border-radius: 3px !important;">
+                                    &nbsp;Edit
+                                </button>
+                            </div>
+
+                        </div>
+                    </td>
+                    <td id="bgstyle" style="width: 50px !important;text-align: center !important;">
+                        <span *ngIf="driverdata.showselectOption">
+                            <button (click)="ApplyPass(driverdata)" class="btn btn-primary">Apply Pass</button>
+                        </span>
+                    </td>
+
+                </tr>
+
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,656 @@
+<div class="biac-ai-fab-wrap" [class.biac-ai-fab-wrap-open]="isOpen">
+  <span class="biac-ai-fab-tooltip" *ngIf="!isOpen" aria-hidden="true">
+    Ask BIACONE AI
+  </span>
+
+  <div class="biac-ai-fab-halo" [class.biac-ai-fab-halo-open]="isOpen" aria-hidden="true"></div>
+
+  <button
+    type="button"
+    class="biac-ai-launcher biac-ai-fab"
+    [class.biac-ai-launcher-open]="isOpen"
+    [class.biac-ai-launcher-branded]="!brandLogoFailed"
+    (click)="toggleOpen()"
+    [attr.aria-label]="isOpen ? 'Close BIACONE AI Assistant' : 'Open BIACONE AI Assistant'"
+    [attr.aria-expanded]="isOpen"
+    title="BIACONE AI Assistant">
+    <!-- Brandix 3D molecule logo when closed (with spark SVG fallback) -->
+    <span
+      class="biac-ai-fab-logo-wrap"
+      [class.biac-ai-fab-logo-wrap-hidden]="isOpen"
+      *ngIf="!brandLogoFailed">
+      <img
+        src="assets/images/brandix-molecule-logo.png"
+        alt="BIACONE AI Assistant"
+        class="biac-ai-fab-logo"
+        draggable="false"
+        (error)="brandLogoFailed = true">
+    </span>
+    <svg
+      *ngIf="brandLogoFailed"
+      class="biac-ai-fab-svg biac-ai-fab-svg-spark"
+      [class.biac-ai-fab-svg-hidden]="isOpen"
+      viewBox="0 0 24 24"
+      width="26"
+      height="26"
+      fill="none"
+      aria-hidden="true">
+      <path
+        d="M12 2.2L14.35 8.65L20.8 11L14.35 13.35L12 19.8L9.65 13.35L3.2 11L9.65 8.65L12 2.2Z"
+        fill="currentColor" />
+      <path
+        d="M19.2 3.2L20 5.4L22.2 6.2L20 7L19.2 9.2L18.4 7L16.2 6.2L18.4 5.4L19.2 3.2Z"
+        fill="currentColor" />
+    </svg>
+
+    <!-- Close X icon (morphs in when open) -->
+    <svg
+      class="biac-ai-fab-svg biac-ai-fab-svg-close"
+      [class.biac-ai-fab-svg-hidden]="!isOpen"
+      viewBox="0 0 24 24"
+      width="22"
+      height="22"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.3"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true">
+      <line x1="18" y1="6" x2="6" y2="18"></line>
+      <line x1="6" y1="6" x2="18" y2="18"></line>
+    </svg>
+  </button>
+</div>
+
+<div
+  class="biac-ai-panel"
+  *ngIf="isOpen"
+  [class.biac-ai-panel-expanded]="isExpanded"
+  role="dialog"
+  aria-label="BIACONE AI Assistant">
+  <div class="biac-ai-header">
+    <div class="biac-ai-header-aurora" aria-hidden="true"></div>
+
+    <div class="biac-ai-header-left">
+      <div class="biac-ai-header-emblem" [class.biac-ai-header-emblem-branded]="!brandLogoFailed" aria-hidden="true">
+        <span class="biac-ai-header-logo-wrap">
+          <img
+            src="assets/images/brandix-molecule-logo.png"
+            alt="Brandix AI"
+            class="biac-ai-header-logo"
+            draggable="false"
+            *ngIf="!brandLogoFailed"
+            (error)="brandLogoFailed = true">
+          <svg *ngIf="brandLogoFailed" viewBox="0 0 24 24" width="18" height="18" fill="none">
+            <path
+              d="M12 2.8L14.2 8.8L20.2 11L14.2 13.2L12 19.2L9.8 13.2L3.8 11L9.8 8.8L12 2.8Z"
+              fill="currentColor" />
+          </svg>
+        </span>
+        <span class="biac-ai-status-dot"></span>
+      </div>
+
+      <div class="biac-ai-header-title-group">
+        <span class="biac-ai-title">BIACONE AI Assistant</span>
+        <span class="biac-ai-subtitle">Operational Intelligence &bull; Super Admin</span>
+      </div>
+    </div>
+
+    <div class="biac-ai-header-actions">
+      <button
+        type="button"
+        class="biac-ai-icon-btn"
+        (click)="toggleExpand()"
+        [title]="isExpanded ? 'Compact view' : 'Expand view'"
+        [attr.aria-label]="isExpanded ? 'Compact view' : 'Expand view'">
+        <svg
+          *ngIf="!isExpanded"
+          viewBox="0 0 24 24"
+          width="15"
+          height="15"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true">
+          <polyline points="15 3 21 3 21 9"></polyline>
+          <polyline points="9 21 3 21 3 15"></polyline>
+          <line x1="21" y1="3" x2="14" y2="10"></line>
+          <line x1="3" y1="21" x2="10" y2="14"></line>
+        </svg>
+        <svg
+          *ngIf="isExpanded"
+          viewBox="0 0 24 24"
+          width="15"
+          height="15"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true">
+          <polyline points="4 14 10 14 10 20"></polyline>
+          <polyline points="20 10 14 10 14 4"></polyline>
+          <line x1="14" y1="10" x2="21" y2="3"></line>
+          <line x1="3" y1="21" x2="10" y2="14"></line>
+        </svg>
+      </button>
+
+      <button
+        *ngIf="!showHeroWelcome && !confirmClearPending"
+        type="button"
+        class="biac-ai-icon-btn"
+        (click)="onClearButtonClick()"
+        title="Clear chat"
+        aria-label="Clear chat">
+        <svg
+          viewBox="0 0 24 24"
+          width="15"
+          height="15"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+          <path d="M10 11v6"></path>
+          <path d="M14 11v6"></path>
+          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+        </svg>
+      </button>
+
+      <button
+        *ngIf="!showHeroWelcome && confirmClearPending"
+        type="button"
+        class="biac-ai-clear-confirm"
+        (click)="onClearButtonClick()"
+        title="Click again to clear conversation"
+        aria-label="Confirm clear chat">
+        Clear?
+      </button>
+
+      <button
+        type="button"
+        class="biac-ai-icon-btn"
+        (click)="toggleOpen()"
+        title="Close (Esc)"
+        aria-label="Close BIACONE AI Assistant">
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="biac-ai-sr-only" aria-live="polite" aria-atomic="true">{{ liveAnnouncement }}</div>
+
+  <div class="biac-ai-messages" #messagesContainer (scroll)="onMessagesScroll()">
+    <!-- Animated Hero Welcome Screen -->
+    <div class="biac-ai-hero" *ngIf="showHeroWelcome">
+      <div class="biac-ai-hero-orb-wrap">
+        <span class="biac-ai-hero-ring biac-ai-hero-ring-1" aria-hidden="true"></span>
+        <span class="biac-ai-hero-ring biac-ai-hero-ring-2" aria-hidden="true"></span>
+        <div class="biac-ai-hero-orb" [class.biac-ai-hero-orb-branded]="!heroLogoFailed">
+          <img
+            src="assets/images/deo-apps-logo.png"
+            alt="Deo Apps"
+            class="biac-ai-hero-logo"
+            draggable="false"
+            *ngIf="!heroLogoFailed"
+            (error)="heroLogoFailed = true">
+          <svg *ngIf="heroLogoFailed" viewBox="0 0 24 24" width="26" height="26" fill="none" aria-hidden="true">
+            <path
+              d="M12 2.2L14.35 8.65L20.8 11L14.35 13.35L12 19.8L9.65 13.35L3.2 11L9.65 8.65L12 2.2Z"
+              fill="currentColor" />
+            <path
+              d="M19.2 3.2L20 5.4L22.2 6.2L20 7L19.2 9.2L18.4 7L16.2 6.2L18.4 5.4L19.2 3.2Z"
+              fill="currentColor" />
+          </svg>
+        </div>
+      </div>
+
+      <h4 class="biac-ai-hero-title">Welcome to BIACONE AI</h4>
+      <p class="biac-ai-hero-subtitle">
+        Instant insights across Units, Visitors, Passes, Vendors, Fleet &amp; Bus Shifts.
+      </p>
+
+      <div class="biac-ai-quick-header">
+        <span class="biac-ai-quick-heading">Suggested questions</span>
+        <button
+          type="button"
+          class="biac-ai-refresh-btn"
+          (click)="refreshQuickStartPrompts(true)"
+          [disabled]="isLoading"
+          title="Show 4 new operational questions"
+          aria-label="Show 4 new suggested questions">
+          <svg
+            class="biac-ai-refresh-icon"
+            viewBox="0 0 24 24"
+            width="12"
+            height="12"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+          <span>New ideas</span>
+        </button>
+      </div>
+
+      <div class="biac-ai-quick-grid">
+        <button
+          type="button"
+          class="biac-ai-quick-card"
+          *ngFor="let item of quickStartPrompts; let i = index; trackBy: trackByPrompt"
+          [ngClass]="'biac-ai-quick-card-' + i"
+          [disabled]="isLoading"
+          (click)="sendSuggestedPrompt(item.prompt)">
+          <div class="biac-ai-quick-top">
+            <span class="biac-ai-quick-icon" [ngSwitch]="item.icon" aria-hidden="true">
+              <!-- Vendors -->
+              <svg
+                *ngSwitchCase="'vendors'"
+                viewBox="0 0 24 24"
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="8.5" cy="7" r="4"></circle>
+                <polyline points="17 11 19 13 23 9"></polyline>
+              </svg>
+              <!-- Bus Shifts -->
+              <svg
+                *ngSwitchCase="'routes'"
+                viewBox="0 0 24 24"
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="13" rx="3"></rect>
+                <path d="M3 11h18"></path>
+                <circle cx="7.5" cy="17.5" r="1.5"></circle>
+                <circle cx="16.5" cy="17.5" r="1.5"></circle>
+                <path d="M5 19v2"></path>
+                <path d="M19 19v2"></path>
+              </svg>
+              <!-- Visitors -->
+              <svg
+                *ngSwitchCase="'visitors'"
+                viewBox="0 0 24 24"
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              <!-- Gate Passes -->
+              <svg
+                *ngSwitchCase="'gates'"
+                viewBox="0 0 24 24"
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <polyline points="12 7 12 12 15.5 14"></polyline>
+              </svg>
+              <!-- Fleet -->
+              <svg
+                *ngSwitchCase="'fleet'"
+                viewBox="0 0 24 24"
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <polyline points="9 12 11 14 15 10"></polyline>
+              </svg>
+              <!-- Units -->
+              <svg
+                *ngSwitchDefault
+                viewBox="0 0 24 24"
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+              </svg>
+            </span>
+
+            <span class="biac-ai-quick-tag">{{ item.category }}</span>
+
+            <svg
+              class="biac-ai-quick-arrow"
+              viewBox="0 0 24 24"
+              width="13"
+              height="13"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </div>
+
+          <div class="biac-ai-quick-title">{{ item.title }}</div>
+          <div class="biac-ai-quick-sub">{{ item.description }}</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Message Stream -->
+    <div
+      class="biac-ai-message-row"
+      *ngFor="let msg of messages; let i = index; trackBy: trackByMessage"
+      [attr.data-msg-index]="i"
+      [ngClass]="msg.role === 'user' ? 'biac-ai-message-row-user' : 'biac-ai-message-row-assistant'">
+
+      <!-- User message -->
+      <div class="biac-ai-msg-col biac-ai-msg-col-user" *ngIf="msg.role === 'user'">
+        <div class="biac-ai-bubble biac-ai-bubble-user">
+          <div class="biac-ai-bubble-text">{{ msg.content }}</div>
+        </div>
+        <div class="biac-ai-actions-row biac-ai-actions-row-user">
+          <span class="biac-ai-time">{{ msg.timestamp | date:'shortTime' }}</span>
+        </div>
+      </div>
+
+      <!-- Assistant / Error message -->
+      <div class="biac-ai-assistant-wrap" *ngIf="msg.role === 'assistant'">
+        <div class="biac-ai-avatar" [class.biac-ai-avatar-error]="msg.isError" aria-hidden="true">
+          <svg *ngIf="!msg.isError" viewBox="0 0 24 24" width="14" height="14" fill="none">
+            <path
+              d="M12 2.8L14.2 8.8L20.2 11L14.2 13.2L12 19.2L9.8 13.2L3.8 11L9.8 8.8L12 2.8Z"
+              fill="currentColor" />
+          </svg>
+          <svg
+            *ngIf="msg.isError"
+            viewBox="0 0 24 24"
+            width="14"
+            height="14"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.1"
+            stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </div>
+
+        <div class="biac-ai-msg-col">
+          <div
+            class="biac-ai-bubble"
+            [class.biac-ai-bubble-streaming]="msg.isStreaming"
+            [ngClass]="msg.isError ? 'biac-ai-bubble-error' : 'biac-ai-bubble-assistant'">
+            <div
+              class="biac-ai-md"
+              *ngIf="!msg.isError; else errorMessageTpl"
+              [innerHTML]="getRenderedMessageHtml(msg)"></div>
+            <span
+              class="biac-ai-stream-cursor"
+              *ngIf="!msg.isError && msg.isStreaming"
+              aria-hidden="true"></span>
+            <ng-template #errorMessageTpl>
+              <div class="biac-ai-error-body">
+                <svg
+                  class="biac-ai-error-icon"
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="8" x2="12" y2="12"></line>
+                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <div class="biac-ai-bubble-text">{{ msg.content }}</div>
+              </div>
+            </ng-template>
+          </div>
+
+          <div class="biac-ai-actions-row">
+            <span class="biac-ai-time">{{ msg.timestamp | date:'shortTime' }}</span>
+
+            <button
+              *ngIf="!msg.isError && msg.isStreaming"
+              type="button"
+              class="biac-ai-skip-btn"
+              (click)="finishActiveStream()"
+              title="Show full response immediately"
+              aria-label="Show full response immediately">
+              <span>Show all</span>
+            </button>
+
+            <button
+              *ngIf="!msg.isError && !msg.isStreaming && !msg.isStatus"
+              type="button"
+              class="biac-ai-action-pill biac-ai-copy-btn"
+              [class.biac-ai-action-pill-copied]="copiedKey === 'msg-' + i"
+              (click)="copyText(msg.content, 'msg-' + i)"
+              title="Copy response"
+              aria-label="Copy response">
+              <svg
+                *ngIf="copiedKey !== 'msg-' + i"
+                viewBox="0 0 24 24"
+                width="12"
+                height="12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <svg
+                *ngIf="copiedKey === 'msg-' + i"
+                class="biac-ai-check-pop"
+                viewBox="0 0 24 24"
+                width="12"
+                height="12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>{{ copiedKey === 'msg-' + i ? 'Copied!' : 'Copy' }}</span>
+            </button>
+
+            <button
+              *ngIf="msg.isError && msg.failedPrompt"
+              type="button"
+              class="biac-ai-retry-btn"
+              [disabled]="isLoading"
+              (click)="retryPrompt(msg.failedPrompt)"
+              title="Retry question"
+              aria-label="Retry question">
+              <svg
+                viewBox="0 0 24 24"
+                width="11"
+                height="11"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+              <span>Retry</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Multi-Stage Shimmering AI Thinking Loader -->
+    <div class="biac-ai-message-row biac-ai-message-row-assistant" *ngIf="isLoading">
+      <div class="biac-ai-assistant-wrap">
+        <div class="biac-ai-avatar biac-ai-avatar-thinking" aria-hidden="true">
+          <svg class="biac-ai-thinking-spark" viewBox="0 0 24 24" width="15" height="15" fill="none">
+            <path
+              d="M12 2.8L14.2 8.8L20.2 11L14.2 13.2L12 19.2L9.8 13.2L3.8 11L9.8 8.8L12 2.8Z"
+              fill="currentColor" />
+          </svg>
+        </div>
+
+        <div class="biac-ai-msg-col">
+          <div class="biac-ai-bubble biac-ai-thinking-card">
+            <div class="biac-ai-thinking-head">
+              <span class="biac-ai-thinking-status">{{ loadingStageText }}</span>
+              <span class="biac-ai-thinking-step">{{ loadingStageIndex + 1 }}/{{ loadingStages.length }}</span>
+            </div>
+
+            <div class="biac-ai-progress-track" aria-hidden="true">
+              <div class="biac-ai-progress-bar"></div>
+            </div>
+
+            <div class="biac-ai-skel-group" aria-hidden="true">
+              <div class="biac-ai-skel-line biac-ai-skel-line-1"></div>
+              <div class="biac-ai-skel-line biac-ai-skel-line-2"></div>
+              <div class="biac-ai-skel-line biac-ai-skel-line-3"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Scroll-to-Latest Pill -->
+  <button
+    *ngIf="!showHeroWelcome && showScrollToBottom"
+    type="button"
+    class="biac-ai-scroll-latest"
+    (click)="scrollToBottom(true)"
+    aria-label="Scroll to latest messages">
+    <svg
+      viewBox="0 0 24 24"
+      width="12"
+      height="12"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true">
+      <line x1="12" y1="5" x2="12" y2="19"></line>
+      <polyline points="19 12 12 19 5 12"></polyline>
+    </svg>
+    <span>Latest</span>
+  </button>
+
+  <!-- Floating Glass Composer Dock -->
+  <div class="biac-ai-footer">
+    <div class="biac-ai-composer">
+      <textarea
+        #questionTextarea
+        class="biac-ai-textarea"
+        rows="1"
+        [(ngModel)]="questionInput"
+        [disabled]="isLoading"
+        (input)="autoResizeTextarea()"
+        (keydown)="onKeyDown($event)"
+        placeholder="Ask across units, visitors, passes, fleet, or routes..."
+        aria-label="Ask BIACONE AI Assistant"></textarea>
+
+      <button
+        *ngIf="!isLoading"
+        type="button"
+        class="biac-ai-send-btn"
+        (click)="sendQuestion()"
+        [disabled]="!questionInput.trim()"
+        title="Send message"
+        aria-label="Send message">
+        <svg
+          class="biac-ai-send-icon"
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.1"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+
+      <button
+        *ngIf="isLoading"
+        type="button"
+        class="biac-ai-stop-btn"
+        (click)="cancelActiveRequest()"
+        title="Stop generating response"
+        aria-label="Stop generating response">
+        <svg
+          class="biac-ai-stop-icon"
+          viewBox="0 0 24 24"
+          width="14"
+          height="14"
+          fill="currentColor"
+          aria-hidden="true">
+          <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+        </svg>
+      </button>
+    </div>
+    <div class="biac-ai-hint">Enter to send &bull; Shift+Enter for new line</div>
+  </div>
+</div>

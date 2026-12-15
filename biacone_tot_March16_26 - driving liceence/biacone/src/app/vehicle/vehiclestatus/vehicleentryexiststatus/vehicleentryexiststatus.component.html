@@ -1,0 +1,116 @@
+<div class="container-fluid">
+    <div class="page-content" id="pcontent">
+        <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+        <div class="page-content-container" style="margin-top: 35px;">
+            <h3>Vehicle Entry/Exit Status</h3>
+            <div class="pull-right" style="margin-top: -25px;">
+                <a class="btn btn-primary1" (click)="Back()">Back</a>
+            </div>
+
+            <div>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="" style="margin-bottom: -10px !important; padding-left: 0px!important;">
+            <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+            <div class="page-content-container">
+
+                <div class="row">
+                    <!-- BEGIN Row -->
+                    <!-- <h3> Statutory Documents Reports </h3>   -->
+                    <!----GRID-->
+
+                    <div class="col-md-12">
+                        <!-- BEGIN EXAMPLE TABLE PORTLET-->
+                        <div class="portlet light bordered" style="overflow-y: scroll; padding: 0px ;">
+
+                            <div>
+                                <table class="table table-bordered">
+
+                                    <tr>
+                                        <td>
+                                            <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger"
+                                                class="table table-bordered table-hover text-center dt-responsive dataTable no-footer dtr-inline">
+                                                <thead>
+                                                    <tr>
+
+                                                        <th id="sn">S.No</th>
+                                                        <th class="text-center"> Unit </th>
+                                                        <th> Vehicle&nbsp;No </th>
+                                                        <th> Route&nbsp;No </th>
+                                                        <th>{{entryval}}&nbsp;Time</th>
+                                                        <th>Remarks</th>
+                                                    </tr>
+
+
+
+
+                                                </thead>
+                                                <tbody>
+                                                    <tr class="text-center"
+                                                        *ngFor="let item of vehicleentryexistmodel ;let i=index">
+                                                        <td id="bgstyle"> {{i+1}}</td>
+                                                        <td class="text-left">{{item.unitName}}</td>
+                                                        <td>{{item.vehicleNumber}}</td>
+                                                        <td>{{item.routeNo}}</td>
+                                                        <td>{{item.inAndOutTime}}</td>
+                                                        <td>{{item.remarks}}</td>
+                                                    </tr>
+                                                </tbody>
+
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+
+
+                                <!-- </div> -->
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+<ng-template #modal let-modal style="height: auto; width: 100%;">
+    <div class="modal-content" style="border: 3px solid #8cb9f8 !important; width: 850px;">
+        <div>
+            <div class="modal-header modal-header-background text-center">
+                <h4 class="modal-title" style="color: white;"><b>Status Update</b></h4>
+                <label class="close" data-dismiss="modal" aria-label="Close" (click)="modal.close('Save click')">
+                    <span aria-hidden="true"><b style="color: white;">&times;</b></span>
+                </label>
+
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <!-- <div class="col-md-1"></div> -->
+                    <div class="col-md-9">
+                        <div class="col-md-4">
+                            <label>Route No</label>
+                        </div>
+                        <div class="col-md-5">
+                            <input type="text" class="form-control" [(ngModel)]="EntryexistDataModel.routeNo">
+                        </div>
+                    </div>
+                </div><br>
+
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary1" style="font-size: 10px;font-weight: bold;color:white;"
+                    (click)="modal.close('Save click')">Update</button>
+                <button type="button" class="btn btn-danger" (click)="modal.close('Save click')">Close</button>
+            </div>
+        </div>
+
+    </div>
+</ng-template>

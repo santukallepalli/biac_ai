@@ -1,0 +1,188 @@
+<div class="container-fluid">
+    <div class="page-content" id="pcontent">
+        <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+        <div class="page-content-container" style="margin-top:10px;" id="vehicleStatus">
+            <div class="page-content-row">
+                <div class="page-content-col" id="page-col">
+
+                    <div class="row">
+                        <!-- BEGIN Row -->
+                        <h3
+                            style="font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman',  serif; font-size: 20px !important; margin-left: 13px;margin-top:2px !important;color: #000;">
+                            <b>Other Vehicles Movement Status</b>
+                        </h3>
+                        <!----GRID-->
+
+
+                        <div class="col-md-12" style="margin-top: 0px;">
+
+                            <!-- BEGIN EXAMPLE TABLE PORTLET-->
+                            <div class="portlet light bordered">
+                                <div class="portlet-title">
+                                    <!-- <h1 style="margin:15px 0 30px; ">List of Visitors</h1>  -->
+
+                                    <div class="portlet-body">
+                                        <div class="row">
+                                            <div class="col-md-3">
+
+                                      
+                                                <table
+                                                    class="table table-striped table-bordered table-hover dt-responsive">
+                                                    <thead>
+                                                        <tr class="bg-primary">
+                                                        <th colspan="2">Total Vehicles {{entryval}}</th>
+                                                        <th class="text-center">{{totalvehiclecount}}</th>
+                                                    </tr>
+                                                    </thead>
+                                                    <thead>
+                                                        <tr class="text-center bg-primary">
+                                                            <th style="width: 10px !important;">S.no</th>
+                                                            <th> Vehicle </th>
+                                                            <th> {{entryval}} </th>
+                                                        
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr class="text-center"
+                                                            *ngFor="let item of totalvehiclestatus ;let i=index">
+                                                            <td> <b> {{i+1}}</b> </td>
+                                                            <td class="text-left"> <b>{{item.vehicle}}</b> </td>
+                                                            <td> <b>{{item.inoutCount}}</b></td>
+                                                        
+                                                        </tr>
+
+
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            <div class="col-md-9">
+                                                <div class="row">
+                                                    <div style="padding-left: 100PX;">
+
+                                                    </div>
+                                                    <div class="col-mod-1">
+                                                        <label style="padding-top: 5px;">Select&nbsp;Unit&nbsp;&nbsp;</label>
+                                                        </div>
+                                                        <div class="col-mod-2">
+                                                           
+                                                            <select class="form-control" [(ngModel)]="unitId" (change)="getAllData()">
+                                                                <option value="0" class="drop">Select Unit</option>
+                                                                <option *ngFor="let unit of unitList" value="{{unit.id}}">
+                                                                    {{unit.value}}</option>
+                                                            </select>
+                                                        </div>
+                                                    <div class="col-mod-1">
+                                                    <label style="padding-top: 5px;">&nbsp;&nbsp;&nbsp;Date &nbsp;&nbsp;&nbsp;</label>
+                                                    </div>
+                                                    <div class="col-mod-2">
+                                                       
+                                                        <input type="date" class="form-control"
+                                                            [ngModel]="fromDate | date:'yyyy-MM-dd'"
+                                                            (ngModelChange)="fromDate = $event" (blur)="getAllData()"
+                                                            (change)="getAllData()">
+                                                    </div>
+                                                    <div class="col-mod-1">
+                                                        <label style="padding-top: 5px;">&nbsp;&nbsp;Vehicle Type&nbsp;</label>
+                                                        </div>
+                                                    <div class="col-xs-2">
+                                                        <div class="form-group">
+                                                            <select class="form-control" name="delivery"
+                                                                [(ngModel)]="vehicletype" (change)="getAllData()">
+                                                                <!-- <option value="">Select Shift</option> -->
+                                                                <option value="0">--Select--</option>
+                                                                <option *ngFor="let vehicledata of vehicletypelst" value="{{vehicledata.vehicleID}}">
+                                                                    {{vehicledata.vehicleType}}</option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-mod-1">
+                                                        <label style="padding-top: 5px;">&nbsp;&nbsp;&nbsp;Entry&nbsp;&nbsp;&nbsp;</label>
+                                                        </div>
+                                                    <div class="col-xs-2">
+                                                        <div class="form-group">
+                                                            <select class="form-control" name="delivery"
+                                                                [(ngModel)]="entry" (change)="entryChange()">
+                                                                <!-- <option value="">Entry/Exit</option> -->
+                                                                <option value="1">IN</option>
+                                                                <option value="0">OUT</option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                    <!-- <div class="col-md-2 col-xs-2">
+                                                    <button type="button" class="btn btn-sm btn-primary" (click)="getAllData()">Submit</button>
+                                                </div> -->
+
+
+                                                </div>
+
+                                                <!----Entry are Exit Status --->
+
+                                                <br>
+                                                <!-- <div class="row">
+                                                    <div class="col-md-12">
+                                                        <div class="col-lg-11">
+                                                          
+                                                        </div>
+                                                        <div class="col-lg-1">
+                                                            <a (click)="GotoVehicleentryexiststatus()"><i
+                                                                    class="fa fa-expand"></i></a>
+                                                        </div>
+                                                    </div>
+                                                </div> -->
+
+
+                                                <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger"
+                                                    class="table table-striped table-bordered table-hover dt-responsive">
+
+                                                    <thead>
+                                                        <tr class="text-center bg-primary">
+                                                            <th style="width: 10px !important;">S.no</th>
+                                                            <th> Vendor </th>
+                                                            <th> Unit </th>
+                                                            <th> Vehicle&nbsp;Type </th>
+                                                            <th>Vehicle No </th>
+                                                            <!-- <th> {{entryval}} </th> -->
+                                                            <th>{{entryval}}&nbsp; Time </th>
+
+
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr class="text-center"
+                                                            *ngFor="let item of vehicleothersstatuslst ;let i=index">
+                                                            <td id="bgstyle"> <b> {{i+1}}</b> </td>
+                                                            <td class="text-left"><b>{{item.vendor}}</b> </td>
+                                                            <td><b>{{item.unitName}}</b> </td>
+                                                            <td><b>{{item.vehicleType}}</b></td>
+                                                            <td><b>{{item.vehicleNumber}}</b></td>
+                                                            <td><b>{{item.inOutTime}}</b> </td>
+                                                            
+
+                                                        </tr>
+
+                                                    </tbody>
+                                                </table>
+
+                                                <br>
+                                      
+                                            </div>
+                                      
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- END EXAMPLE TABLE PORTLET-->
+                            <!-- BEGIN EXAMPLE TABLE PORTLET-->
+
+                            <!-- END EXAMPLE TABLE PORTLET-->
+                        </div>
+
+                        <!--grid-->
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

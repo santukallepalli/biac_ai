@@ -1,0 +1,44 @@
+export class VendorDriverModel{
+    contractorDriverId:number;
+    contractorId:number;
+    unitID:number;
+    driverName:string;
+    dateOfBirth:string;
+    contactNo:string;
+    iDProofType:string;
+    iDProofNo:string;
+    driverIdLicenseIdAvaliable:string;
+    driverIdLicenseIdValidity:string;
+    driverIdType:string;
+    status:string;
+    photo:string;
+    remarks:string;
+    designation:string;
+    village:string;
+    vehicleNo:string;
+    gender:string;
+}
+export class VendorDriverListModel{
+    contractorDriverId:number;
+    contractorId:number;
+    unitID:number;
+    driverName:string;
+    dateOfBirth:string;
+    contactNo:string;
+    iDProofType:string;
+    iDProofNo:string;
+    driverIdLicenseIdAvaliable:string;
+    driverIdLicenseIdValidity:string;
+    driverIdType:string;
+    status:string;
+    photo:string;
+    remarks:string;
+    designation:string;
+    village:string;
+    vehicleNo:string;
+    selected:boolean;
+    editShow:boolean;
+    showselectOption:boolean;
+    passGenerationId:number;
+    gender:string;
+}

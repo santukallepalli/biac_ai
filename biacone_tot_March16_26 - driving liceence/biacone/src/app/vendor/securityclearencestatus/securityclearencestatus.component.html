@@ -1,0 +1,204 @@
+<div class="container-fluid">
+    <div class="page-content" id="pcontent" style=" height: 680px !important;">
+        <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+        <div class="page-content-container" >
+            <h3>Vendor Security Approval Status</h3>
+            <!-- <div class="pull-right" style="margin-top: -35px;">
+                <a class="btn btn-primary" href="contractor_agency.html">Back</a>
+            </div> -->
+
+            <div>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="" style="margin-bottom: -10px !important; padding-left: 0px!important;">
+            <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+            <div class="page-content-container">
+
+                <div class="row">
+                    <!-- BEGIN Row -->
+                    <!-- <h3> Statutory Documents Reports </h3>   -->
+                    <!----GRID-->
+
+                    <div class="col-md-12">
+                        <!-- BEGIN EXAMPLE TABLE PORTLET-->
+                        <div class="portlet light bordered" id="vendorlst">
+
+                            <div>
+                                <table class="table table-bordered">
+                                    <tr>
+                                        <td>
+                                            <div class="row">
+                                                <!-- <div class="col-md-2">
+                                                    <div class="form-group">
+                                                        <select class="browser-default custom-select" style=" border:0.5px solid grey;" [(ngModel)]="unitId" (change)="performUnit()">
+                                                            <option value="" class="drop">Select Unit</option>
+                                                            <option *ngFor="let unit of organizationUnits" value="{{unit.orgId}}">{{unit.orgCode}}</option>
+                                                        </select>
+                                                    </div>
+                                                </div> -->
+                                             
+                                                <div class="col-md-8">
+                    
+                                                    <div style="border:0.5px solid grey; height: 34px; ">
+                    
+                                                        <div class="form-check-inline action ">
+                                                            <label class="form-check-label" for="check1">Status: </label>
+                                                        </div>
+                    
+                                                        <div class="form-check-inline action">
+                                                            <label class="form-check-label" for="check1">
+                                                                <input type="radio" class="form-check-input statusFilter" (click)="changeStatusFilter($event)" name="status" [(ngModel)]="status" value="All">All
+                                                            </label>
+                                                        </div>
+                                                        <div class="form-check-inline action">
+                                                            <label class="form-check-label" for="check1">
+                                                                <input type="radio" class="form-check-input statusFilter" (click)="changeStatusFilter($event)" name="status" [(ngModel)]="status" value="Pending" checked>Pending
+                                                            </label>
+                                                        </div>
+                                                        <div class="form-check-inline action">
+                                                            <label class="form-check-label" for="check2">
+                                                                <input type="radio" class="form-check-input statusFilter" (click)="changeStatusFilter($event)" [(ngModel)]="status" name="status" value="Approve">Apporoved
+                                                            </label>
+                                                        </div>
+                                                        <div class="form-check-inline action">
+                                                            <label class="form-check-label" for="check2">
+                                                                <input type="radio" class="form-check-input statusFilter" (click)="changeStatusFilter($event)" [(ngModel)]="status" name="status" value="Reject">Rejected
+                                                            </label>
+                                                        </div>
+                                                        <!--<div class="form-check-inline action">
+                                                            <label class="form-check-label" for="check2">
+                                                                <input type="radio" class="form-check-input statusFilter" (click)="changeStatusFilter($event)" [(ngModel)]="status" name="status" value="ACTIVE">Active
+                                                            </label>
+                                                        </div>
+                                                        <div class="form-check-inline action">
+                                                            <label class="form-check-label">
+                                                                <input type="radio" class="form-check-input statusFilter" name="status" [(ngModel)]="status" value="INACTIVE">Inactive
+                                                            </label>
+                                                        </div>-->
+                    
+                    
+                                                    </div>
+                                                </div>
+                    
+                    
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                    <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger"
+                                        class="table table-bordered table-hover text-center dt-responsive dataTable no-footer dtr-inline">
+                                        <thead>
+                                            <tr>
+
+                                                <th id="sn">S.No</th>
+                                                <th class="text-center">Firm&nbsp;Name</th>
+                                                <th class="text-center">Firm&nbsp;Short&nbsp;Name</th>
+                                                <th class="text-center">Person&nbsp;Name</th>
+                                                <th class="text-center">Registered&nbsp;By</th>
+                                                <th class="text-center">Contact&nbsp;No</th>
+                                                <th class="text-center">Firm&nbsp;OF</th>
+                                                <th class="text-center">Licence&nbsp;No</th>
+                                                <th class="text-center">Licence&nbsp;Expiry</th>
+                                                <!-- <th class="text-center">Shift</th> -->
+                                                <th class="text-center">Nature&nbsp;of&nbsp;Vendor&nbsp;Work</th>
+                                                <!-- <th class="text-center">Submission</th> -->
+                                                <th>Security&nbsp;Approval</th>
+                                                <th>Safety&nbsp;Approval</th>
+                                                <th>Admin&nbsp;HOD&nbsp;Approval</th>
+                                                <th class="text-center">Approval</th>
+                                              
+                                            </tr>
+
+
+
+
+                                        </thead>
+                                        <tbody>
+
+                                            <tr *ngFor="let firmdata of firmregdetails;let i=index">
+                                                <td>{{i+1}}</td>
+                                                <td>{{firmdata.firmName}}</td>
+                                                <td>{{firmdata.shortName}}</td>
+                                                <td>{{firmdata.nameOfOwner}}</td>
+                                                <td>{{getOrganization(firmdata.unitID) }} </td>
+                                                <td>{{firmdata.contactNo}}</td>
+                                                <td>{{firmdata.whetherFirmIs}}</td>
+                                                <td>{{firmdata.contractLicenseNo}}</td>
+                                                <td>{{firmdata.contractLicenseExpiryDate |  date: 'dd-MM-yyyy'}}</td>
+                                                <!-- <td>{{firmdata.shiftTimings}}</td> -->
+                                                <td>{{firmdata.natureOfContractWork}}</td>
+                                                <td> <span *ngIf="firmdata.securitySubmission=='Pending'">
+                                                    <a style="color: blue;" (click)="GotoApproval(firmdata.contractorId)">{{firmdata.securitySubmission}}</a>
+                                                </span>
+                                                <!-- <span *ngIf="firmdata.submission=='Not Applied'">
+                                                    <a style="color: blue;" (click)="GotoSecurityClearence(firmdata.contractorId)">{{firmdata.submission}}</a>
+                                                </span> -->
+                                                <span *ngIf="firmdata.securitySubmission!='Pending'">
+                                                    {{firmdata.securitySubmission}}
+                                                </span>
+                                            </td>
+                                                <td>{{firmdata.clearanceSubmission}}
+                                                </td>
+                                                <td>{{firmdata.hodAdminApprovalSubmission}}</td>
+                                                <td>
+                                                    <span *ngIf="firmdata.status=='Reject'">
+                                                        <a style="color: blue;"
+                                                            (click)="showRemarks(modal,firmdata)">{{firmdata.status}}</a>
+                                                    </span>
+                                                    <span *ngIf="firmdata.status!='Reject'">
+                                                        {{firmdata.status}}
+                                                    </span>
+                                                </td>
+
+                                            </tr>
+
+                                        </tbody>
+
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+                        
+
+                                <!-- </div> -->
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+                <ng-template #modal let-modal style="height: auto; width: 100%;">
+                    <div class="modal-content" style="border: 3px solid #8cb9f8 !important; width: 850px;">
+                        <div>
+                            <div class="modal-header modal-header-background text-center">
+                                <h4 class="modal-title" style="color: white;"><b>Reason for Rejection</b></h4>
+                                <label class="close" data-dismiss="modal" aria-label="Close"
+                                    (click)="modal.close('Save click')">
+                                    <span aria-hidden="true"><b style="color: white;">&times;</b></span>
+                                </label>
+
+                            </div>
+                            <div class="modal-body">
+                                <div>
+                                    {{firmremark}}
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-danger"
+                                    (click)="modal.close('Save click')">Close</button>
+                            </div>
+                        </div>
+
+                    </div>
+                </ng-template>
+            </div>
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,188 @@
+
+    <div class="portlet-body">
+        <form class="form-horizontal" action="#" id="form1" [formGroup]="OthersForm">
+            
+
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                    <!-- <div class="col-lg-3">
+                        <label class="control-label">
+                            <b>Vendor Name<span class="red">*</span></b>
+                        </label>
+                    </div>
+                    <div class="col-lg-3">
+                        <select class="form-control" name="delivery" formControlName="vendorId" (change)="getVehicleRegNo()">
+                            <option value="">-- Select --</option>
+                            <option *ngFor="let bus of firmReglst" [value]="bus.contractorId">{{bus.firmName}}</option>
+                        </select>
+                    </div> -->
+                    <div class="col-md-3">
+                        <label class="control-label">
+                            <b>Vehicle For<span class="red">*</span></b>
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-control" name="vehicleFor" formControlName="vehicleFor">
+                            <option value="">-- Select --</option>
+                            <option value="1"> Worker</option>
+                            <option value="2"> Supervisor</option>
+                            <option value="3">Driver </option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="control-label">
+                            <b>Vehicle Registration No<span class="red">*</span></b>
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-control" name="delivery" formControlName="registrationId">
+                            <option value="">-- Select --</option>
+                            <option *ngFor="let reg of vehiclereglst" [value]="reg.vehicleRegId">{{reg.vehicleRegNo}}</option>
+                        </select>
+                    </div>
+                   
+                </div>
+            </div>
+           
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                    <div class="col-md-3">
+                        <label class="control-label">
+                            <b>Driver Name<span class="red">*</span></b>
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="text" class="form-control"  formControlName="driverName" maxlength="20">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="control-label">
+                            <b>ID Proof Type<span class="red">*</span></b>
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-control" name="driverIdentityType" formControlName="driverIdentityType">
+                            <option value="">-- Select --</option>
+                            <option value="Aadhar Card"> Aadhar Card</option>
+                            <option value="Pan No"> Pan No</option>
+                            <option value="Passport">Passport</option>
+                            <option value="Driving License">Driving License</option>
+                        </select>
+                    </div>
+                   
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                    
+                    <div class="col-md-3">
+                        <label class="control-label">
+                            <b>ID Proof No<span class="red">*</span></b>
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="text" class="form-control"  formControlName="driverIdentityNo">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="control-label">
+                            <b>Driver Phone No<span class="red">*</span></b>
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="text" class="form-control"  formControlName="driverPhoneNo">
+                    </div>
+                  
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                    <div class="col-md-3">
+                        <label class="control-label">
+                            <b>Opting Driver Name</b>
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="text" class="form-control"  formControlName="optingDriverName">
+                    </div>
+                  
+                    <div class="col-md-3">
+                        <label class="control-label">
+                            <b>Opting ID Proof Type</b>
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-control" name="optingDriverIdentityType" formControlName="optingDriverIdentityType">
+                            <option value="">-- Select --</option>
+                            <option value="Aadhar Card"> Aadhar Card</option>
+                            <option value="Pan No"> Pan No</option>
+                            <option value="Passport">Passport</option>
+                            <option value="Driving License">Driving License</option>
+                        </select>
+                    </div>
+                    
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-12" id="col">
+                        <div class="col-md-3">
+                            <label class="control-label">
+                                <b>Opting ID Proof No</b>
+                            </label>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="text" class="form-control"  formControlName="optingDriverIdentityNo">
+                        </div>
+                        
+                        <div class="col-md-3">
+                            <label class="control-label">
+                                <b>Opting Driver Phone No</b>
+                            </label>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="text" class="form-control"  formControlName="optingDriverPhoneNo">
+                        </div>
+                        
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-12" id="col">
+                            <div class="col-md-3">
+                                <label class="control-label">
+                                    <b>Remarks</b>
+                                </label>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="text" class="form-control"  formControlName="remarks">
+                            </div>
+                            
+                            </div>
+                        </div>
+          
+           
+           
+            <!-- <div class="col-md-4">
+        <label class="control-label col-md-3"><b>Status</b></label>
+        <input type="checkbox" checked class="make-switch" id="test" data-size="small">
+    </div> -->
+    <div class="row">
+        <div class="col-md-12 text-center red" *ngIf="requiredmsg"><br />
+            <b>Please enter mandatory fields</b>
+        </div>
+    </div>
+    <div class="form-actions">
+        <div class="row">
+            <div class="col-md-12 text-center">
+                <button class="btn btn-info gap btn-wide allbutton" type="submit" (click)="registerOthers()">
+                    <i class="fa fa-floppy-o" allbutton></i>&nbsp;
+                    <b *ngIf="selectedOtherId==0">Submit</b>
+                    <b *ngIf="selectedOtherId!=0">Update</b>
+                </button>
+                <button class="btn btn-primary gap btn-wide allbutton1 bi bi-arrow-counterclockwise" type="button" (click)="formreset()" icon="pi pi-times">&nbsp;<b>Clear</b></button>
+                <!-- <button type="button" (click)="showDialog()" pButton icon="pi pi-info-circle" label="">Show</button> -->
+            </div>
+        </div>
+    </div>
+
+        </form>
+
+        </div>
+    

@@ -1,0 +1,353 @@
+<div class="container-fluid">
+    <div class="page-content" id="pcontent">
+        <p-toast position="center"></p-toast>
+        <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+        <div class="page-content-container"><br>
+            <h3>{{approvaltitle}}</h3> 
+        <div class="pull-right" style="margin-top: -35px;">
+            <a class="btn btn-primary1" (click)="back()">Back</a>
+        </div>     
+   
+    <div>
+
+</div>
+
+</div>
+
+
+
+<div class="" style="margin-bottom: -10px !important; padding-left: 0px!important;" >
+    <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+    <div class="page-content-container">
+       
+                <div class="row">
+                    <!-- BEGIN Row -->
+                    <!-- <h3> Statutory Documents Reports </h3>   -->
+                    <!----GRID-->
+
+
+                    <div class="col-md-12">
+
+                        <div class="portlet light bordered" >
+                            
+                            <div class="row">
+
+                                <div class="col-md-10" style="padding: 15px 25px;">
+                                    <h5 style="float: right;">Date : {{clearanceDate}}</h5>
+                                     
+                                      <h5>Letter Ref No:
+                                        {{securityClr.letterRefferenceNo}}</h5>
+
+                                    <h5><b>To,</b></h5>
+                                    <h5><b>The Security Manager,</b></h5>
+                                    <h5> <b>Brandix India Apparel City.</b></h5>
+
+                                    <h5><b>Dear Sir,</b></h5>
+                                    <h5 style="line-height: 25px;">following documents of our company / firm who intends to work / is working as {{firmRegmodel.firmName}} agency at {{unitCode}} (unit) of biac are submitted for necessary security clearence and </h5>
+                                    <h5>We have submitted the following documents /info to concerned Unit</h5>
+
+                                </div>
+                                
+
+                                <table class="table table-bordered table-hover text-center dt-responsive " style="margin-top: 20px; ">
+                                    <thead >
+                                        <tr  id="row">
+                                                
+                                            <th  id="sn">S.No</th>
+                                            
+                                            <th  class="text-center" >Statutory&nbsp;Requirements</th>
+                                        
+                                            <th  class="text-center" >Available</th>
+                                            
+                                            <th  class="text-center" >Download</th>
+                                             
+                                                
+                                            <th  class="text-center"  >Remarks</th>
+
+                                        </tr>
+
+                                    </thead>
+                                    <tbody>
+                                        
+                                        <tr>
+                                                
+                                            <td>1.</td>
+                                            <td class="text-left">
+                                                Copy of certificate issue by Registrar of Companies or any other central/state govt.authority regestering for similar nature of work
+                                            </td>
+                                            <td class="text-center" style="text-align: center;">
+                                                <span *ngIf="iscOfCertificate">Yes</span>
+                                                <span *ngIf="!iscOfCertificate">No</span>
+                                                </td>
+                                            <td class="text-left">
+                                                <span *ngIf="iscOfCertificate"> <a href="{{securityClr.copyOfCertificate}}" target="_blank">download</a></span>
+                                                <span *ngIf="!iscOfCertificate">no file</span>
+                                               
+                                             </td>
+                                            <td></td>
+                                             
+                                        </tr>
+
+                                        <tr>
+                                                
+                                            <td>2.</td>
+                                            <td class="text-left">
+                                                Company's profile giving details of owner/director's employees contact addresses ( Registered office /Branch offices) & telephone nos ( format C1 as attached ).
+                                            </td>
+                                            <td class="text-center" style="text-align: center;">
+                                                <span *ngIf="iscompanysProfile">Yes</span>
+                                                <span *ngIf="!iscompanysProfile">No</span>
+                                                </td>
+                                            <td class="text-left">
+                                                <span *ngIf="iscompanysProfile">  <a href="{{securityClr.companysProfile}}" target="_blank">download</a> </span>
+                                                <span *ngIf="!iscompanysProfile">no file</span>
+                                              
+                                            </td>
+                                            <td></td>
+                                            
+                                        </tr>
+
+                                        <tr>
+                                                
+                                            <td>3.</td>
+                                            <td class="text-left">Copy of valid contract /agreement with client</td>
+                                            <td class="text-center" style="text-align: center;">
+                                                <span *ngIf="iscOfValidContract">Yes</span>
+                                                <span *ngIf="!iscOfValidContract">No</span>
+                                                </td>
+                                            <td class="text-left">
+                                                <span *ngIf="iscOfValidContract"> <a href="{{securityClr.copyOfValidContract}}" target="_blank">download</a> </span>
+                                                <span *ngIf="!iscOfValidContract">no file</span>
+                                            </td>
+                                            <td></td>
+                                             
+                                        </tr>
+
+                                        <tr>
+                                                
+                                            <td>4.</td>
+                                            <td class="text-left">PF and ESI  paying for all contract staff/workers</td>
+                                            <td class="text-center" style="text-align: center;">
+                                                <span *ngIf="ispfAndEsi">Yes</span>
+                                                <span *ngIf="!ispfAndEsi">No</span>
+                                                </td>
+                                            <td class="text-left">
+                                                <span *ngIf="ispfAndEsi"> <a href="{{securityClr.pfAndESIpaying}}" target="_blank">download</a></span>
+                                                <span *ngIf="!ispfAndEsi">no file</span>
+                                               
+                                            </td>
+                                            <td></td>
+                                             
+                                        </tr>
+
+                                        <tr>
+                                                
+                                            <td>5.</td>
+                                            <td class="text-left">Any other security clearance from BIAC is obtained earlier?</td>
+                                            <td class="text-center" style="text-align: center;">
+                                                <span *ngIf="isotherSecurity">Yes</span>
+                                                <span *ngIf="!isotherSecurity">No</span>
+                                                </td>
+                                            <td class="text-left">
+                                                <span *ngIf="isotherSecurity"> <a href="{{securityClr.anyOtherSecurityClearance}}" target="_blank">download</a></span>
+                                                <span *ngIf="!isotherSecurity">no file</span>
+                                               
+                                            </td>
+                                            <td></td>
+
+                                  
+                                </table>
+                              <div>
+                                <h5 style="margin-left: 40px;">Further I undertake that neither me nor any of the firm's associates had been involved/charged in criminal case in the past.</h5>
+                            </div>
+                            <div>
+                                <h5 style="margin-left: 40px;">I further declare that all the information pertaining to background checks of the company given here are true and no relevent fact is concealed by me/us.</h5>
+                            </div>
+                            <div>
+                                <div class="row">
+                                <h5 style="margin-left: 40px;">So kindly issue security clearence and temp entry passes at the earliest.</h5>
+                            </div> </div>
+                            </div>
+                            <div class="row">
+                                <h5 style="margin-left: 40px;"><b>For Security Department Use</b></h5>
+                            </div>
+                            <div class="row">
+                          
+                                <div class="form-inline" style="margin-left: 40px;">
+                                   
+                                   <h5>All security instructions pertaining to park briefed to firm head/rep <span style="margin-left: 200px;">
+                                    
+                                    <div class="radio">
+                                        <label><input type="radio" name="dptuse" checked> &nbsp;Yes&nbsp; / </label>
+                                      </div>
+                                      <div class="radio">
+                                        <label><input type="radio" name="dptuse"> &nbsp;No&nbsp;</label>
+                                      </div>
+                                      </span>
+                                        </h5>
+
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="form-inline" style="margin-left: 40px;">
+
+                                    <div class="radio">
+                                        <label><input type="radio" name="optradio" [(ngModel)]="status" value="Approve"> Approved</label>
+                                      </div>
+                                      <div class="radio">
+                                        <label><input type="radio" name="optradio" [(ngModel)]="status" value="Reject"> Rejected</label>
+                                      </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                
+
+                                <div style="margin-left: 40px;margin-top: 15px;">
+
+                                    <textarea class="form-control" [(ngModel)]="remarks" style="width: 300px;"></textarea>
+
+                                </div>
+                                <div  style="float: left;margin-left: 200px;">
+                                    <a  style="color: blue;text-decoration: underline;" (click)="ShowInstructions(modal)"> Instructions</a>
+                                </div>
+                            </div>
+                                <h5 style="margin-left: 40px;">Date :{{currdate}}</h5>
+
+                                <br>
+                                <div class="form-inline text-center" >
+
+                                    <a class="btn btn-primary1"  (click)="updateStatus()" ><i class="fa fa-save"></i> Save</a>
+                                      
+                                    <a class="btn btn-danger" style="margin-left: 20px;"> <i class="bi bi-arrow-counterclockwise"></i> Clear</a>
+                                    <br><br> 
+                                </div>
+
+                           
+                            </div>
+                            </div>
+
+                        </div>
+
+
+                    </div>
+                     
+                     
+                </div>
+
+          
+        </div>
+    </div>
+    <ng-template #modal let-modal style="height: auto; width: 100%;">
+        <div class="modal-content" style="border: 3px solid #8cb9f8 !important; width: 850px;">
+            <div>
+                <div class="modal-header modal-header-background text-center">
+                    <h4 class="modal-title" style="color: white;"><b>Safety Instructions</b></h4>
+                    <label class="close" data-dismiss="modal" aria-label="Close" (click)="modal.close('Save click')">
+                        <span aria-hidden="true"><b style="color: white;">&times;</b></span>
+                    </label>
+    
+                </div>
+                <div class="modal-body">
+                    <div>
+                        <table class="table table-bordered table-hover dt-responsive " >
+                                                       
+                                                             
+
+
+                            <tr>
+                              
+                                 
+                                <td class="text-center"><b>Instructions  </b></td> 
+                            </tr>
+
+                            <tr>
+                               
+                                
+                                
+                                <td> 1.Pass not transferrable.pass valid for 9 am to 6 pm and for one driver only </td>
+                            
+                            </tr>
+
+                            <tr>
+                       
+                            <td>2. Pass needs to be validated during entry.exit of biac main gate. </td>
+                            
+                            </tr>
+
+                            <tr>
+                                
+                                <td>3. Renewal of pass needs to be done one week prior to expiry. It should renewed or newly applied by department only.
+                                </td>
+                                
+                            </tr>
+
+                            <tr>
+                                
+                                <td> 4. Pass needs to be exhibited on demand by biac security.
+                                </td>
+                                
+                            </tr>
+
+                            <tr>
+                             
+                                <td>5. Vehicle holders should carry all statutory documents.</td>
+                                
+                            </tr>
+
+                            <tr>
+                               
+                                <td>6. For vehicle holders wearing helmet is mandatory.</td>
+                                
+                            </tr>
+
+                            <tr>
+                             
+                                <td>7. Speed limit is 4o km in <b>NPZ</b> and 60 km in <b>PZ</b>.</td>
+                                
+                            </tr>
+
+                            <tr>
+                             
+                                <td>8.Pass holder will be allowed in authorized zones only.
+                                </td>
+                                
+                            </tr>
+
+                            <tr>
+                              
+                                <td>9.Any type of materials won't be allowed without custom's clearence.
+                                </td>
+                               
+                            </tr>
+
+                             
+
+                            <tr> 
+                               
+
+                                 <td>10.All RTA traffic rules apply for drivers. 
+                                </td>
+                               
+                            </tr>
+
+                            <tr> 
+                                 
+                                 <td> 
+                                  11. Other than driver no extra person(s) will be allowed unless valid pass is shown.
+
+                                </td>
+                               
+                            </tr>
+
+
+                           
+                    </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" (click)="modal.close('Save click')">Close</button>
+                </div>
+            </div>
+    
+        </div>
+    </ng-template>

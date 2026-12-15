@@ -1,0 +1,178 @@
+<div class="container-fluid">
+    <div class="page-content" id="pcontent">
+        <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+        <div class="page-content-container" id=pagetitle><br>
+            <h3 class="printPageButton"> Vehicle Pass Generation</h3>
+            <div class="pull-right">
+                <a class="btn btn-primary printPageButton" id="printPageButton"  (click)="back()">Back</a>
+            </div>
+            <div>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="">
+            <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+            <div class="page-content-container">
+               
+                <div class="row">
+                    <!-- BEGIN Row -->
+                    <!-- <h3> Statutory Documents Reports </h3>   -->
+                    <!----GRID-->
+
+                    <style>
+                        td{
+                            text-align: left;
+                        }
+                    </style>
+                    
+                    <div class="col-md-6">
+                                         <div *ngFor="let pdata of passprintlst;let i=index">
+                        <div class="portlet light bordered" style="overflow-x: hidden !important;  padding: 0px ;"  >
+                
+                                <table class="table-bordered">
+                                       <tr>
+                                            <td rowspan="2" style="padding-left: 20px;"> <a id="index" class="page-logo">
+                                                <img src="../../../assets/images/brandix.jpg" width="120" alt="Logo"> </a></td>
+                                            <td colspan="3"  class="text-center"><b>Brandix India Apparel City Pvt
+                                                        ltd</b> </td>
+                                           
+                                        </tr>
+
+                                        <tr>
+                                          <td colspan="3"  class="text-center"> <b>TEMPORARY ENTRY PASS</b> </td>
+                                        </tr>
+                                       
+                                  
+                                        <tr>
+                                            <td style="padding-left: 20px;"><b>Vehicle&nbsp;No</b>
+                                              </td>
+                                            <td>{{pdata.vehicleNo}}</td>
+                                            <td><b>Vendor Name</b>  </td>
+                                            <td>{{vendorname}}</td>
+    
+    
+                                        </tr>
+    
+                                        <tr>
+                                            <td style="padding-left: 20px;"><b>Vehicle&nbsp;Type </b>
+                                                </td>
+                                            <td>{{getVehicletype(pdata.VehiclemasterId)}}</td>
+                                            <td><b>Vendor Contact No</b>  </td>
+                                            <td>{{vendorphoneNo}}</td>
+                                          
+                                        </tr>
+    
+                                        <tr>
+                                            <td style="padding-left: 20px;"><b>Driver&nbsp;Name</b>
+                                            </td>
+                                            <td>{{pdata.drivername}}</td>
+                                            <td><b>Unit of Work</b></td>
+                                            <td>{{pdata.unticode}}</td>
+    
+    
+                                        </tr>
+    
+                                        <tr>
+                                            <td style="padding-left: 20px;"><b>Driver&nbsp;Identity&nbsp;No</b>
+                                            </td>
+                                            <td>{{pdata.driveridproofNo}}</td>
+                                            <td colspan="2"
+                                            style="background-color: #337ab7 !important; color: #fff !important;">
+                                            Validity&nbsp;of&nbsp;Statutory&nbsp;Documents </td>
+                                            <!-- <td><b>Driving&nbsp;license</b> </td>
+                                            <td></td> -->
+                                        
+                                        </tr>
+    
+                                        <tr>
+                                            <td style="padding-left: 20px;"><b>Driver&nbsp;Phone&nbsp;No </b>
+                                               </td>
+                                            <td>{{pdata.driverPhoneNo}}</td>
+                                            <td><b>Pollution</b></td>
+                                            <td>{{getpollutionDate(pdata.RegId)|  date: 'dd-MM-yyyy'}}</td>
+                                         
+                                        </tr>
+    
+                                        <tr>
+                                            <td style="padding-left: 20px;"><b>Fitness </b>
+    
+                                            <td>{{getFitnessDate(pdata.RegId)| date: 'dd-MM-yyyy'}}</td>
+                                            <td><b>Insurance</b></td>
+                                            <td>{{getInsurenceDate(pdata.RegId)|  date: 'dd-MM-yyyy'}}</td>
+                                         
+                                        </tr>
+    
+                                        <tr>
+                                            <td style="padding-left: 20px;"><b>Road Tax</b>
+                                            </td>
+                                            <td>{{getRoadTaxDate(pdata.RegId)| date: 'dd-MM-yyyy'}}</td>
+                                            <td><b>Registration</b> </td>
+                                            <td>{{pdata.manufacturingdate|  date: 'dd-MM-yyyy'}}</td>
+                                        
+                                        </tr>
+    
+                                        <tr>
+                                            <td style="padding-left: 20px;"><b>Work Location</b>
+    
+                                            </td>
+                                            <td>{{pdata.workLocation}}</td>
+                                            <td><b>Remarks if any</b> </td>
+                                            <td>{{pdata.remarks}}</td>
+                                           
+                                        </tr>
+    
+                                        <tr>
+                                            <td style="padding-left: 20px;"><b>Date&nbsp;of&nbsp;Issue</b>
+                                            <td>{{pdata.passValidFromDate|  date: 'dd-MM-yyyy'}}</td>
+                                            <td><b>Date of Expiry</b>
+                                            </td>
+                                            <td>{{pdata.passValidToDate|  date: 'dd-MM-yyyy'}}</td>
+                                          
+                                        </tr>
+    
+    
+    
+                                        <tr>
+                                            <td colspan="4" class="text-center"
+                                                > <span *ngIf="pdata.value">
+                                                    <ngx-barcode [bc-value]="pdata.value" [bc-width]="1.5" [bc-height]="60" [bc-display-value]="false">
+                                                    </ngx-barcode>
+                                                </span></td>
+    
+    
+                                        </tr>
+    
+                                     
+    
+                                        <tr>
+                                            <td colspan="2"> <b>Signature&nbsp;
+                                                    of&nbsp;Passe&nbsp;holder</b></td>
+                                            <td colspan="2"><b>Signature of authorized signatory
+                                                    with Stamp</b></td>
+                                         
+                                        </tr>
+                                </table>
+                         
+                            </div>
+                            <div *ngIf="checkDevion(i)">
+                                <div class="breakprint">
+
+                                </div>
+                            </div>
+                        </div>
+                        </div>
+                        </div>
+                             
+
+                        </div>
+            <div>
+                <div class="pull-right">
+                <a class="btn btn-primary printPageButton" (click)="Print()">Print</a>
+            </div>
+        </div>
+    </div>
+</div>

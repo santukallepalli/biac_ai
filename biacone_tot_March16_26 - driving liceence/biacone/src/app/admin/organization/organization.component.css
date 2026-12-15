@@ -1,0 +1,19 @@
+/* .ui-state-default .ui-corner-top .ui-tabview-selected .ui-state-active{
+    background-color: linear-gradient(#3e779d, #65a9d7) !important;
+} */
+p-tabPanel{
+    background-color: linear-gradient(#3e779d, #65a9d7) !important;
+}
+
+#orgtab{
+    height:497px !important;
+    overflow-y: scroll !important;
+}
+
+
+@media only screen and (max-width: 1400px) {
+
+    #orgtab{
+        height:411px !important;
+    }    
+}

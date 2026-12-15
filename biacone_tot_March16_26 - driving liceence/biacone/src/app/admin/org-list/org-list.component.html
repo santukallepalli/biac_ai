@@ -1,0 +1,253 @@
+<div class="portlet light bordered" id="orglist1">
+    <p-toast position="center"></p-toast>
+    <div class="card">
+        <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger" class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th style="width:37px !important; text-align: center !important;">S&nbsp;No</th>
+                    <th>Org&nbsp;Name</th>
+                    <th>Org&nbsp;Code</th>
+                    <th>Phone&nbsp;No</th>
+                    <th style="display: none;">Web&nbsp;Site</th>
+                    <th style="display: none;">Email</th>
+                    <!-- <th style="display: none;">Email</th>
+                    <th style="display: none;">Division</th> -->
+
+                    <!-- <th>Location</th> -->
+                    <th style="display: none;">Description</th>
+                    <th style="display: none;">contact&nbsp;Person&nbsp;Name</th>
+                    <th style="display: none;">Department</th>
+                    <th style="display: none;">Mobile</th>
+                    <th style="display: none;">Address </th>
+                    <th style="display: none;">City</th>
+                    <th style="display: none;">State</th>
+                    <th style="display: none;">Country</th>
+                    <th style="display: none;">ZipCode</th>
+
+                    <th>Status</th>
+                    <th style="width: 51px !important; text-align: center !important;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let org of orgList; let i=index">
+                    <td style="text-align: center !important;">{{i+1}}</td>
+                    <td>
+                        <a data-toggle="modal" style="text-decoration:underline ;color:#007bff;" data-target="#myModal"
+                            (click)="openViewForm(modal,org.orgId)">{{org.orgName}}</a>
+                    </td>
+                    <td>{{org.orgCode}}</td>
+                    <td>{{org.orgPhoneNo}}</td>
+                    <td style="display: none;">{{org.orgWebsite}}</td>
+                    <td style="display: none;">{{org.contact.email}}</td>
+                    <td style="display: none;">{{org.orgDescription}}</td>
+                    <td style="display: none;">{{org.contact.contactPersonName}}</td>
+                    <td style="display: none;">{{getdepartmentName(org.contact.department)}}</td>
+                    <td style="display: none;">{{org.contact.mobile}}</td>
+                    <td style="display: none;">{{org.address.addressLine1}}</td>
+                    <td style="display: none;">{{org.address.city}}</td>
+                    <td style="display: none;">{{org.address.state}}</td>
+                    <td style="display: none;">{{org.address.country}}</td>
+                    <td style="display: none;">{{org.address.zipCode}}</td>
+
+                    <!-- <td style="display: none;">{{org.orgDivision}}</td>
+                    <td style="display: none;">{{org.orgDescription}}</td> -->
+                    <!-- <td>{{org.orgLocation}}</td> -->
+                    <!-- <td>{{org.orgStatus}}</td> -->
+                    <td>
+                        <p-inputSwitch [(ngModel)]="org.orgStatus"
+                            (click)="deleteConfigParam(org.orgId, org.orgStatus,org.orgName)"></p-inputSwitch>
+                        <span style="display:none;">{{org.orgStatus}}</span>
+
+                    </td>
+                    <td>
+                        <div class="row">
+                            <div class="col-5"><button class="btn btn-success allbutton btn-wide "
+                                    (click)="editOrganization(org.orgId)"
+                                    style="width: 65px !important;height: 30px !important;border-radius: 3px !important;"><i
+                                        class="bi bi-pencil-square"></i> Edit</button>
+                            </div>
+                            <!-- <div class="col-5"> <p-inputSwitch  [(ngModel)]="org.orgStatus"  (click)="deleteConfigParam(org.orgId, org.orgStatus)" ></p-inputSwitch>
+                               </div> -->
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<ng-template #modal let-modal style="height: auto; width: 100%;">
+    <div class="modal-content" style="border: 3px solid #8cb9f8 !important; width: 850px;">
+        <div>
+            <div class="modal-header modal-header-background text-center">
+                <h4 class="modal-title" style="color: white;"><b> Organization Details </b></h4>
+                <label class="close" data-dismiss="modal" aria-label="Close" (click)="modal.close('Save click')">
+                    <span aria-hidden="true"><b style="color: white;">&times;</b></span>
+                </label>
+
+            </div>
+            <div class="modal-body"
+                style="padding: -1px 10px !important;max-height: 350px; overflow-y: scroll !important; overflow-x: hidden;"
+                role="dialog"   *ngFor="let orgDetails of orgFormDetails">
+                <div>
+
+                    <div class="row" style="padding: 10px 2px;">
+
+                        <label class="col-xs-3 col-md-3 control-label lbl">
+                            Organization Name:
+                        </label>
+
+                        <label class="col-xs-3 col-md-3 control-label text-left">
+                            {{orgDetails.orgName}}
+                        </label>
+
+                    <!-- </div>
+
+                    <div class="row" style="padding: 10px 2px;">
+ -->
+
+                        <label class="col-xs-3 col-md-3 control-label lbl">
+                            Organization Description:
+                        </label>
+
+                        <label class="col-xs-3 col-md-3 control-label text-left">
+                            {{orgDetails.orgDescription}}
+                        </label>
+                    </div>
+
+                    <div class="row" style="padding: 10px 2px;">
+
+                        <label class="col-xs-3 col-md-3 control-label lbl">
+                            Organization Code:
+                        </label>
+
+                        <label class="col-xs-3 col-md-3 control-label text-left" style="word-break: break-word;">
+                            {{orgDetails.orgCode}}
+                        </label>
+
+                        <label class="col-xs-3 col-md-3 control-label lbl ">
+                            Web Site:
+                        </label>
+
+                        <label class="col-xs-3 col-md-3 control-label text-left">
+                            {{orgDetails.orgWebsite}}
+                        </label>
+                    </div>
+                    <div class="row" style="padding: 10px 2px;">
+
+                        <label class="col-xs-3 col-md-3 control-label  lbl">
+                            Phone:
+                        </label>
+
+                        <label class="col-xs-3 col-md-3 control-label  text-left" style="word-break: break-word;">
+                            {{orgDetails.orgPhoneNo}}
+                        </label>
+
+                        <label class="col-xs-3 col-md-3 control-label lbl ">
+                            contact Person Name:
+                        </label>
+
+                        <label class="col-xs-3 col-md-3 control-label text-left" style="word-break: break-word;">
+                            {{orgDetails.contactPersonName}}
+                        </label>
+                    </div>
+                    <div class="row" style="padding: 10px 2px;">
+
+                        <label class="col-xs-3 col-md-3 control-label lbl ">
+                            Department:
+                        </label>
+
+                        <label class="col-xs-3 col-md-3 control-label text-left">
+                            {{getdepartmentName(orgDetails.department)}}
+                        </label>
+
+
+                        <label class="col-xs-3 col-md-3 control-label lbl">
+                            Email ID:
+                        </label>
+
+                        <label class="col-xs-3 col-md-3 control-label text-left">
+                            {{orgDetails.email}}
+                        </label>
+
+                    </div>
+                    <div class="row" style="padding: 10px 2px;">
+
+                        <label class="col-xs-3 col-md-3 control-label lbl">
+                            Office Phone No:
+                        </label>
+
+                        <label class="col-xs-3 col-md-3 control-label text-left">
+                            {{orgDetails.work}}
+                        </label>
+
+                        <label class="col-xs-3 col-md-3 control-label lbl">
+                            Mobile:
+                        </label>
+
+                        <label class="col-xs-3 col-md-3 control-label text-left">
+                            {{orgDetails.mobile}}
+                        </label>
+                    </div>
+                    <div class="row" style="padding: 10px 2px;">
+                        <label class="col-xs-3 col-md-3 control-label lbl">
+                            Address :
+                        </label>
+                        <label class="col-xs-3 col-md-3 control-label text-left">
+                            {{orgDetails.addressLine1 }},{{orgDetails.addressLine2 }}
+                        </label>
+                        <label class="col-xs-3 col-md-3 control-label lbl">
+                            City
+                        </label>
+                        <label class="col-xs-3 col-md-3 control-label text-left">
+                            {{orgDetails.city}}
+                        </label>
+                    </div>
+                    <div class="row" style="padding: 10px 2px;">
+                        <label class="col-xs-3 col-md-3 control-label lbl">
+                            State
+                        </label>
+                        <label class="col-xs-3 col-md-3 control-label text-left">
+                            {{orgDetails.state}}
+                        </label>
+
+                        <label class="col-xs-3 col-md-3 control-label lbl">
+                            Country
+                        </label>
+                        <label class="col-xs-3 col-md-3 control-label text-left">
+                            {{orgDetails.country}}
+                        </label>
+                    </div>
+                    <div class="row" style="padding: 10px 2px;">
+                        <label class="col-xs-3 col-md-3 control-label lbl">
+                            ZipCode:
+                        </label>
+                        <label class="col-xs-3 col-md-3 control-label text-left">
+                            {{orgDetails.zipCode}}
+                        </label>
+                    </div>
+
+
+                </div>
+
+
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" (click)="modal.close('Save click')">Close</button>
+            </div>
+        </div>
+    </div>
+</ng-template>
+
+
+<p-dialog header="Edit Organization" [(visible)]="display" [modal]="true" [responsive]="true"
+    [style]="{width: '750px', minWidth: '750px'}" [minY]="70" [maximizable]="true" [baseZIndex]="10000">
+    <app-organization></app-organization>
+    <p-footer>
+        <button type="button" pButton icon="pi pi-check" (click)="display=false" label="Yes"></button>
+        <button type="button" pButton icon="pi pi-close" (click)="display=false" label="No"
+            class="ui-button-secondary"></button>
+    </p-footer>
+</p-dialog>
+<p-confirmDialog header="Confirmation" icon="pi pi-exclamation-triangle"></p-confirmDialog>
+
+<!-- <button type="text" (click)="confirm()" pButton icon="pi pi-check" label="Confirm"></button> -->

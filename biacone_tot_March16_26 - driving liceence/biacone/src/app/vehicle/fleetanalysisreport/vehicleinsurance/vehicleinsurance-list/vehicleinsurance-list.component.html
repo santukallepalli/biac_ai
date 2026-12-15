@@ -1,0 +1,71 @@
+<div class="portlet light bordered">
+    <p-toast position="center"></p-toast>
+    <div class="portlet-title">
+        <!-- <h1 style="margin:15px 0 30px; ">List of Visitors</h1>  -->
+
+     
+        
+           
+            <br /><br /><br />
+
+            <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger" class="table table-bordered table-striped">
+                <thead class="thead-light border-radious">
+                    <tr>
+                        <th style="width: 50px !important;text-align: center !important;">S&nbsp;No  </th>
+                        <!-- <th style="width: 100px !important;"> Vendor&nbsp;Name</th> -->
+                        <th> Vehicle&nbsp;Registration&nbsp;No                        </th>
+                        <th> Insurance&nbsp;Validity             </th>
+                        <th> Insurance&nbsp;Company&nbsp;Name </th>
+                        <th> Basic&nbsp;Premium</th>
+                        <th> Taxes</th>
+                        <th style="display: none;"> Insurance&nbsp;Submitted            </th>
+                        <th style="display: none;"> Insurance&nbsp;Valid           </th>
+                        <th style="display: none;"> Total&nbsp;Amount </th>
+                        <th> Document</th>
+                        <th style="display: none;"> Remarks         </th>
+                        <th style="width: 56px !important; text-align: center !important;">Status</th>
+                        <th style="width: 84px !important; text-align: center !important;">Action</th>
+
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let insurancedata of insurancedetails;let i=index">
+                        <td id="bgstyle" style="width: 50px !important;text-align: center !important;"> {{i+1}} </td>
+                        <!-- <td>{{insurancedata.vendorName}}</td> -->
+                        <!-- <td>{{GetVendroName(insurancedata.vendorId)}}</td> -->
+                        <td>{{GetVehicleRegNo(insurancedata.vehicleRegId)}}</td>
+                        <td>{{insurancedata.insuranceValidUpto |  date: 'dd-MM-yyyy'}}</td>
+                        <td>{{insurancedata.insuranceCompanyName}}</td>
+                        <td>{{insurancedata.basicPremium}}</td>
+                        <td>{{insurancedata.taxes}}</td>
+                        <td style="display: none;">{{insurancedata.isInsuranceSubmitted}}</td>
+                        <td style="display: none;">{{insurancedata.isInsuranceValid}}</td>
+                        <td style="display: none;">{{insurancedata.totalAmount}}</td>
+                        <td> <span *ngIf="insurancedata.documentUpload"> <a href="{{insurancedata.documentUpload}}" target="_blank">download</a></span>
+                            <span *ngIf="!insurancedata.documentUpload">download</span>
+                        </td>
+                        <td style="display: none;">{{insurancedata.remarks}}</td>
+                        <td class="text-center" id="adminth">
+                            <div class="col-3" style="margin-top: 3px !important;">
+                                <p-inputSwitch onLabel="Y" offLabel="N" (ngModelChange)="InsuranceStatus(insurancedata,insurancedata.isActive)"  [ngModel]="insurancedata.isActive ===true"></p-inputSwitch>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="row">
+                                <div class="col-3">
+                                    <button class="btn btn-success allbutton fa fa-edit btn-wide" (click)="editInsurance(insurancedata.vehicleInsuranceId)"
+                                            style="height: 30px !important;border-radius: 3px !important;">
+                                        &nbsp;Edit
+                                    </button>
+                                </div>
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+    

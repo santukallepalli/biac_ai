@@ -1,0 +1,123 @@
+
+.btn-wide {
+    width: 70px;
+    font-size: 12px;
+    border-radius: 5px !important;
+}
+.drop{
+  font-size:13px !important;
+}
+.common{
+  padding:1px 8px 0 5px !important;
+}
+
+.custom-select {
+  font-size: 16px !important;
+
+}
+
+.border-radious {
+  border-radius: 3px !important;
+}
+
+thead { 
+  background-attachment:fixed;
+  background: linear-gradient(#3e779d, #65a9d7) !important;
+  
+}
+th{
+  color: white !important;
+  border: 1px solid #a6a6a6 !important;
+}
+table tr td {
+  border: 1px solid #a6a6a6 !important;
+}
+
+p-radioButton{margin-left: 15px !important;}
+
+ 
+.btn-wide  {
+  width: 95px !important;
+  height: 36px !important;
+  border-radius: 3px !important;
+}
+
+
+.ui-clickable {
+  padding: 2px !important;
+}
+.statusRegistred {
+  color:white;background-color:orange;
+  padding: 2px 8px;
+  
+}
+.statusIN {
+  color:white;background-color: green;
+   padding: 2px 30px;
+
+}
+.statusOUT {
+  color:white;background-color:red; 
+  padding: 2px 26px;
+
+}
+
+#vlist{
+
+  
+  height: 520px !important;
+  overflow-y: scroll !important;
+}
+#dialogup{
+  z-index: 1030 !important;
+}
+#myModal{
+  height: 400px !important;overflow-y: scroll !important
+}
+ .ui-calendar.ui-calendar-w-btn .ui-datepicker-trigger.ui-button {
+  width: 4.357em;
+  height: 24px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.page-content {
+  padding-top: 40px !important;
+  height: 660px !important;
+}
+@media only screen and (max-width: 1400px) {
+  
+  .action{
+  padding: 6px;
+  }
+
+  #visitfont{
+    font-size: 12px !important;
+  }
+
+  /* #visitor_list{
+
+    height: 520px !important;
+  
+  } */
+  
+  
+ 
+  
+  }
+
+  ::ng-deep .my-class .modal-dialog { 
+    margin-left: 340px;
+    margin-top: 100px; 
+}
+.modal-header-background{
+  background-color: #337ab7;
+}
+::ng-deep .dataTables_filter{
+  float: left !important;
+}
+.page-content {
+  padding-top: 60px !important;
+}
+.disableclass{
+  pointer-events: none; cursor: not-allowed; 
+}

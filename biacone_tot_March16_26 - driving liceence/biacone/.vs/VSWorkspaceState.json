@@ -1,0 +1,22 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\src",
+    "\\src\\app",
+    "\\src\\app\\admin",
+    "\\src\\app\\admin\\org-list",
+    "\\src\\app\\vehicle",
+    "\\src\\app\\vehicle\\fleetanalysisreport",
+    "\\src\\app\\vehicle\\fleetanalysisreport\\vendorbuses",
+    "\\src\\app\\vehicle\\gatepass",
+    "\\src\\app\\vehicle\\gatepass\\import-form",
+    "\\src\\app\\vehicle\\services",
+    "\\src\\app\\vms",
+    "\\src\\app\\vms\\visitor-form",
+    "\\src\\app\\vms\\visitor-form\\form",
+    "\\src\\app\\vms\\visitor-form\\form\\official",
+    "\\src\\app\\vms\\visitor-list"
+  ],
+  "SelectedNode": "\\src\\app\\vehicle\\services\\vendorbuses.service.ts",
+  "PreviewInSolutionExplorer": false
+}

@@ -1,0 +1,27 @@
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Python virtual environments
+venv/
+.venv/
+env/
+
+# Caches and artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Logs and IDE files
+logs/
+*.log
+.vscode/
+.idea/
+.DS_Store
+
+# Generated human-review schema dumps
+scripts/allowed_schema_review.txt

@@ -1,0 +1,1159 @@
+<div class="container-fluid" >
+    <div class="page-content" id="pcontent" style=" height: 680px !important;">
+         <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+            <div class="page-content-container">
+                <h3 class="sub-heading"><b>Visitor Greylist</b></h3> 
+                
+            <!-- BEGIN EXAMPLE TABLE PORTLET-->
+            <div class="portlet light bordered" id="vlist">
+              <div class="portlet-title">
+              
+                <div class="portlet-body">
+                    <div style="float: right;">
+                        <button type="button" class="btn btn-primary btn-wide1 allbutton bi bi-arrow-counterclockwise"
+                            style="height: 34px;" (click)="getVisitorGreyList()">
+                            Refresh
+                        </button>
+                    </div><br>
+                    <table class="table table-bordered">
+             
+                        <tr>
+                            <td>
+                    
+                  <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger"
+                  class="table table-bordered table-striped">
+                  <thead class="thead-light border-radious">
+                      <tr id="visitfont">
+                          <th style="width: 40px !important; text-align: center !important;">Select</th>
+                          <th style="width: 37px !important; text-align: center !important;">S&nbsp;No</th>
+                          <th>Visitor&nbsp;Name</th>
+                          <th style="width: 37px !important; text-align: center !important;">Request&nbsp;ID
+                          </th>
+                          <th>Visitor&nbsp;Company</th>
+                          <th>Mobile</th>
+                          <th>Unit</th>
+                          <th>Whom&nbsp;to&nbsp;Meet</th>
+                          <th>Requested&nbsp;By</th>
+                          <!-- <th style="display: none;">Coming From</th> -->
+                          <th style="display: none;">Email</th>
+                          <th style="display: none;">Gender</th>
+                          <th style="display: none;">Vehicle Number</th>
+                          <th style="display: none;">Type Of Vehicle</th>
+                          <th style="display: none;">ID Proof Type</th>
+                          <th style="display: none;">ID Proof Number</th>
+                          <th style="display: none;">From Date:</th>
+                          <th style="display: none;">To Date</th>
+                          <th style="display: none;">Planed Check IN</th>
+                          <th style="display: none;">Planed Check Out</th>
+                          <th style="display: none;">Actually Check In</th>
+                          <th style="display: none;">Actually Check Out</th>
+                          <th style="text-align: center !important;">Status</th>
+                          <!-- <th style="text-align: center !important;">Action</th> -->
+                      </tr>
+                  </thead>
+                  <tbody>
+
+                      <tr *ngFor="let visitor of visitors ;let i=index">
+
+                          <!-- <td>
+                              <p-radioButton name="groupname" (click)="onRadioChange(visitor.visitorId,visitor)">
+                              </p-radioButton>
+                          </td> -->
+                          <td style="  text-align: center !important;"> {{i+1}} </td>
+                          <td>
+                              <span *ngIf="visitor.visitingDetails[0].visitorType==1">
+                                  <a data-toggle="modal" style="text-decoration:underline ;color:#007bff;"
+                                      (click)="openViewForm(modalofficel,visitor.visitorId,visitor.visitingDetails[0].visitorType)">{{visitor.visitorFullName}}</a>
+                              </span>
+                              <span *ngIf="visitor.visitingDetails[0].visitorType==2">
+                                  <a data-toggle="modal" style="text-decoration:underline ;color:#007bff;"
+                                      (click)="openViewForm(modalforeigner,visitor.visitorId,visitor.visitingDetails[0].visitorType)">{{visitor.visitorFullName}}</a>
+                              </span>
+                              <span *ngIf="visitor.visitingDetails[0].visitorType==3">
+                                  <a data-toggle="modal" style="text-decoration:underline ;color:#007bff;"
+                                      (click)="openViewForm(modalinterview,visitor.visitorId,visitor.visitingDetails[0].visitorType)">{{visitor.visitorFullName}}</a>
+                              </span>
+                              <span *ngIf="visitor.visitingDetails[0].visitorType==4">
+                                  <a data-toggle="modal" style="text-decoration:underline ;color:#007bff;"
+                                      (click)="openViewForm(modaloneday,visitor.visitorId,visitor.visitingDetails[0].visitorType)">{{visitor.visitorFullName}}</a>
+                              </span>
+                          </td>
+                          <td>{{visitor.visitingDetails[0].visitingSchedule[0].otp}} </td>
+                          <td>{{visitor.comingFrom}} </td>
+                          <td>{{visitor.phoneNo}} </td>
+                          <td>{{getOrganization(visitor) }} </td>
+                          <td>{{getEmployee(visitor)}} </td>
+                          <td>{{getEmployeeRequest(visitor)}} </td>
+                          <!-- <td style="display: none;">{{visitor.comingFrom}}</td> -->
+                          <td style="display: none;">{{visitor.email}}</td>
+                          <td style="display: none;">{{visitor.gender}}</td>
+                          <td style="display: none;">{{visitor.visitingDetails[0].vehicleNo}}</td>
+                          <td style="display: none;">{{visitor.visitingDetails[0].typeOfVehicle}}</td>
+                          <td style="display: none;">{{visitor.idProofType}}</td>
+                          <td style="display: none;">{{visitor.idProofNumber}}</td>
+                          <td style="display: none;">{{visitor.visitingDetails[0].visitingSchedule[0].startDate|  date: 'dd-MM-yyyy'}}</td>
+                          <td style="display: none;">{{visitor.visitingDetails[0].visitingSchedule[0].endDate |  date: 'dd-MM-yyyy'}}</td>
+                          <td style="display: none;">{{splittimefun(visitor.visitingDetails[0].visitingSchedule[0].startTimeOfDay)}}</td>
+                          <td style="display: none;">{{splittimefun(visitor.visitingDetails[0].visitingSchedule[0].endTimeOfDay)}}</td>
+                          <td style="display: none;">{{splittimefun(visitor.visitingDetails[0].visitingSchedule[0].fromTime)}}</td>
+                          <td style="display: none;">{{splittimefun(visitor.visitingDetails[0].visitingSchedule[0].toTime)}}</td>
+                          <td style="width: 20px;">
+                              <div class="btn-group pull-right">
+                                  <button class="btn btn-xs ">
+
+                                      <a [ngClass]="getClass(visitor.status)" onclick="DeleteItemCode(1,1)">
+                                          <b> {{visitor.status}} </b>
+                                      </a>
+
+                                  </button>
+                              </div>
+                          </td>
+                          <!-- <td style="text-align: center;">
+                              <span *ngIf="visitor.status=='REGISTERED'">
+                                  <button class="btn btn-xs btn-secondary" style="width: 80px;"
+                                      (click)="updateStatus(visitor,'IN')"><b>CHECK IN</b></button>
+                                 
+                              </span>
+                              <span *ngIf="visitor.status=='IN'">
+                                  <button class="btn btn-xs btn-secondary" style="width: 80px;"
+                                      (click)="updateStatus(visitor,'OUT')"><b>CHECK OUT</b></button>
+                                 
+
+                              </span>
+
+
+                          </td> -->
+                          <!-- <td>
+                              <div class="btn-group pull-right">
+                                  <button class="btn btn-xs btn-outline">
+                                      <a onclick="DeleteItemCode(1,1)" style="color:rgb(255, 165, 0);border: 1px solid rgb(255, 165, 0); padding: 2px 4px;">
+                                          <b> {{visitor.status}} </b>
+                                      </a>
+                                  </button>
+                              </div>
+                          </td> -->
+                      </tr>
+                  </tbody>
+              </table>
+              </td>
+              </tr>
+              </table>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+   
+    
+
+
+<ng-template #bloclreasonmodel let-modal style="height: auto;">
+  <div class="modal-content" style="border: 3px solid #8cb9f8 !important; width: 850px; text-align: center; height: auto;" >
+      <div>
+          <div class="modal-header modal-header-background text-center">
+              <h4 class="modal-title" style="color: white;"><b>Block Reason</b></h4>
+              <label class="close" data-dismiss="modal" aria-label="Close" (click)="modal.close('Save click')">
+                  <span aria-hidden="true"><b style="color: white;">&times;</b></span>
+              </label>
+  
+          </div>
+          <div class="modal-body" >
+              <div>
+                  <input [(ngModel)]="reasonInput" type="text" #reason placeholder="Reason" class="form-control" />
+          </div>
+        
+  
+      </div>
+      <div class="modal-footer">
+          <button type="button" class="btn-wide allbutton" data-dismiss="myModalPhoto"
+          (click)="blockReasonSubmit()">&nbsp;<b>Submit</b></button>
+       
+      </div>
+  
+  </div>
+  </div></ng-template>
+
+
+  <ng-template #modalofficel let-modal style="height: auto; width: 100%;">
+    <div class="modal-content" style="border: 3px solid #8cb9f8 !important; width: 850px;">
+        <div>
+            <div class="modal-header modal-header-background text-center">
+                <h4 class="modal-title" style="color: white;"><b>Visitor</b></h4>
+                <label class="close" data-dismiss="modal" aria-label="Close" (click)="modal.close('Save click')">
+                    <span aria-hidden="true"><b style="color: white;">&times;</b></span>
+                </label>
+  
+            </div>
+            <div class="modal-body"
+                style="padding: -1px 10px !important;max-height: 350px; overflow-y: scroll !important; overflow-x: hidden;"
+                *ngFor="let visitorDetails of visitorFormDetails">
+                <div>
+                    <div class="row" style=" float: right;">
+                        <div class=" col-md-6"></div>
+                        <div class="ml-2 col-md-6">
+                            <!--<img src="{{visitorDetails.profilePicture}}" id="preview" class="img-thumbnail" style="width: 100px !important; height: auto !important;">-->
+                          
+                                <img src="{{visitorDetails.profilePicture==''||visitorDetails.profilePicture==null?'assets/images/dummy-img.png':visitorDetails.profilePicture }}" id="preview" class="img-thumbnail" style="height: auto !important; width: 150px;height: 180px;">
+                         
+                        </div>
+                    </div>
+  
+                    <div class="row" style="padding: 10px 2px;">
+  
+                        <label class="col-xs-3 control-label lbl" style="margin-left: -14px;">
+                            Visitor Type:
+                        </label>
+  
+                        <label class="col-xs-3 control-label text-left">
+                            {{visitorDetails.visitorType}}
+                        </label>
+                        <label class="col-xs-3 control-label lbl ">
+                            Request ID:
+                        </label>
+  
+                        <label class="col-xs-3 control-label text-left" style="word-break: break-word;">
+                            {{visitorDetails.otp}}
+                        </label>
+  
+                    </div>
+  
+                    <div class="row" style="padding: 10px 2px;">
+  
+                        <label class="col-xs-3 control-label lbl" style="margin-left: -14px;">
+                            Name:
+                        </label>
+  
+                        <label class="col-xs-3 control-label text-left" style="word-break: break-word;">
+                            {{visitorDetails.visitorFullName}}
+                        </label>
+  
+                        <label class="col-xs-3 control-label lbl ">
+                            Mobile:
+                        </label>
+  
+                        <label class="col-xs-3 control-label text-left" style="word-break: break-word;">
+                            {{visitorDetails.phoneNo}}
+                        </label>
+                    </div>
+                   
+                    <div class="row" style="padding: 10px 2px;">
+  
+                        <label class="col-xs-3 control-label  lbl" >
+                            Email:
+                        </label>
+  
+                        <label class="col-xs-3 control-label  text-left" style="word-break: break-word;" style="margin-left: -54px;">
+                            {{visitorDetails.email}}
+                        </label>
+  
+                        <label class="col-xs-3 control-label lbl" style="margin-left: -53px;">
+                            Company:
+                        </label>
+  
+                        <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -50px;">
+                            {{visitorDetails.comingFrom}}
+                        </label>
+                    </div>
+                    <div class="row" style="padding: 10px 2px;">
+  
+                        <label class="col-xs-3 control-label lbl ">
+                            Unit:
+                        </label>
+  
+                        <label class="col-xs-3 control-label text-left" style="margin-left: -54px;">
+                            {{visitorDetails.unit}}
+                        </label>
+  
+  
+                        <label class="col-xs-3 control-label lbl" style="margin-left: -53px;">
+                            Whom to Meet:
+                        </label>
+  
+                        <label class="col-xs-3 control-label text-left" style="margin-left: -50px;">
+                            {{visitorDetails.whomToMeet}}
+                        </label>
+  
+                    </div>
+  
+  
+                    <div class="row" style="padding: 10px 2px;">
+  
+                        <label class="col-xs-3 control-label lbl">
+                            Vehicle No:
+                        </label>
+  
+                        <label class="col-xs-3 control-label text-left" style="margin-left: -54px;">
+                            {{visitorDetails.vehicleNo}}
+                        </label>
+  
+                        <label class="col-xs-3 control-label lbl" style="margin-left: -53px;">
+                            Purpose of Visit:
+                        </label>
+  
+                        <label class="col-xs-3 control-label text-left" style="margin-left: -50px;">
+                            {{visitorDetails.purposeOfVisit}}
+                        </label>
+                    </div>
+                    <div class="row" style="padding: 10px 2px;">
+  
+                        <label class="col-xs-3 control-label lbl">
+                            Address:
+                        </label>
+  
+                        <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -54px;">
+                            {{visitorDetails.address}}
+                        </label>
+  
+                        <label class="col-xs-3 control-label lbl" style="margin-left: -53px;">
+                            Aadhar Number:
+                        </label>
+  
+                        <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -50px;">
+                            {{visitorDetails.aadharNumber}}
+                        </label>
+                        
+  
+                    </div>
+                    <div class="row" style="padding: 10px 2px;">
+  
+                        <label class="col-xs-3 control-label lbl">
+                            Gender:
+                        </label>
+  
+                        <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -54px;">
+                            {{visitorDetails.gender}}
+                        </label>
+  
+                        <label class="col-xs-3 control-label lbl" style="margin-left: -53px;">
+                            VIP:
+                        </label>
+  
+                        <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -50px;">
+                            {{visitorDetails.isVIP==true?'Yes':'No'}}
+                        </label>
+  
+                    </div>
+                    <!-- <div class="row" style="padding: 10px 2px;">
+  
+                <label class="col-xs-3 control-label lbl">
+                  No Of Persons:
+                </label>
+  
+                <label class="col-xs-3 control-label text-left" style="word-break: break-word;">
+                  {{visitorDetails.noOfVisitors}}
+                </label>
+  
+                 <label class="col-xs-3 control-label lbl">
+                  VIP:
+              </label>
+  
+              <label class="col-xs-3 control-label text-left" style="word-break: break-word;">
+                {{visitorDetails.isVIP}}
+              </label>
+  
+            </div>-->
+                    <div class="row" style="padding: 10px 2px;">
+  
+                        <label class="col-xs-3 control-label lbl">
+                            From Date:
+                        </label>
+  
+                        <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -54px;">
+                            {{visitorDetails.startDate  |  date: 'dd-MM-yyyy'}}
+                        </label>
+  
+                        <label class="col-xs-3 control-label lbl" style="margin-left: -53px;">
+                            To Date:
+                        </label>
+  
+                        <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -50px;">
+                            {{visitorDetails.endDate |  date: 'dd-MM-yyyy'}}
+                        </label>
+  
+                    </div>
+                    <div class="row" style="padding: 10px 2px;">
+  
+                        <label class="col-xs-3 control-label lbl">
+                            Planed Check IN:
+                        </label>
+  
+                        <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -54px;">
+                            {{splittimefun(visitorDetails.startTimeOfDay)}}
+                        </label>
+  
+                        <label class="col-xs-3 control-label lbl" style="margin-left: -53px;">
+                            Planed Check Out:
+                        </label>
+  
+                        <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -50px;">
+                            {{splittimefun(visitorDetails.endTimeOfDay)}}
+                        </label>
+  
+                    </div><div>
+                        <div class="row" style="padding: 10px 2px;">
+                    
+                            <label class="col-xs-3 control-label lbl">
+                                Actually Check In:
+                            </label>
+                    
+                            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -54px;">
+                                {{splittimefun(visitorDetails.fromTime)}}
+                            </label>
+                    
+                            <label class="col-xs-3 control-label lbl" style="margin-left: -53px;">
+                                Actually Check Out :
+                            </label>
+                    
+                            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -50px;">
+                                {{splittimefun(visitorDetails.toTime)}}
+                            </label>
+                    
+                        </div>
+                    
+                    </div>
+                    <div class="row" style="padding: 10px 2px;" *ngIf="visitorDetails.additionalVisitor.length>0">
+                        <label class="col-xs-3 control-label lbl">
+                            Aditional Visitotrs:
+                        </label>
+                              
+                </div>
+                <div *ngFor="let addvisitor of visitorDetails.additionalVisitor">
+                <div class="row" style="padding: 10px 2px;" *ngIf="addvisitor.personName!=''">
+                <label class="col-xs-1 control-label lbl">
+                    Person:
+                </label>
+  
+                <label class="col-xs-3 control-label">
+                    {{addvisitor.personName}}
+                </label>
+  
+                <label class="col-xs-2 control-label lbl" >
+                    Check In :
+                </label>
+  
+                <label class="col-xs-1 control-label">
+                    {{splittimefun(addvisitor.actualCheckIn)}}
+                </label>
+                <label class="col-xs-2 control-label lbl" >
+                    Check Out :
+                </label>
+  
+                <label class="col-xs-1 control-label text-left">
+                    {{splittimefun(addvisitor.actualCheckOut)}}
+                </label>
+              
+               </div>
+           
+  
+  
+                </div>
+  </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" (click)="modal.close('Save click')">Close</button>
+            </div>
+        </div>
+    </div>
+  
+  </ng-template>
+  
+  <ng-template #modalforeigner let-modal style="height: auto; width: 100%;">
+    <div class="modal-content" style="border: 3px solid #8cb9f8 !important; width: 850px;">
+        <div>
+            <div class="modal-header modal-header-background text-center">
+                <h4 class="modal-title" style="color: white;"><b>Visitor</b></h4>
+                <label class="close" data-dismiss="modal" aria-label="Close" (click)="modal.close('Save click')">
+                    <span aria-hidden="true"><b style="color: white;">&times;</b></span>
+                </label>
+  
+            </div>
+            <div class="modal-body"
+                style="padding: -1px 10px !important;max-height: 350px; overflow-y: scroll !important; overflow-x: hidden;"
+                *ngFor="let visitorDetails of visitorFormDetails">
+                <div>
+                    <div class="row" style=" float: right;">
+                        <div class=" col-md-6"></div>
+                        <div class="ml-2 col-md-6">
+                            <!--<img src="{{visitorDetails.profilePicture}}" id="preview" class="img-thumbnail" style="width: 100px !important; height: auto !important;">-->
+                           
+                                <img src="{{visitorDetails.profilePicture==''||visitorDetails.profilePicture==null?'assets/images/dummy-img.png':visitorDetails.profilePicture }}" id="preview" class="img-thumbnail" style="height: auto !important; width: 150px;height: 180px;">
+                          
+                        </div>
+                    </div>
+  
+        <div class="row" style="padding: 10px 2px;">
+  
+            <label class="col-xs-3 control-label lbl" style="margin-left: -14px;">
+                Visitor Type:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left">
+                {{visitorDetails.visitorType}}
+            </label>
+            <label class="col-xs-3 control-label lbl ">
+                Request ID:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;">
+                {{visitorDetails.otp}}
+            </label>
+        </div>
+  
+        <div class="row" style="padding: 10px 2px;">
+  
+            <label class="col-xs-3 control-label lbl" style="margin-left: -14px;">
+                Name:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;">
+                {{visitorDetails.visitorFullName}}
+            </label>
+  
+            <label class="col-xs-3 control-label lbl ">
+                Mobile:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" >
+                {{visitorDetails.phoneNo}}
+            </label>
+        </div>
+        <div class="row" style="padding: 10px 2px;">
+  
+            <label class="col-xs-3 control-label  lbl">
+                Email:
+            </label>
+  
+            <label class="col-xs-3 control-label  text-left" style="word-break: break-word;" style="margin-left: -54px;">
+                {{visitorDetails.email}}
+            </label>
+  
+            <label class="col-xs-3 control-label lbl " tyle="margin-left: -53px;">
+                Company:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -50px;">
+                {{visitorDetails.comingFrom}}
+            </label>
+        </div>
+        <div class="row" style="padding: 10px 2px;">
+  
+            <label class="col-xs-3 control-label lbl ">
+                Unit:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="margin-left: -54px;">
+                {{visitorDetails.unit}}
+            </label>
+  
+  
+            <label class="col-xs-3 control-label lbl" style="margin-left: -53px;">
+                Whom to Meet:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="margin-left: -50px;">
+                {{visitorDetails.whomToMeet}}
+            </label>
+  
+        </div>
+  
+  
+        <div class="row" style="padding: 10px 2px;">
+  
+            <label class="col-xs-3 control-label lbl">
+                Vehicle No:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="margin-left: -54px;">
+                {{visitorDetails.vehicleNo}}
+            </label>
+  
+            <label class="col-xs-3 control-label lbl" style="margin-left: -53px;">
+                Purpose of Visit:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="margin-left: -50px;">
+                {{visitorDetails.purposeOfVisit}}
+            </label>
+        </div>
+        <div class="row" style="padding: 10px 2px;">
+  
+            <label class="col-xs-3 control-label lbl">
+                Address:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -54px;">
+                {{visitorDetails.address}}
+            </label>
+            <label class="col-xs-3 control-label lbl" style="margin-left: -53px;">
+                Nationality:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="margin-left: -50px;">
+                {{visitorDetails.nationality}}
+            </label>
+  
+        </div>
+        <div class="row" style="padding: 10px 2px;">
+  
+            <label class="col-xs-3 control-label lbl">
+                Passport Number:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -54px;">
+                {{visitorDetails.passportNumber}}
+            </label>
+            <label class="col-xs-3 control-label lbl" style="margin-left: -53px;">
+                Visa Number:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -50px;">
+                {{visitorDetails.visaNumber}}
+            </label>
+  
+        </div>
+        <div class="row" style="padding: 10px 2px;">
+  
+            <label class="col-xs-3 control-label lbl">
+                Gender:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -54px;">
+                {{visitorDetails.gender}}
+            </label>
+  
+            <label class="col-xs-3 control-label lbl" style="margin-left: -53px;">
+                VIP:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -50px;">
+                {{visitorDetails.isVIP==true?'Yes':'No'}}
+            </label>
+  
+        </div>
+  
+        <div class="row" style="padding: 10px 2px;">
+  
+            <label class="col-xs-3 control-label lbl">
+                From Date:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -54px;">
+                {{visitorDetails.startDate  |  date: 'dd-MM-yyyy'}}
+            </label>
+  
+            <label class="col-xs-3 control-label lbl" style="margin-left: -53px;">
+                To Date:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -50px;">
+                {{visitorDetails.endDate |  date: 'dd-MM-yyyy'}}
+            </label>
+  
+        </div>
+        <div class="row" style="padding: 10px 2px;">
+  
+            <label class="col-xs-3 control-label lbl">
+                Check-In:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -54px;">
+                {{visitorDetails.startTimeOfDay}}
+            </label>
+  
+            <label class="col-xs-3 control-label lbl" style="margin-left: -53px;">
+                Check-Out:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -50px;">
+                {{visitorDetails.endTimeOfDay}}
+            </label>
+  
+        </div>
+        <div class="row" style="padding: 10px 2px;">
+  
+            <label class="col-xs-3 control-label lbl">
+                Actually Check In:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -54px;">
+                {{splittimefun(visitorDetails.fromTime)}}
+            </label>
+  
+            <label class="col-xs-3 control-label lbl" style="margin-left: -53px;">
+                Actually Check Out :
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -50px;">
+                {{splittimefun(visitorDetails.toTime)}}
+            </label>
+  
+        </div>
+        <div class="row" style="padding: 10px 2px;">
+                    
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: 700px;">
+    
+            </label>
+        </div>
+        
+        <div class="row" style="padding: 10px 2px;" *ngIf="visitorDetails.additionalVisitor.length>0">
+            <label class="col-xs-3 control-label lbl">
+                Aditional Visitotrs:
+            </label>
+                  
+    </div>
+    <div *ngFor="let addvisitor of visitorDetails.additionalVisitor">
+    <div class="row" style="padding: 10px 2px;" *ngIf="addvisitor.personName!=''">
+    <label class="col-xs-1 control-label lbl">
+        Person:
+    </label>
+  
+    <label class="col-xs-3 control-label">
+        {{addvisitor.personName}}
+    </label>
+  
+    <label class="col-xs-2 control-label lbl" >
+        Check In :
+    </label>
+  
+    <label class="col-xs-1 control-label">
+        {{splittimefun(addvisitor.actualCheckIn)}}
+    </label>
+    <label class="col-xs-2 control-label lbl" >
+        Check Out :
+    </label>
+  
+    <label class="col-xs-1 control-label text-left">
+        {{splittimefun(addvisitor.actualCheckOut)}}
+    </label>
+    <label class="col-xs-2 control-label text-left" >
+     
+    </label>
+  </div>
+  
+  
+   
+    </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-danger" (click)="modal.close('Save click')">Close</button>
+    </div>
+  
+  </div></div>
+  </div></ng-template>
+  
+  <ng-template #modalinterview let-modal style="height: auto; width: 100%;">
+  <div class="modal-content" style="border: 3px solid #8cb9f8 !important; width: 850px;">
+    <div>
+        <div class="modal-header modal-header-background text-center">
+            <h4 class="modal-title" style="color: white;"><b>Visitor</b></h4>
+            <label class="close" data-dismiss="modal" aria-label="Close" (click)="modal.close('Save click')">
+                <span aria-hidden="true"><b style="color: white;">&times;</b></span>
+            </label>
+  
+        </div>
+        <div class="modal-body"
+            style="padding: -1px 10px !important;max-height: 350px; overflow-y: scroll !important; overflow-x: hidden;"
+            *ngFor="let visitorDetails of visitorFormDetails">
+            <div>
+                <div class="row" style=" float: right;">
+                    <div class=" col-md-6"></div>
+                    <div class="ml-2 col-md-6">
+                        <!--<img src="{{visitorDetails.profilePicture}}" id="preview" class="img-thumbnail" style="width: 100px !important; height: auto !important;">-->
+                      
+                            <img src="{{visitorDetails.profilePicture==''||visitorDetails.profilePicture==null?'assets/images/dummy-img.png':visitorDetails.profilePicture }}" id="preview" class="img-thumbnail" style="height: auto !important; width: 150px;height: 180px;">
+                   
+                    </div>
+                </div>
+        <div class="row" style="padding: 10px 2px;">
+  
+            <label class="col-xs-3 control-label lbl" style="margin-left: -14px;">
+                Visitor Type:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left">
+                {{visitorDetails.visitorType}}
+            </label>
+            <label class="col-xs-3 control-label lbl ">
+                Request ID:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;">
+                {{visitorDetails.otp}}
+            </label>
+        </div>
+  
+        <div class="row" style="padding: 10px 2px;">
+  
+            <label class="col-xs-3 control-label lbl" style="margin-left: -14px;">
+                Name:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;">
+                {{visitorDetails.visitorFullName}}
+            </label>
+  
+            <label class="col-xs-3 control-label lbl " style="margin-left: -53px;">
+                Mobile:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="margin-left: -50px;">
+                {{visitorDetails.phoneNo}}
+            </label>
+        </div>
+        <div class="row" style="padding: 10px 2px;">
+  
+            <label class="col-xs-3 control-label  lbl">
+                Email:
+            </label>
+  
+            <label class="col-xs-3 control-label  text-left" style="word-break: break-word;" style="margin-left: -54px;">
+                {{visitorDetails.email}}
+            </label>
+            <label class="col-xs-3 control-label lbl " style="margin-left: -53px;">
+                Unit:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="margin-left: -50px;">
+                {{visitorDetails.unit}}
+            </label>
+  
+        </div>
+        <div class="row" style="padding: 10px 2px;">
+  
+            <label class="col-xs-3 control-label lbl">
+                Vehicle No:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="margin-left: -54px;">
+                {{visitorDetails.vehicleNo}}
+            </label>
+  
+            <label class="col-xs-3 control-label lbl" style="margin-left: -53px;">
+                Purpose of Visit:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="margin-left: -50px;">
+                {{visitorDetails.purposeOfVisit}}
+            </label>
+        </div>
+        <div class="row" style="padding: 10px 2px;">
+  
+            <label class="col-xs-3 control-label lbl">
+                Address:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -54px;">
+                {{visitorDetails.address}}
+            </label>
+  
+            <label class="col-xs-3 control-label lbl" style="margin-left: -53px;">
+                Gender:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -50px;">
+                {{visitorDetails.gender}}
+            </label>
+  
+        </div>
+  
+        <div class="row" style="padding: 10px 2px;">
+  
+          <label class="col-xs-3 control-label lbl">
+              Document:
+          </label>
+  
+          <label class="col-xs-3 control-label text-left" style="word-break: break-word;"
+              style="margin-left: -54px;">
+              <span *ngIf="visitorDetails.interdocument">
+                  <a href="{{visitorDetails.interdocument}}" target="_blank">download</a>
+              </span>
+          </label>
+  
+  
+      </div>
+        <div class="row" style="padding: 10px 2px;">
+  
+            <label class="col-xs-3 control-label lbl">
+                From Date:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -54px;">
+                {{visitorDetails.startDate  |  date: 'dd-MM-yyyy'}}
+            </label>
+  
+            <label class="col-xs-3 control-label lbl" style="margin-left: -53px;">
+                To Date:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -50px;">
+                {{visitorDetails.endDate |  date: 'dd-MM-yyyy'}}
+            </label>
+  
+        </div>
+        <div class="row" style="padding: 10px 2px;">
+  
+            <label class="col-xs-3 control-label lbl">
+                Check-In:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -54px;">
+                {{visitorDetails.startTimeOfDay}}
+            </label>
+  
+            <label class="col-xs-3 control-label lbl" style="margin-left: -53px;">
+                Check-Out:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -50px;">
+                {{visitorDetails.endTimeOfDay}}
+            </label>
+  
+        </div>
+        <div class="row" style="padding: 10px 2px;">
+  
+            <label class="col-xs-3 control-label lbl">
+                Actually Check In:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -54px;">
+                {{splittimefun(visitorDetails.fromTime)}}
+            </label>
+  
+            <label class="col-xs-3 control-label lbl" style="margin-left: -53px;">
+                Actually Check Out :
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -50px;">
+                {{splittimefun(visitorDetails.toTime)}}
+            </label>
+  
+        </div>
+      
+  
+            </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-danger" (click)="modal.close('Save click')">Close</button>
+    </div>
+  
+  </div>
+  </div></ng-template>
+  
+  
+  
+  <!-----one day-->
+  
+  
+  <ng-template #modaloneday let-modal style="height: auto; width: 100%;">
+  <div class="modal-content" style="border: 3px solid #8cb9f8 !important; width: 850px;">
+    <div>
+        <div class="modal-header modal-header-background text-center">
+            <h4 class="modal-title" style="color: white;"><b>Visitor</b></h4>
+            <label class="close" data-dismiss="modal" aria-label="Close" (click)="modal.close('Save click')">
+                <span aria-hidden="true"><b style="color: white;">&times;</b></span>
+            </label>
+  
+        </div>
+        <div class="modal-body"
+            style="padding: -1px 10px !important;max-height: 350px; overflow-y: scroll !important; overflow-x: hidden;"
+            *ngFor="let visitorDetails of visitorFormDetails">
+            <div>
+                <div class="row" style=" float: right;">
+                    <div class=" col-md-6"></div>
+                    <div class="ml-2 col-md-6">
+                        <!--<img src="{{visitorDetails.profilePicture}}" id="preview" class="img-thumbnail" style="width: 100px !important; height: auto !important;">-->
+                      
+                            <img src="{{visitorDetails.profilePicture==''||visitorDetails.profilePicture==null?'assets/images/dummy-img.png':visitorDetails.profilePicture }}" id="preview" class="img-thumbnail" style="height: auto !important; width: 150px;height: 180px;">
+                      
+                    </div>
+                </div>
+  
+        <div class="row" style="padding: 10px 2px;">
+  
+            <label class="col-xs-3 control-label lbl" style="margin-left: -14px;">
+                Visitor Type:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left">
+                {{visitorDetails.visitorType}}
+            </label>
+            <label class="col-xs-3 control-label lbl ">
+                Request ID:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;">
+                {{visitorDetails.otp}}
+            </label>
+        </div>
+  
+        <div class="row" style="padding: 10px 2px;">
+  
+            <label class="col-xs-3 control-label lbl" style="margin-left: -14px;">
+                Name:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;">
+                {{visitorDetails.visitorFullName}}
+            </label>
+  
+            <label class="col-xs-3 control-label lbl ">
+                Mobile:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left">
+                {{visitorDetails.phoneNo}}
+            </label>
+        </div>
+        <div class="row" style="padding: 10px 2px;">
+  
+            <label class="col-xs-3 control-label  lbl">
+                Type Of Vehicle:
+            </label>
+  
+            <label class="col-xs-3 control-label  text-left" style="word-break: break-word;" style="margin-left: -54px;">
+                {{visitorDetails.typeofVehicle}}
+            </label>
+  
+            <label class="col-xs-3 control-label lbl" style="margin-left: -53px;">
+                Gender:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -50px;">
+                {{visitorDetails.gender}}
+            </label>
+  
+  
+  
+        </div>
+        <div class="row" style="padding: 10px 2px;">
+  
+            <label class="col-xs-3 control-label lbl">
+                Unit:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="margin-left: -54px;">
+                {{visitorDetails.unit}}
+            </label>
+  
+  
+            <label class="col-xs-3 control-label lbl" style="margin-left: -53px;">
+                Whom to Meet:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="margin-left: -50px;">
+                {{visitorDetails.whomToMeet}}
+            </label>
+  
+        </div>
+  
+  
+        <div class="row" style="padding: 10px 2px;">
+  
+            <label class="col-xs-3 control-label lbl">
+                Vehicle No:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="margin-left: -54px;">
+                {{visitorDetails.vehicleNo}}
+            </label>
+  
+            <label class="col-xs-3 control-label lbl" style="margin-left: -53px;">
+                Purpose of Visit:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="margin-left: -50px;">
+                {{visitorDetails.purposeOfVisit}}
+            </label>
+        </div>
+        <div class="row" style="padding: 10px 2px;">
+  
+            <label class="col-xs-3 control-label lbl">
+                Address:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -54px;">
+                {{visitorDetails.address}}
+            </label>
+            <label class="col-xs-3 control-label lbl" style="margin-left: -53px;">
+                Aadhar Number:
+            </label>
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -50px;">
+                {{visitorDetails.aadharNumber}}
+            </label>
+  
+        </div>
+  
+        <div class="row" style="padding: 10px 2px;">
+  
+            <label class="col-xs-3 control-label lbl">
+                From Date:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -54px;">
+                {{visitorDetails.startDate  |  date: 'dd-MM-yyyy'}}
+            </label>
+  
+            <label class="col-xs-3 control-label lbl" style="margin-left: -53px;">
+                To Date:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -50px;">
+                {{visitorDetails.endDate |  date: 'dd-MM-yyyy'}}
+            </label>
+  
+        </div>
+        <div class="row" style="padding: 10px 2px;">
+  
+            <label class="col-xs-3 control-label lbl">
+                Check-In:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -54px;">
+                {{visitorDetails.startTimeOfDay}}
+            </label>
+  
+            <label class="col-xs-3 control-label lbl" style="margin-left: -53px;">
+                Check-Out:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -50px;">
+                {{visitorDetails.endTimeOfDay}}
+            </label>
+  
+        </div>
+        <div class="row" style="padding: 10px 2px;">
+  
+            <label class="col-xs-3 control-label lbl" >
+                Actually Check In:
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -54px;">
+                {{splittimefun(visitorDetails.fromTime)}}
+            </label>
+  
+            <label class="col-xs-3 control-label lbl" style="margin-left: -53px;">
+                Actually Check Out :
+            </label>
+  
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: -50px;">
+                {{splittimefun(visitorDetails.toTime)}}
+            </label>
+  
+        </div>
+        <div class="row" style="padding: 10px 2px;">
+                    
+            <label class="col-xs-3 control-label text-left" style="word-break: break-word;" style="margin-left: 700px;">
+    
+          
+    
+            </label>
+        </div>
+  </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-danger" (click)="modal.close('Save click')">Close</button>
+    </div>
+  
+  </div></div></ng-template>

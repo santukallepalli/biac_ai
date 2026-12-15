@@ -1,0 +1,260 @@
+<div class="card" id="emplist">
+  <p-toast position="center"></p-toast>
+  <ng4-loading-spinner> </ng4-loading-spinner>
+  <div class="card-body">
+    <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger" class="table table-condensed">
+      <thead>
+        <tr>
+          <th style="width: 37px !important;text-align: center !important;">S&nbsp;No</th>
+          <th style="width: 100px !important;">Emp&nbsp;Name</th>
+          <th style="width: 100px !important;">User&nbsp;Name</th>
+          <th style="display: none;">Employee&nbsp;Code</th>
+          <th style="display: none;">Department</th>
+          <th style="display: none;">Designation</th>
+          <th>Mobile</th>
+          <th>Unit</th>
+          <th>Assign&nbsp;Role</th>
+          <th style="display: none;">Gender</th>
+          <th style="display: none;">Email</th>
+          <th style="display: none;">Aadhar&nbsp;Number</th>
+          <th style="display: none;">Date of Birth</th>
+          <th style="display: none;">Country</th>
+          <th style="display: none;">City</th>
+          <th style="display: none;">State</th>
+          <th style="display: none;">ZipCode</th>
+          <th style="display: none;">Address </th>
+          <th style="display: none;">Status </th>
+          <!-- <th style="width: 100px !important;display: none;">Aadhar Number</th> -->
+          <th style="width: 56px !important; text-align: center !important;">Status</th>
+          <th style="width: 84px !important; text-align: center !important;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let employee of employees;let i=index">
+          <!-- <td>{{ employee.employeeCode }}</td> -->
+          <td style="text-align: center !important;">{{i+1}}</td>
+          <td>
+            <a style="text-decoration:underline ;color:#007bff;" (click)="openViewForm(modal,employee.employeeId)">{{
+              employee.firstName +' '+ employee.lastName}}</a>
+          </td>
+          <td>{{employee.userName}}</td>
+          <td style="display: none;">{{employee.employeeCode}}</td>
+          <td style="display: none;">{{getdepartmentName(employee.departmentId)}}</td>
+          <td style="display: none;">{{getdesignationName(employee.designationId)}}</td>
+          <td>{{ employee.mobile }}</td>
+          <td>{{getOrganization(employee) }}</td>
+          <td>{{ getRolenName(employee.roleId) }}</td>
+          <td style="display: none;">{{ employee.gender }}</td>
+
+          <td style="display: none;">{{ employee.email }}</td>
+          <td style="display: none;">{{ employee.aadharNumber }}</td>
+          <td style="display: none;">{{ employee.dob | date: 'dd-MM-yyyy'}}</td>
+          <td style="display: none;">{{ employee.addresses[0].country }}</td>
+          <td style="display: none;">{{ employee.addresses[0].city }}</td>
+          <td style="display: none;">{{ employee.addresses[0].state }}</td>
+          <td style="display: none;">{{ employee.addresses[0].zipCode }}</td>
+          <td style="display: none;">{{employee.addresses[0].addressLine1}} </td>
+          <td style="display: none;">{{ employee.isActive=='false'?'InActive':'Active' }}</td>
+          <td>
+            <div class="col-3" style="margin-top: 3px !important;">
+              <p-inputSwitch onLabel="Y" offLabel="N" (ngModelChange)="updateStatus(employee,employee.isActive)"
+                [ngModel]="employee.isActive === null||employee.isActive === 'true'"></p-inputSwitch>
+            </div>
+          </td>
+          <td>
+            <div class="row">
+              <div class="col-3">
+                <button class="btn btn-success allbutton  btn-wide" (click)="editEmployee(employee.employeeId)"
+                  style="height: 30px !important;border-radius: 3px !important;">
+                  <i class="fa fa-edit"></i> Edit
+                </button>
+              </div>
+
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+</div>
+<ng-template #modal let-modal style="height: auto; width: 100%;">
+  <div class="modal-content" style="border: 3px solid #8cb9f8 !important; width: 850px;padding:20px">
+    <div>
+      <div class="modal-header modal-header-background text-center">
+        <h4 class="modal-title" style="color: white;"><b>Employee Details</b></h4>
+        <label class="close" data-dismiss="modal" aria-label="Close" (click)="modal.close('Save click')">
+          <span aria-hidden="true"><b style="color: white;">&times;</b></span>
+        </label>
+      </div>
+      <div class="modal-body"
+        style="padding: -1px 10px !important;max-height: 350px; overflow-y: scroll !important; overflow-x: hidden;"
+        *ngFor="let empDetails of empFormDetails">
+        <div>
+
+          <div class="row" style="padding: 10px 2px;">
+            <div class="col-md-12">
+              <label class="col-xs-3 col-md-3 control-label lbl" style="margin-left: -20px;">
+                Unit Name:
+              </label>
+              <label class="col-xs-3 col-md-3 control-label text-left">
+                {{getOrganization(empDetails) }}
+              </label>
+              <label class="col-xs-3 col-md-3 control-label lbl" style="margin-left: -10px;">
+                Employee Code:
+              </label>
+              <label class="col-xs-3 col-md-3 control-label text-left" style="word-break: break-word;">
+                {{empDetails.employeeCode}}
+              </label>
+            </div>
+            <div class="row" style="padding: 10px 2px;">
+              <label class="col-xs-3 col-md-3 control-label lbl ">
+                First Name:
+              </label>
+
+              <label class="col-xs-3 col-md-3 control-label text-left">
+                {{empDetails.firstName}}
+              </label>
+
+
+              <label class="col-xs-3 col-md-3 control-label  lbl">
+                Middle Name:
+              </label>
+
+              <label class="col-xs-3 col-md-3 control-label  text-left" style="word-break: break-word;">
+                {{empDetails.middleName}}
+              </label>
+
+            </div>
+            <div class="row" style="padding: 10px 2px;">
+
+              <label class="col-xs-3 col-md-3 control-label lbl ">
+                Last Name:
+              </label>
+
+              <label class="col-xs-3 col-md-3 control-label text-left" style="word-break: break-word;">
+                {{empDetails.lastName}}
+              </label>
+
+              <label class="col-xs-3 col-md-3 control-label lbl ">
+                Gender:
+              </label>
+
+              <label class="col-xs-3 col-md-3 control-label text-left">
+                {{empDetails.gender}}
+              </label>
+
+            </div>
+            <div class="row" style="padding: 10px 2px;">
+
+              <label class="col-xs-3 col-md-3 control-label lbl">
+                DOB:
+              </label>
+
+              <label class="col-xs-3 col-md-3 control-label text-left">
+                {{empDetails.dob | date: 'dd-MM-yyyy'}}
+              </label>
+
+
+
+              <label class="col-xs-3 col-md-3 control-label lbl">
+                Department:
+              </label>
+
+              <label class="col-xs-3 col-md-3 control-label text-left">
+                {{getdepartmentName(empDetails.departmentId)}}
+              </label>
+            </div>
+            <div class="row" style="padding: 10px 2px;">
+              <label class="col-xs-3 col-md-3 control-label lbl">
+                Designation:
+              </label>
+
+              <label class="col-xs-3 col-md-3 control-label text-left">
+                {{getdesignationName(empDetails.designationId)}}
+              </label>
+
+              <label class="col-xs-3 col-md-3 control-label lbl">
+                Email ID :
+              </label>
+
+              <label class="col-xs-3 col-md-3 control-label text-left">
+                {{empDetails.email}}
+              </label>
+            </div>
+            <div class="row" style="padding: 10px 2px;">
+
+
+              <label class="col-xs-3 col-md-3 control-label lbl">
+                Role Name:
+              </label>
+
+              <label class="col-xs-3 col-md-3 control-label text-left">
+                {{getRolenName(empDetails.roleId)}}
+              </label>
+
+              <label class="col-xs-3 col-md-3 control-label lbl">
+                Mobile :
+              </label>
+
+              <label class="col-xs-3 col-md-3 control-label text-left">
+                {{empDetails.mobile}}
+              </label>
+            </div>
+            <div class="row" style="padding: 10px 2px;">
+
+              <label class="col-xs-3 col-md-3 control-label lbl">
+                Country
+              </label>
+              <label class="col-xs-3 col-md-3 control-label text-left">
+                {{empDetails.country}}
+              </label>
+
+
+              <label class="col-xs-3 col-md-3 control-label lbl">
+                City
+              </label>
+              <label class="col-xs-3 col-md-3 control-label text-left">
+                {{empDetails.city}}
+              </label>
+
+            </div>
+            <div class="row" style="padding: 10px 2px;">
+
+              <label class="col-xs-3 col-md-3 control-label lbl">
+                State
+              </label>
+              <label class="col-xs-3 col-md-3 control-label text-left">
+                {{empDetails.state}}
+              </label>
+
+              <label class="col-xs-3 col-md-3 control-label lbl">
+                ZipCode:
+              </label>
+              <label class="col-xs-3 col-md-3 control-label text-left">
+                {{empDetails.zipCode}}
+              </label>
+            </div>
+            <div class="row" style="padding: 10px 2px;">
+
+              <label class="col-xs-3 col-md-3 control-label lbl">
+                Address :
+              </label>
+              <label class="col-xs-3 col-md-3 control-label text-left">
+                {{empDetails.addressLine1 }},{{empDetails.addressLine2 }}
+              </label>
+            </div>
+
+          </div>
+
+        </div>
+
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger" (click)="modal.close('Save click')">Close</button>
+      </div>
+    </div>
+
+  </div>
+</ng-template>

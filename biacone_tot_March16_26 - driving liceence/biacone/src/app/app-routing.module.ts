@@ -1,0 +1,199 @@
+import { NgModule } from '@angular/core';
+import { Routes, RouterModule } from '@angular/router';
+import { VisitorComponent } from './vms/visitor/visitor.component';
+import { ForeignerComponent } from './vms/visitor-form/form/foreigner/foreigner.component';
+import { InterviewComponent } from './vms/visitor-form/form/interview/interview.component';
+import { OfficialComponent } from './vms/visitor-form/form/official/official.component';
+import { OnedayworkComponent } from './vms/visitor-form/form/onedaywork/onedaywork.component';
+import { OrgAddressComponent } from './admin/organization/org-address/org-address.component';
+import { RoleComponent } from './admin/role/role.component';
+import { ManageOrganizationComponent } from './admin/manage-organization/manage-organization.component';
+import { ExternalEmployeeComponent } from './admin/employees/external-employee/external-emp.component';
+import { MasterdatamanagementComponent } from './admin/masterdatamanagement/masterdatamanagement.component';
+import { AssignPrivilegesComponent } from './admin/assign-privileges/assign-privileges.component';
+import { VisitorGreylistComponent } from './vms/visitor-greylist/visitor-greylist.component';
+import { NewOrgComponent } from './admin/new-org/new-org.component';
+import { LoginComponent } from './auth/login/login.component';
+import { ResetPasswordComponent } from './auth/reset-password/reset-password.component';
+import { GatepassComponent } from './vehicle/gatepass/gatepass.component'
+import { VendorbusesComponent } from './vehicle/fleetanalysisreport/vendorbuses/vendorbuses.component'
+import { VehicleregistrationComponent } from './vehicle/fleetanalysisreport/vehicleregistration/vehicleregistration.component'
+import { PollutioncertificateComponent } from './vehicle/fleetanalysisreport/pollutioncertificate/pollutioncertificate.component'
+import { VehiclefitnessComponent } from './vehicle/fleetanalysisreport/vehiclefitness/vehiclefitness.component'
+import { VehiclepermitComponent } from './vehicle/fleetanalysisreport/vehiclepermit/vehiclepermit.component'
+import { RoadtaxComponent } from './vehicle/fleetanalysisreport/roadtax/roadtax.component'
+import { MastersComponent } from './vehicle/rag/masters/masters.component';
+import { VehicleinspectionComponent } from './vehicle/rag/vehicleinspection/vehicleinspection.component';
+import { RagstatusComponent } from './vehicle/rag/ragstatus/ragstatus.component';
+import { WelcomeComponent } from './welcome/welcome.component';
+import { VehicleinsuranceComponent } from './vehicle/fleetanalysisreport/vehicleinsurance/vehicleinsurance.component';
+import { InspectionheadersComponent } from './vehicle/rag/inspectionheaders/inspectionheaders.component';
+import { InspectionparamatersComponent } from './vehicle/rag/inspectionparamaters/inspectionparamaters.component';
+import { ReportComponent } from './vehicle/fleetanalysisreport/report/report.component';
+import { RagvehiclestatusComponent } from './vehicle/rag/ragstatus/ragvehiclestatus/ragvehiclestatus.component';
+import { VisitorgatepasslistComponent } from './vms/visitorgatepasslist/visitorgatepasslist.component';
+import { AllvisitorFormComponent } from './vms/allvisitor-form/allvisitor-form.component';
+import { VehiclestatusreportComponent } from './vehicle/vehiclestatus/vehiclestatusreport/vehiclestatusreport.component';
+import { RagstatusvehiclewiseComponent } from './vehicle/rag/ragstatus/ragstatusvehiclewise/ragstatusvehiclewise.component';
+import { FirmregistrationComponent } from './vendor/firmregistration/firmregistration.component';
+import { SecurityclearenceComponent } from './vendor/firmregistration/securityclearence/securityclearence.component';
+import { SecurityApprovalComponent } from './vendor/firmregistration/security-approval/security-approval.component';
+import { VendorvehiclesComponent } from './vehicle/vendorvehicles/vendorvehicles.component';
+import { SecurityclearencestatusComponent } from './vendor/securityclearencestatus/securityclearencestatus.component';
+import { VehiclesdetailsComponent } from './vendor/vehiclesdetails/vehiclesdetails.component';
+import { VendorvehiclesEditComponent } from './vehicle/vendorvehicles-edit/vendorvehicles-edit.component';
+import { from } from 'rxjs';
+import { LabourPassapprovalComponent } from './pass/labour/labour-passapproval/labour-passapproval.component';
+import { VehiclePassrequestComponent } from './pass/vehicle/vehicle-passrequest/vehicle-passrequest.component';
+import { LabourPassgenerationComponent } from './pass/labour/labour-passgeneration/labour-passgeneration.component';
+import { VehiclePassapprovalComponent } from './pass/vehicle/vehicle-passapproval/vehicle-passapproval.component';
+import { VehiclePassgenerationComponent } from './pass/vehicle/vehicle-passgeneration/vehicle-passgeneration.component';
+import { AdminhodapprovalComponent } from './vendor/adminhodapproval/adminhodapproval.component';
+import { SafteyapprovalstatusComponent } from './vendor/safteyapprovalstatus/safteyapprovalstatus.component';
+import { VendorDriverdetailsComponent } from './vendor/vendor-driverdetails/vendor-driverdetails.component';
+import { VendorSupervisordetailsComponent } from './vendor/vendor-supervisordetails/vendor-supervisordetails.component';
+import { VendorWorkerdetailsComponent } from './vendor/vendor-workerdetails/vendor-workerdetails.component';
+import { VehicleStatusReportDailyComponent } from './vehicle/vehiclestatus/vehicle-status-report-daily/vehicle-status-report-daily.component';
+import { VehicleWiseStatusReportComponent } from './vehicle/vehiclestatus/vehicle-wise-status-report/vehicle-wise-status-report.component';
+import { DelayIncidentRegisterComponent } from './vehicle/vehiclestatus/delay-incident-register/delay-incident-register.component'
+import { VisitorapprovalComponent } from './vms/visitorapproval/visitorapproval.component';
+import { PassgenerationComponent } from './pass/passgeneration/passgeneration.component';
+import { PassapprovalComponent } from './pass/passapproval/passapproval.component';
+import { PassapprovallistComponent } from './pass/passapprovallist/passapprovallist.component';
+import { PassprintComponent } from './pass/passprint/passprint.component';
+import { PassmultiunitapprovalComponent } from './pass/passmultiunitapproval/passmultiunitapproval.component';
+import { PassunitsecurityComponent } from './pass/passunitsecurity/passunitsecurity.component';
+import { VehiclemastersComponent } from './vehicle/vehiclemasters/vehiclemasters.component';
+import { VehicleothersComponent } from './vehicle/vehicleothers/vehicleothers.component';
+import { PassregistersComponent } from './pass/passregisters/passregisters.component';
+import { VehiclepassprintComponent } from './pass/vehiclepassprint/vehiclepassprint.component';
+import { PassstatusComponent } from './pass/passstatus/passstatus.component';
+import { PassunitsecurityapprovalComponent } from './pass/passunitsecurityapproval/passunitsecurityapproval.component';
+import { VehicleentryexiststatusComponent } from './vehicle/vehiclestatus/vehicleentryexiststatus/vehicleentryexiststatus.component';
+import { VehiclestatusnotavailableComponent } from './vehicle/vehiclestatus/vehiclestatusnotavailable/vehiclestatusnotavailable.component';
+import { OthervehiclestatusComponent } from './vehicle/vehiclestatus/othervehiclestatus/othervehiclestatus.component';
+import { OthervehicledailyreportComponent } from './vehicle/vehiclestatus/othervehicledailyreport/othervehicledailyreport.component';
+import { OthervehiclewisereportComponent } from './vehicle/vehiclestatus/othervehiclewisereport/othervehiclewisereport.component';
+import { DocumentstatusFleetComponent } from './vehicle/fleetanalysisreport/documentstatus-fleet/documentstatus-fleet.component';
+import { StatutorydocumentsComponent } from './vehicle/fleetanalysisreport/statutorydocuments/statutorydocuments.component';
+import { VisitorapprovalbyunitComponent } from './vms/visitorapprovalbyunit/visitorapprovalbyunit.component'
+import { VendorTypemasterComponent } from './vendor/vendor-typemaster/vendor-typemaster.component'
+import { VisitorDashboardComponent } from './dashboard/visitor-dashboard/visitor-dashboard.component'
+import { PassentryComponent } from './pass/passentry/passentry.component';
+import { RagvehiclestatuslistComponent } from './vehicle/rag/ragstatus/ragvehiclestatuslist/ragvehiclestatuslist.component';
+import { SparevehicledetailsComponent } from './vehicle/vehiclestatus/sparevehicledetails/sparevehicledetails.component';
+import { OtherunitGatepassComponent } from './vms/otherunit-gatepass/otherunit-gatepass.component';
+import { PassunitsecurityBarcodeComponent } from './pass/passunitsecurity-barcode/passunitsecurity-barcode.component';
+import { PassunitsecurityEntryComponent } from './pass/passunitsecurity-entry/passunitsecurity-entry.component';
+import { MultiunitgatepassComponent } from './vms/multiunitgatepass/multiunitgatepass.component';
+import { UnitDashboardComponent } from './dashboard/unit-dashboard/unit-dashboard.component';
+import { RouteMasterComponent } from './vehicle/route-master/route-master.component';
+import { VehiclestatusManualComponent } from './vehicle/vehiclestatus-manual/vehiclestatus-manual.component';
+import { RoutesRevisedComponent } from './vehicle/routes-revised/routes-revised.component';
+import { VehicleentryexiststatusManualComponent } from './vehicle/vehiclestatus-manual/vehicleentryexiststatus-manual/vehicleentryexiststatus-manual.component';
+import { ScannerComponent } from './dashboard/screener/scanner.component';
+import { MainScannerComponent } from './dashboard/main-scanner/main-scanner.component';
+import { TransferAllComponent } from './admin/transfer-all/transfer-all.component';
+
+const routes: Routes = [
+
+  { path: 'login', component: LoginComponent },
+  { path: '', redirectTo: 'login', pathMatch: 'full' },
+  { path: 'welcome', component: WelcomeComponent },
+  { path: 'visitor', component: VisitorComponent },
+  { path: 'interview', component: InterviewComponent },
+  { path: 'onedaywork', component: OnedayworkComponent },
+  { path: 'official', component: OfficialComponent },
+  { path: 'foreigner', component: ForeignerComponent },
+  { path: 'greylist', component: VisitorGreylistComponent },
+  { path: 'organization', component: NewOrgComponent },
+  { path: 'address', component: OrgAddressComponent },
+  { path: 'roles', component: RoleComponent },
+  { path: 'manageorganization', component: ManageOrganizationComponent },
+  { path: 'employee', component: ExternalEmployeeComponent },
+  { path: 'masterdatamanagement', component: MasterdatamanagementComponent },
+  { path: 'assignprivileges', component: AssignPrivilegesComponent },
+  { path: 'resetPassword', component: ResetPasswordComponent },
+  { path: "vehiclegatepass", component: GatepassComponent },
+  { path: "vendorbuses", component: VendorbusesComponent },
+  { path: "vehicleregistration", component: VehicleregistrationComponent },
+  { path: "pollutioncertificate", component: PollutioncertificateComponent },
+  { path: "vehiclefitness", component: VehiclefitnessComponent },
+  { path: "vehiclepermit", component: VehiclepermitComponent },
+  { path: "vehicleinsurance", component: VehicleinsuranceComponent },
+  { path: "roadtax", component: RoadtaxComponent },
+  { path: "masters", component: MastersComponent },
+  { path: "vehicleinspection", component: VehicleinspectionComponent },
+  { path: "ragstatus", component: RagstatusComponent },
+  { path: "inspectionheader", component: InspectionheadersComponent },
+  { path: "inspectionparamater", component: InspectionparamatersComponent },
+  { path: "far_report", component: ReportComponent },
+  { path: "ragvehiclestatus", component: RagvehiclestatusComponent },
+  { path: "unitsecurity", component: VisitorgatepasslistComponent },
+  { path: 'allvisitors', component: AllvisitorFormComponent },
+  { path: 'vehiclestatusreport', component: VehiclestatusreportComponent },
+  { path: 'ragstatusvehiclewise', component: RagstatusvehiclewiseComponent },
+  { path: "firmregistration", component: FirmregistrationComponent },
+  { path: "securityclearence", component: SecurityclearenceComponent },
+  { path: "securityapproval", component: SecurityApprovalComponent },
+  { path: "vendorvehicles", component: VendorvehiclesComponent },
+  { path: "securityclearencestatus", component: SecurityclearencestatusComponent },
+  { path: "vehicledetails", component: VehiclesdetailsComponent },
+  { path: "vehicledetailsedit", component: VendorvehiclesEditComponent },
+  { path: "vehiclepassrequest", component: VehiclePassrequestComponent },
+  { path: "vehiclepassapproval", component: VehiclePassapprovalComponent },
+  { path: "vehiclepassgeneration", component: VehiclePassgenerationComponent },
+  { path: "adminhodapproval", component: AdminhodapprovalComponent },
+  { path: "safteyapproval", component: SafteyapprovalstatusComponent },
+  { path: "vendordriver", component: VendorDriverdetailsComponent },
+  { path: "venodrsupervisor", component: VendorSupervisordetailsComponent },
+  { path: "venodrworker", component: VendorWorkerdetailsComponent },
+  { path: "vehiclestatusreportdaily", component: VehicleStatusReportDailyComponent },
+  { path: "vehiclewisestatusreport", component: VehicleWiseStatusReportComponent },
+  { path: "delayincidentregister", component: DelayIncidentRegisterComponent },
+  { path: "visitorapproval", component: VisitorapprovalComponent },
+  { path: "passgeneration", component: PassgenerationComponent },
+  { path: "passapproval", component: PassapprovalComponent },
+  { path: "passapprovallist", component: PassapprovallistComponent },
+  { path: "passprint", component: PassprintComponent },
+  { path: "passmultiunitapproval", component: PassmultiunitapprovalComponent },
+  { path: "passunitsecurity", component: PassunitsecurityComponent },
+  { path: "vehicletypemaster", component: VehiclemastersComponent },
+  { path: "vehicleothers", component: VehicleothersComponent },
+  { path: "passregister", component: PassregistersComponent },
+  { path: "vehiclepassprint", component: VehiclepassprintComponent },
+  { path: "passstatus", component: PassstatusComponent },
+  { path: "passunitsecurityapproval", component: PassunitsecurityapprovalComponent },
+  { path: "vehicleentryexiststatus", component: VehicleentryexiststatusComponent },
+  { path: "vehiclestatusnotavailable", component: VehiclestatusnotavailableComponent },
+  { path: "othervehiclestatus", component: OthervehiclestatusComponent },
+  { path: "othervehicledailyreport", component: OthervehicledailyreportComponent },
+  { path: "othervehiclewisereport", component: OthervehiclewisereportComponent },
+  { path: "fleetdocumentstatus", component: DocumentstatusFleetComponent },
+  { path: "statutorydocumentreport", component: StatutorydocumentsComponent },
+  { path: "visitorapprovalbyunit", component: VisitorapprovalbyunitComponent },
+  { path: "vendortype", component: VendorTypemasterComponent },
+  { path: "visitordashboard", component: VisitorDashboardComponent },
+  { path: "passentry", component: PassentryComponent },
+  { path: "ragvehiclestatuslist", component: RagvehiclestatuslistComponent },
+  { path: "sparevehicledetails", component: SparevehicledetailsComponent },
+  { path: "otherunitgatepass", component: OtherunitGatepassComponent },
+  { path: "passunitsecuritybybarcode", component: PassunitsecurityBarcodeComponent },
+  { path: "passunitsecuritybyentry", component: PassunitsecurityEntryComponent },
+  { path: "multiunitgatepass", component: MultiunitgatepassComponent },
+  { path: "unitVisitorDashboard", component: UnitDashboardComponent },
+  { path: "vehiclerouteMaster", component: RouteMasterComponent },
+  { path: "vehicleStatusReport", component: VehiclestatusManualComponent },
+  { path: "routesRevised", component: RoutesRevisedComponent },
+  { path: "vehicleentryexiststatus-manual", component: VehicleentryexiststatusManualComponent },
+{ path: "screener", component: ScannerComponent },
+{ path: "main-scanner", component: MainScannerComponent },
+{ path: "admin/transfer", component: TransferAllComponent },
+];
+
+
+@NgModule({
+  imports: [RouterModule.forRoot(routes)],
+  exports: [RouterModule]
+})
+export class AppRoutingModule { }

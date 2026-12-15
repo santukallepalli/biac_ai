@@ -1,0 +1,61 @@
+
+<div class="portlet light portlet-fit portlet-form bordered">
+
+    <div class="portlet-body">
+        <form class="form-horizontal" action="#" id="form1" [formGroup]="vendorbusesForm">
+
+            <div class="form-group">
+
+                <div class="col-md-12" id="col">
+                    <div class="col-lg-5">
+                        <label class="control-label">
+                            <b>Vendor Name<span class="red">*</span></b>
+                        </label>
+                    </div>
+                    <div class="col-lg-7">
+                        <input type="text" class="form-control" name="text" formControlName="vendorName">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                    <div class="col-md-5">
+                        <label class="control-label">
+                            <b>Remarks<span class="red">*</span></b>
+                        </label>
+                    </div>
+                    <div class="col-md-7">
+                        <input type="text" class="form-control" name="text" formControlName="description">
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- <div class="col-md-4">
+        <label class="control-label col-md-3"><b>Status</b></label>
+        <input type="checkbox" checked class="make-switch" id="test" data-size="small">
+    </div> -->
+    <div class="row">
+        <div class="col-md-12 text-center red" *ngIf="requiredmsg"><br />
+            <b>Please enter mandatory fields</b>
+        </div>
+    </div>
+            <div class="form-actions">
+                <div class="row">
+                    <div class="col-md-12 text-center">
+                        <button class="btn btn-info gap btn-wide allbutton" type="submit" (click)="registervendorBuses()">
+                            <i class="fa fa-floppy-o" allbutton></i>&nbsp;
+                            <b *ngIf="selectedBusId==0">Submit</b>
+                            <b *ngIf="selectedBusId!=0">Update</b>
+                        </button>
+                        <button class="btn btn-primary gap btn-wide allbutton1 bi bi-arrow-counterclockwise" type="button" (click)="VendorbusFormreset()" icon="pi pi-times">&nbsp;<b>Clear</b></button>
+                        <!-- <button type="button" (click)="showDialog()" pButton icon="pi pi-info-circle" label="">Show</button> -->
+                    </div>
+                </div>
+            </div>
+          
+        </form>
+
+    </div>
+    </div>

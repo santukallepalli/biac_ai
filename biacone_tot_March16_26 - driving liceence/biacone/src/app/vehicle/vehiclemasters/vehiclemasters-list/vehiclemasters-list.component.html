@@ -1,0 +1,66 @@
+<div class="portlet light bordered" style="padding: 40px 10px 70px 10px !important;">
+    <p-toast position="center"></p-toast>
+    <div class="portlet-title">
+        <!-- <h1 style="margin:15px 0 30px; ">List of Visitors</h1>  -->
+
+
+
+        <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger"
+            class="table-responsive table table-bordered table-striped">
+            <thead>
+                <tr>
+                  
+                    <th style="width: 50px !important;text-align: center !important;">S&nbsp;No </th>
+                    <th style="width: 100px !important;"> Vehicle&nbsp;Type</th>
+                    <th> Is&nbsp;Registration</th>
+                    <th> Is&nbsp;Pollution</th>
+                    <th> Is&nbsp;Insurance</th>
+                    <th> Is&nbsp;Fitness</th>
+                    <th> Is&nbsp;Permit</th>
+                    <th> Is&nbsp;RoadTax</th>
+                    <th style="width: 56px !important; text-align: center !important;">Status</th>
+                    <th style="width: 84px !important; text-align: center !important;">Action</th>
+                   
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let masterData of vehiclemasterlst;let i=index">
+                   
+                    <td id="bgstyle" style="width: 50px !important;text-align: center !important;"> {{i+1}} </td>
+                   
+                    <td>{{masterData.vehicleType}}</td>
+                    <td>  {{masterData.isRegistration==true?'Required':'Not Required'}}</td>
+                    <td>{{masterData.isPollution==true?'Required':'Not Required'}}</td>
+                    <td>{{masterData.isInsurance==true?'Required':'Not Required'}}</td>
+                    <td>{{masterData.isFitness==true?'Required':'Not Required'}}</td>
+                    <td>{{masterData.isPermit==true?'Required':'Not Required'}}</td>
+                    <td>{{masterData.isRoadTax==true?'Required':'Not Required'}}</td>
+                    <td class="text-center" id="adminth">
+
+                        <div class="col-3" style="margin-top: 3px !important;">
+                            <p-inputSwitch onLabel="Y" offLabel="N" ng-reflect-is-disabled="true" 
+                                (ngModelChange)="updateStatus(masterData)"
+                                [ngModel]="masterData.status ===true"></p-inputSwitch>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="row">
+                            <div class="col-3">
+                                <button
+                                    class="btn btn-success allbutton bi bi-pencil-square btn-wide"
+                                    (click)="editMaster(masterData.vehicleTypeID)"
+                                    style="height: 30px !important;border-radius: 3px !important;">
+                                    Edit
+                                </button>
+                            </div>
+
+                        </div>
+                    </td>
+                  
+
+                </tr>
+
+            </tbody>
+        </table>
+    </div>
+</div>

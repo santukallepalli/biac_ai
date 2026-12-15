@@ -1,0 +1,477 @@
+/* You can add global styles to this file, and also import other style files */
+
+/* body{
+    background-color: #3B3F51;
+} */
+
+
+.page-header .navbar .navbar-nav>li>a {
+
+    /* background: #3B3F51; */
+    background-color: #fff;
+    color: rgb(175, 2, 2);
+    font-size: 16px !important;
+    padding: 15px 30px;
+}
+
+.page-header .navbar .navbar-nav>li>a{
+    font-size: 14px !important;
+    padding: 8px 30px !important;
+
+}
+/* @media (min-width: 992px){
+
+#page-col  .col-md-6{
+    margin: -16px 0px !important ;
+
+}
+} */
+
+.action{
+    padding:8px;
+    margin-right: 15px !important;
+    }
+
+
+.page-header .navbar .navbar-nav .dropdown-menu>li>a {
+color: #000000 !important;}
+
+.page-header .navbar .navbar-nav .dropdown-menu>li>a:hover {
+    background-color: rgb(192, 8, 8) !important;
+    color: #fff !important;}
+
+
+.page-header .navbar .navbar-nav>li>a:hover {
+background-color: rgb(192, 8, 8) !important;
+color: #fff!important;
+}
+
+@media (min-width: 992px){
+.page-header .navbar-fixed-top {
+
+background-color: #292a31 !important;
+
+}
+}
+
+
+.portlet.light.bordered {
+
+border: 3px solid #8cb9f8 !important;
+box-shadow: -1px 2px 18px 0px rgba(0,0,0,0.75) !important;
+margin-top: 10px !important;
+/* height: auto !important; */
+
+
+
+}
+            /* body{
+                background-color: #0a3f5d;
+            }
+           .page-header .navbar .navbar-nav>li>a {
+                background: #052b40d1;
+            }
+            @media (min-width: 992px){
+          .page-header .navbar-fixed-top {
+            background-color: #0a3f5d !important;
+          }
+        }
+            .navbar-fixed-top {
+                background-color: #0a3f5d;
+            } */
+
+            .imagePreview {
+                width: 50%;
+                background-position: center center;
+                /* background:url(photo.jpg); */
+                background-color:#fff;
+                background-size: cover;
+                background-repeat:no-repeat;
+                display: inline-block;
+                box-shadow:0px -3px 6px 2px rgba(0,0,0,0.2);
+            }
+            /* #pcontent{
+                background-color: #bebebe;
+
+            } */
+            #icon{
+                color: #a90513 !important;
+            }
+
+            #das{
+                /* background-color:#c81020 ; */
+                background-color: #a90513;
+                color: #fff;
+            }
+
+            .form-horizontal .form-group.form-md-line-input>label, .form-group.form-md-line-input .form-control { 
+                color: #000;
+            }
+            .form-group.form-md-line-input.form-md-floating-label .form-control~label {
+                color: #000;
+
+            }
+
+            .form-group.form-md-line-input .form-control.edited:not([readonly])~.form-control-focus, 
+            .form-group.form-md-line-input .form-control.edited:not([readonly])~label, 
+            .form-group.form-md-line-input .form-control:focus:not([readonly])~.form-control-focus, 
+            .form-group.form-md-line-input .form-control:focus:not([readonly])~label {
+            color: #f00;}
+
+
+            .page-header .navbar-collapse .navbar-nav .more-dropdown>a:after {
+                color: #fff;
+
+            }
+
+
+            .page-header .navbar .page-logo img {
+                              
+                height: 200px !important;
+                width: 120px !important;
+            }
+
+            .wrapper{
+                margin: 10px 0px !important;
+               
+            }
+
+            .container-fluid {
+                padding-left: 0px;
+                padding-right: 0px;
+            }
+
+            /* .page-logo{
+                width: 150px !important;
+                height: 180px !important;
+            } */
+
+            tr, td{
+                color: #000 !important;
+            }
+
+            #bgstyle{
+
+                color: aliceblue;
+
+            }
+
+
+            .page-header .navbar-fixed-top {
+                padding: 19px 25px !important;
+            }
+
+            .page-header .navbar-collapse {
+                /* margin-top: 61px !important; */
+                margin-bottom: 4px !important;
+            }
+
+            /* icon*/
+            .page-header .navbar-collapse .navbar-nav .more-dropdown>a:after {
+                top: 8px;
+                left: 102px;
+                display: none;
+            }
+
+            .page-content {
+
+                padding-top: 82px !important;
+                /* height: 709px !important; */
+            }
+            .copyright a{
+                margin-top: -10px;
+                color: white !important;
+            }
+
+            @media only screen and (max-width: 600px) {
+                
+            .clearfix h3{font-size: 16px !important;
+                margin-top: 25px !important;
+                
+
+           }
+           .page-header .navbar-collapse {
+               margin-top: 0px;
+               
+           }
+
+           
+        }
+        #h31{
+            color: #fff;margin-left:600px !important;
+            margin-top: 13px !important;
+            font-size: 19px !important;
+            margin-left: 540px !important;
+
+        }
+
+        @media only screen and (max-width: 1024px) {
+            #h3{
+                margin-left: 338px !important;
+               
+                }            
+            }
+
+            @media only screen and (max-width: 1388px) {
+                #h31{
+            color: #fff;margin-left:450px !important;
+            margin-top: 13px !important;
+            font-size: 19px !important;
+        }            
+            }
+
+
+        @media only screen and (max-width: 600px){
+        .clearfix h3 {
+        margin-left: 52px; 
+
+        margin-top: 35px!important ;
+        color: #fff;
+        }
+        }
+
+
+.primary{
+    background-color: linear-gradient(top, #3e779d, #65a9d7) !important;
+    color:#fff !important;
+}
+label{
+    font-size: 15px !important;
+}
+
+
+.table-bordered, .table-bordered>tbody>tr>td, .table-bordered>tbody>tr>th, .table-bordered>tfoot>tr>td, .table-bordered>tfoot>tr>th, .table-bordered>thead>tr>td, .table-bordered>thead>tr>th {
+border: 1px solid #a6a6a6;
+}
+
+
+
+.dropdown-menu>li>a {
+
+color: #000;
+background-color: linear-gradient(to left #3e779d, #65a9d7) !important;
+}
+
+.dropdown-menu>li>a:hover {
+
+color: #fff;
+background-color: #a90513 !important;
+
+}
+/* select{
+color: #fff;
+
+} */
+option{
+color: black !important;
+}
+
+/* .form-group{
+padding-top: -10px;
+padding-bottom: -10px;
+} */
+
+
+#form1 {
+display : display;
+}
+button {
+margin-bottom: 10px;
+}
+#signup1{
+display : none;
+}
+#signup2{
+display : none;
+}
+#signup3{
+display : none;
+}
+#signup4{
+display : none;
+}
+
+.person2{
+display : none;
+}
+
+
+.lbl{
+color:#4285e2 !important;
+/* box-shadow: -1px 2px 18px 0px rgba(0,0,0,0.75) !important; */
+
+}
+#close{
+color: red !important;
+
+z-index: 999;
+}
+/* #page-content-container
+{
+    margin-top:-37px !important;
+} */
+.sub-heading{
+    font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman',serif;
+    font-size: 18px !important; margin-left: 13px;margin-top:20px !important;color: #000;
+}
+.typevisit
+{
+    padding: 8px;  background-image: linear-gradient(#3e779d, #65a9d7);
+}
+/* #border-embose{
+padding: 35px 10px !important;
+} */
+#form1, #form3{
+    margin-top: 20px;
+}
+#calender{
+ display: none;
+}
+#ofcdate , #ofcdate2{
+    display:none; color: #000;
+
+}
+#multiple
+{
+    margin-top: -22px;
+}
+#btnform1
+{
+  margin-top: -10px;
+  margin-bottom: 5px;
+}
+#btnform2{
+margin-top: 280px !important;
+}
+#btnform2{
+margin-top: 222px !important;
+}
+
+#btns{
+    background-image: linear-gradient(#3e779d, #65a9d7);
+    color: #fff;
+    margin-right:12px;
+}
+
+#listdiv{
+    padding: 12px 10px 0px 10px !important;
+}
+
+.no-data-available {
+    text-align: center;
+  }
+  
+  /*
+     src/styles.css (i.e. your global style)
+  */
+  .dataTables_empty {
+    display: none;
+  }
+
+
+  body .ui-button.ui-button-icon-only .ui-button-text {
+    padding: 0px !important;
+  }
+
+  
+ /* .login-body{
+     background-image: url('assets/images/BrandixImg.jpg') !important; 
+    background-size: cover !important;
+    z-index: 1000 !important;
+}  */
+
+/* #login {
+    background-image: url('assets/images/BrandixImg.jpg');
+} */
+label{
+    color: #000 !important;
+}
+.allbutton{
+    padding: 2px 7px !important;
+    background-image: linear-gradient(#3e779d, #65a9d7) !important;
+    border: none !important;
+    font-size: medium !important;
+    color: #fff !important;
+   
+  }
+  
+  .allbutton1{
+      padding: 3px 7px !important;
+      background-image: linear-gradient(#a90101, #d20303) !important;
+      border: none !important;
+      margin-left: 30px !important;
+      font-size: medium !important;
+      color: #fff !important;
+  
+    }
+    .form-control{
+        font-size: 16px !important;
+        color: black !important; 
+    }  
+    body .ui-inputswitch .ui-inputswitch-slider {
+        border-radius: 30px !important;
+        border-style: none !important;
+     }
+
+     .ui-dialog-resizable .ui-dialog-content{
+         overflow: hidden  !important;
+     }
+     .page-header .navbar {
+        border-radius: 0;
+        margin-bottom: -5px;
+        margin-top: -10px;
+        margin-left: -10px;
+     }
+     #validation1{
+        position: relative !important;
+        font-size: 11px !important;
+        padding: 2px !important;
+        color: red !important;
+      }
+      .dataTables_length{
+        display: none !important;
+      }
+      .red{
+          color: #f00 !important;
+      }
+
+.dataTables_info {
+    font-size: 16px !important;
+    color: black !important;
+
+}
+ .paging_simple_numbers{
+    font-size: 15px !important;
+    color: black !important;
+
+}
+.btncmn{
+    margin-top:20px !important;
+}
+
+.paginate_button previous{
+    color: black !important;
+    padding: 2px !important;
+}
+
+.paginate_button {
+    color: black !important;
+    padding: 0 !important;
+
+}
+.paginate_button next{
+    color: black !important;
+    padding: 2px !important;
+} 
+
+body .ui-dialog{
+
+    z-index: 1050 !important;
+    margin-top: 19px !important;
+}
+dataTables_wrapper .dataTables_filter {
+    float: right;
+    text-align: right;
+    margin-right: 40px;
+    margin-top: 5px;
+}

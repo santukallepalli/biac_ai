@@ -1,0 +1,61 @@
+thead { 
+    background-attachment:fixed;
+    background: linear-gradient(#3e779d, #65a9d7) !important;
+    
+ }
+ th{
+    color: white;
+    border: 1px solid #a6a6a6 !important;
+ }
+table tr td {
+    border: 1px solid #a6a6a6 !important;
+}
+.form-control{
+    font-size: 16px !important;
+    color: black !important;
+}
+.btn-wide  {
+    width: 95px !important;
+    height: 36px !important;
+    border-radius: 3px !important;
+}
+
+.fa-edit{
+font-size: 14px !important;
+}
+
+@media only screen and (max-width: 1400px) {
+
+    #emplist{
+
+        height: 399px !important;
+        
+    }
+
+    
+}
+::ng-deep .my-class .modal-dialog { 
+    margin-left: 340px;
+    margin-top: 100px; 
+}
+.modal-header-background{
+    background-color: #337ab7;
+  }
+  ::ng-deep .dataTables_filter{
+    float: left !important;
+  }
+  .btn-primary {
+    background-image: linear-gradient(#3e779d, #65a9d7) !important;
+    color:white;
+}
+.btn:not(.btn-sm):not(.btn-lg) {
+    line-height: 1.44;
+}
+.btn {
+    outline: 0!important;
+}
+.btn-danger {
+    color: #fff;
+    background-color: #ed6b75;
+    border-color: #ea5460;
+}

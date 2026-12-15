@@ -1,0 +1,120 @@
+/* .ui-state-default .ui-corner-top .ui-tabview-selected .ui-state-active{
+    background-color: linear-gradient(#3e779d, #65a9d7) !important;
+} */
+p-tabPanel{
+    background-color: linear-gradient(#3e779d, #65a9d7) !important;
+}
+
+#orgtab{
+    height:497px !important;
+    overflow-y: scroll !important;
+}
+
+
+@media only screen and (max-width: 1400px) {
+
+    #orgtab{
+        height:411px !important;
+    }    
+}
+
+@media (min-width: 1200px) {
+    .container, .container-lg, .container-md, .container-sm, .container-xl {
+        max-width: 1338px !important;
+    }
+}
+
+@media (min-width: 900px) {
+    .container, .container-lg, .container-md, .container-sm, .container-xl {
+        max-width: 1338px !important;
+    }
+}
+
+.has-search .form-control-feedback {
+    position: absolute;
+    z-index: 2;
+    display: block;
+    width: 2.375rem;
+    height: 2.375rem;
+    line-height: 2.375rem;
+    text-align: center;
+    pointer-events: none;
+    color: #aaa;
+    }
+
+    
+::ng-deep .ui-autocomplete-dd .ui-autocomplete-dropdown.ui-corner-all {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    margin-left: -14px !important;
+}
+
+@media (min-width: 768px) {
+    .options a, .options button {
+        padding: 6px 16px;
+    }
+}
+
+@media (min-width: 992px) {
+    nav {
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        margin-bottom: 0px !important;
+    }
+}
+
+@media (min-width: 1200px) {
+    .company-profile {
+        width: 33%;
+        max-width: 650px;
+        padding: 25px 16px 1px 28px;
+        font-size: 1.5rem;
+    }
+}
+
+
+.company-ratios {
+    margin-top: 24px;
+    border: 1.5px solid var(--border-color);
+    border-radius: 8px;
+    padding: 24px 24px 16px;
+    font-size: 1.5rem;
+    letter-spacing: var(--letter-spacing-15);
+    /* box-shadow: 2px 2px 3px grey !important; */
+}
+
+.company-ratios{
+
+    box-shadow: 2px 1px 3px grey;
+}
+
+::ng-deep .canvasjs-chart-credit
+{
+    display: none !important;
+}
+
+.bi-house-fill{
+    font-size: 20px;
+}
+
+#cration{
+    margin-top: -1px !important;
+}
+@media (min-width: 992px) {
+    .modal-lg, .modal-xl {
+        max-width: 990px !important;
+    }
+}
+
+/* .col{
+    width: 300px;
+} */
+
+.btn:not(.btn-sm):not(.btn-lg) {
+    line-height: 1.44;
+    width: 214px;
+    font-size: 17px;
+    padding: 12px 5px;
+}
+

@@ -1,0 +1,327 @@
+<div class="container-fluid">
+    <div class="page-content" id="pcontent">
+        <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+        <div class="page-content-container">
+            <div >
+                <div class="page-content-col" id="page-col">
+                    
+                    <div class="row">
+                        
+                        <div class="col-md-12" >
+                            <div class="portlet light portlet-fit portlet-form bordered" style="max-height: 350px;overflow-y: scroll;padding-bottom: 33px; padding-top: 15px;">
+                                <h3 > <b>Statutory Documents Status</b></h3> 
+                                <div class="portlet-body" >
+                                    <div class="form-body" id="form-body" >
+                                        <div class="row">
+                                                
+                                            <table class="table table-bordered table-hover text-center dt-responsive dataTable no-footer dtr-inline">
+                                                <thead >
+                                                    <tr>
+                                                        
+                                                        <th  id="sn" colspan="2" rowspan=""  >S.No</th>
+                                                        <th  class="text-center"  >Vendor</th>
+                                                        <th  class="text-center" rowspan="2" >No&nbsp;of&nbsp;Buses</th>
+                                                        <th  class="text-center"  >Valid&nbsp;Insurance&nbsp;% </th>
+                                                        <th  class="text-center"  >Insurance&nbsp;Expired&nbsp;% </th>
+                                                        <th  class="text-center"  >Valid&nbsp;Road&nbsp;Tax&nbsp;% </th>
+                                                        <th  class="text-center"  >Road&nbsp;Tax&nbsp;Expired&nbsp;% </th>
+                                                        <th  class="text-center"  >Valid&nbsp;Pollution&nbsp;% </th>
+                                                        <th  class="text-center"  >Pollution&nbsp;Expired&nbsp;% </th>
+                                                        <th  class="text-center"  >Valid&nbsp;Fitness&nbsp;% </th>
+                                                        <th  class="text-center"  >Fitness&nbsp;Expired&nbsp;% </th>
+                                                        <th  class="text-center"  >Valid&nbsp;Permit&nbsp;% </th>
+                                                        <th  class="text-center"  >Permit&nbsp;Expired&nbsp;% </th>
+                                                        <!-- <th  class="text-center"  >Overall&nbsp;Score</th>
+                                                        <th  class="text-center"  >Deviations</th> -->
+                                                     </tr>
+
+                                                </thead>
+                                                <tbody>
+                                                    <tr  *ngFor="let statutorylst of statutorydetailsstatuslst;let i=index" >
+                                                        <td  class="text-center text-bold" ><input (change)="Getstdocreport($event.target.checked,statutorylst.VendorID)" type="checkbox"> </td>
+
+                                                        <td  class="text-center text-bold" > {{i+1}} </td>
+                                                        <td  class="text-left text-bold">  {{statutorylst.vendorName}}  </td>
+                                                        <td>  {{statutorylst.noofBusses}}</td>
+                                                        <td>  {{RoundValue(statutorylst.validInsureance)}}</td>
+                                                        <td [ngClass]="100>=RoundValue(statutorylst.insureanceExpired)&& RoundValue(statutorylst.insureanceExpired)>0? 'fontcolorred' :''">  {{RoundValue(statutorylst.insureanceExpired)}}</td>
+                                                        <td>  {{RoundValue(statutorylst.validRaodTax)}}</td>
+                                                        <td  [ngClass]="100>=RoundValue(statutorylst.roadTaxExpired)&& RoundValue(statutorylst.roadTaxExpired)>0? 'fontcolorred' :''">  {{RoundValue(statutorylst.roadTaxExpired)}}</td>
+                                                        <td>  {{RoundValue(statutorylst.validPollution)}}</td>
+                                                        <td  [ngClass]="100>=RoundValue(statutorylst.pollutionExpired)&& RoundValue(statutorylst.pollutionExpired)>0? 'fontcolorred' :''">  {{RoundValue(statutorylst.pollutionExpired)}}</td>
+                                                        <td>  {{RoundValue(statutorylst.validFitness)}}</td>
+                                                        <td [ngClass]="100>=RoundValue(statutorylst.fitnessExpired)&& RoundValue(statutorylst.fitnessExpired)>0? 'fontcolorred' :''">  {{RoundValue(statutorylst.fitnessExpired)}}</td>
+                                                        <td>  {{RoundValue(statutorylst.validPermit)}}</td>
+                                                        <td [ngClass]="100>=RoundValue(statutorylst.permitExpired) && RoundValue(statutorylst.permitExpired)>0? 'fontcolorred' :''">  {{RoundValue(statutorylst.permitExpired)}}</td>
+                                                        <!-- <td>  {{statutorylst.overAllScore}}</td>
+                                                        <td>  {{statutorylst.deviations}}</td> -->
+                                                     </tr>
+
+                                                   
+                                                </tbody>
+                                             </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                     
+                    </div>
+                </div>
+            </div>
+        </div>
+   
+<div>
+    
+        
+<div class="" style=" padding-left: 20px!important;" *ngIf="statutorydocreportlst.length>0">
+    <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+    <div class="page-content-container">
+       
+                <div class="row">
+                    <!-- BEGIN Row -->
+                    <!-- <h3> <b>Statutory Documents Reports</b> </h3>   -->
+                    <!----GRID-->
+                     
+                    <div class="col-md-12">
+                            <!-- BEGIN EXAMPLE TABLE PORTLET-->
+                            <div class="portlet light bordered" style="max-height: 350px;overflow-y: scroll; padding: 0px ;"  >
+                                <div >
+                                    <h3><b>Statutory Documents Reports</b></h3>  
+                                        
+                                    <div>
+
+                                        <div>
+                                            <table class="table table-bordered text-center dt-responsive " >
+                                                <thead style="background: linear-gradient(#3e779d, #65a9d7) !important;">
+                                                    <tr>
+                                                         
+                                                        <th  id="sn"  rowspan="2"   >S.No</th>
+                                                        <th  class="text-center" rowspan="2" >Vendor</th>
+                                                        <th  class="text-center" rowspan="2" >No&nbsp;of&nbsp;Buses</th>
+                                                        <th  class="text-center" colspan="4" >Insurance </th>
+                                                        <th  class="text-center" colspan="4" >Road&nbsp;Tax</th>
+                                                        <th  class="text-center" colspan="4" >Polution</th>
+                                                        <th  class="text-center" colspan="4" >Vehicle&nbsp;Fitness</th>
+                                                        <th  class="text-center" colspan="4" >Vehicle&nbsp;Permit</th>
+                                                    
+                                                         
+                                                    </tr>
+
+                                                    <tr>
+                                                       
+                                                        <th>Submitted</th>
+                                                        <th>Not&nbsp;Submitted</th>
+                                                        <th>Valid</th>
+                                                        <th>Expired</th>
+                                                        <th>Submitted</th>
+                                                        <th>Not&nbsp;Submitted</th>
+                                                        <th>Valid</th>
+                                                        <th>Expired</th>
+                                                        <th>Submitted</th>
+                                                        <th>Not&nbsp;Submitted</th>
+                                                        <th>Valid</th>
+                                                        <th>Expired</th>
+                                                        <th>Submitted</th>
+                                                        <th>Not&nbsp;Submitted</th>
+                                                        <th>Valid</th>
+                                                        <th>Expired</th>
+                                                        <th>Submitted</th>
+                                                        <th>Not&nbsp;Submitted</th>
+                                                        <th>Valid</th>
+                                                        <th>Expired</th>         
+                                                    </tr>
+
+
+                                                </thead>
+                                                <tbody>
+                                                    <tr *ngFor="let docreport of statutorydocreportlst;let i=index">
+                                                        <!-- <td  class="text-center text-bold" ><input type="checkbox"> </td> -->
+
+                                                        <td  class="text-center text-bold" > {{i+1}} </td>
+                                                        <td  class="text-left text-bold"> 
+                                                            
+                                                            <a data-toggle="modal" style="color: blue; text-decoration-line: underline;"  (click)="openModal(mymodal,docreport)">{{docreport.vendorName}}</a>
+
+                                                           
+                                                           
+
+                                                        </td>
+
+                                                        <td> {{docreport.noofBusses}} </td>
+                                                        <td> {{docreport.insureanceSub}} </td>
+                                                        <td [ngClass]="{'fontcolorred' : RoundValue(docreport.insureanceNotSub)>0}"> {{docreport.insureanceNotSub}} </td>
+                                                        <td> {{docreport.validInsureance}} </td>
+                                                        <td> {{docreport.insureanceExpired}} </td>
+                                                        <td> {{docreport.raodTaxSub}} </td>
+                                                        <td [ngClass]="{'fontcolorred' : RoundValue(docreport.roadTaxNotSub)>0}"> {{docreport.roadTaxNotSub}} </td>
+                                                        <td> {{docreport.validRaodTax}} </td>
+                                                        <td> {{docreport.roadTaxExpired}} </td>
+                                                        <td> {{docreport.pollutionSub}} </td>
+                                                        <td [ngClass]="{'fontcolorred' : RoundValue(docreport.pollutionNotSub)>0}"> {{docreport.pollutionNotSub}} </td>
+                                                        <td> {{docreport.validPollution}} </td>
+                                                        <td> {{docreport.pollutionExpired}} </td>
+                                                        <td> {{docreport.fitnessSub}} </td>
+                                                        <td [ngClass]="{'fontcolorred' : RoundValue(docreport.fitnessNotSub)>0}"> {{docreport.fitnessNotSub}} </td>
+                                                        <td> {{docreport.validFitness}} </td>
+                                                        <td> {{docreport.fitnessExpired}} </td>
+                                                        <td> {{docreport.permitSub}} </td>
+                                                        <td [ngClass]="{'fontcolorred' : RoundValue(docreport.permitNotSub)>0}"> {{docreport.permitNotSub}} </td>
+                                                        <td> {{docreport.validPermit}} </td>
+                                                        <td> {{docreport.permitExpired}} </td>
+                                                         
+                                                        
+                                                    </tr>
+
+                                                 
+                                                    
+                                                </tbody>
+                                            
+                                            </table>
+                                        </div>
+
+                                    </div>
+                                </div>
+                             
+                    </div> 
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+   
+    <ng-template #mymodal let-modal style="height: auto;">
+       
+
+        <div>
+            <div>
+                <div class="modal-content" style="border: 3px solid #8cb9f8 !important;">
+                    <div >
+                    <div class="modal-header modal-header-background text-center" >
+                        <h4 class="modal-title " style="color: white;"><b>{{vehicledetailsreportlst[0]["vendorName"]}}</b></h4>
+                        <a (click)="GotoStadocumentReport()" style="float: left; padding-left: 630px;"><i
+                            class="fa fa-expand"></i></a>
+                        <label  class="close" data-dismiss="modal" aria-label="Close" (click)="modal.close('Save click')">
+                            <span aria-hidden="true"><b style="color: white;">&times;</b></span>
+                        </label>
+                        
+                    </div>
+               
+                    <div class="modal-body" style="padding: 0px 10px !important;max-height: 350px; overflow-y: scroll !important;">
+
+                        <div class="row">
+
+                            <table  class="table table-bordered  text-center dt-responsive dataTable no-footer dtr-inline">
+                                <thead >
+                                    <tr style="padding: 10px 0px; ">
+                                         <th >S.No</th>
+                                        <th  class="text-center"  >Unit&nbsp;&nbsp;&nbsp;</th>
+                                        <th  class="text-center"  >Route&nbsp;No</th>
+                                        <th  class="text-center"  >Seating&nbsp;Capacity</th>
+                                        <!-- <th  class="text-center"  >Vendor</th> -->
+                                        <th  class="text-center"   >Registration&nbsp;Number</th>
+                                        <th  class="text-center"  >Manufacturer</th>
+                                        <th  class="text-center"   >Vehicle&nbsp;Model</th>
+                                        <th  class="text-center"  >Date&nbsp;Of&nbsp;Mfg</th>
+                                        <th  class="text-center"  >Date&nbsp;Of&nbsp;Reg</th>
+                                        <th  class="text-center"  > Insurance&nbsp;Company</th>
+                                        <th  class="text-center"  >Basic&nbsp;Premium</th>
+                                        <th  class="text-center"  >Taxes</th>
+                                        <th  class="text-center"  >Total&nbsp;Amount</th>
+
+                                        <th  class="text-center"  >Insurance&nbsp;Valid</th>
+                                        <!-- <th  class="text-center"  >Insurance&nbsp;Submitted </th> -->
+                                        <th  class="text-center"  >Insurance&nbsp;Valid</th>
+
+                                        <th  class="text-center"  >Road&nbsp;Tax&nbsp;Validity</th>
+                                        <!-- <th  class="text-center"  >Road&nbsp;Tax&nbsp;Submitted</th> -->
+                                        <th  class="text-center"  >Road&nbsp;Tax&nbsp;Valid</th>
+
+                                        <th  class="text-center"  >Pollution&nbsp;Validity</th>
+                                        <!-- <th  class="text-center"  >Pollution&nbsp;Submitted </th> -->
+                                        <th  class="text-center"  >Pollution&nbsp;Valid</th>
+
+                                        <th  class="text-center"  >Vehicle&nbsp;Fitness&nbsp;Validity</th>
+                                        <!-- <th  class="text-center"  >Vehicle&nbsp;Fitness&nbsp;Submitted</th> -->
+                                        <th  class="text-center"  >Vehicle&nbsp;Fitness&nbsp;Valid</th>
+
+                                        <th  class="text-center"  >Vehicle&nbsp;Permit&nbsp;Validity</th>
+                                        <!-- <th  class="text-center"  >Vehicle&nbsp;Permit &nbsp;Submitted</th> -->
+                                        <th  class="text-center"  >Vehicle&nbsp;Permit&nbsp;Valid</th>
+                                        <!-- <th  class="text-center"  >Other&nbsp;Information / Remarks</th> -->
+
+                                    </tr>
+                                    
+
+
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let details of vehicledetailsreportlst;let i=index">
+                                        <td  class="text-center text-bold" > {{i+1}} </td>
+                                        
+                                        <td>{{details.unitName}} </td>
+                                        <td>  {{details.routeName}}</td>
+                                        <!-- <td>  AMARAVATHI 
+                                        </td> -->
+                                        <td>  {{details.seatingCapacity}}
+                                        </td>
+                                        <td>  {{details.registrationNumber}}
+                                        </td>
+                                        <td>  {{details.manfacture}}
+                                        </td>
+                                        <td>  {{details.vehicleModel}}
+                                        </td>
+                                        <td>  {{details.dateOfMfg|  date: 'dd-MM-yyyy'}}
+                                        </td>
+                                        <td>  {{details.dateOfReg|  date: 'dd-MM-yyyy'}}
+                                        </td>
+                                        <td>  {{details.insureanceCompany}}
+                                        </td>
+                                        <td>  {{details.basicPremium}}
+                                        </td>
+                                        <td>  {{details.taxes}}
+                                        </td>
+                                        <td>  {{totalInsureanceAmount(details.basicPremium,details.taxes)}}
+                                        </td>
+                                        <td>  {{details.insureanceValidity|  date: 'dd-MM-yyyy'}}</td>
+                                        <!-- <td>  {{details.insureanceSunmitted==49?'Yes':'No'}}</td> -->
+                                        <td>  {{details.insureanceIsvalid ==49?'Yes':'No'}}
+                                        </td>
+                                        <td>  {{details.raodTaxValidity |  date: 'dd-MM-yyyy'}}</td>
+                                        <!-- <td>  {{details.roadTaxSubmitted ==49?'Yes':'No'}}</td> -->
+                                        <td>  {{details.roadTaxIsvalid ==49?'Yes':'No'}}
+                                        </td>
+                                        <td>  {{details.pollutionValidity |  date: 'dd-MM-yyyy'}}</td>
+                                        <!-- <td>  {{details.pollutionSumbitted ==49?'Yes':'No'}}</td> -->
+                                        <td>  {{details.pollutionIsvalid ==49?'Yes':'No'}}
+                                        </td>
+                                        <td>  {{details.fitnessValidity |  date: 'dd-MM-yyyy'}}</td>
+                                        <!-- <td>  {{details.fitnessSubmitted ==49?'Yes':'No'}}</td> -->
+                                        <td>  {{details.fitnessIsValid ==49?'Yes':'No'}}</td>
+
+                                        <td>  {{details.permitValidity |  date: 'dd-MM-yyyy'}}</td>
+                                        <!-- <td>  {{details.permitSubmitted ==49?'Yes':'No'}}</td> -->
+                                        <td> {{details.permitIsValid ==49?'Yes':'No'}}</td>
+                                        <!-- <td> {{details.unitName}}</td> -->
+                                        
+                                        
+                                    </tr>
+                                   
+                                </tbody>
+                            
+                            </table>
+
+
+
+                        </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+     
+    </ng-template>
+    

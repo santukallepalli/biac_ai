@@ -1,0 +1,105 @@
+<div class="portlet light portlet-fit portlet-form">
+
+    <div class="portlet-body">
+        <form class="form-horizontal" action="#" id="form1" [formGroup]="fitnessForm">
+
+
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                   
+                    <div class="col-md-3">
+                        <label class="control-label">
+                            <b>Vehicle Registration No<span class="red">*</span></b>
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-control" name="delivery" formControlName="vehicleRegId">
+                            <option value="">-- Select --</option>
+                            <option *ngFor="let reg of vehiclereglst" [value]="reg.vehicleRegId">{{reg.vehicleRegNo}}</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="control-label">
+                            <b> Fitness Validity</b>
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="date" class="form-control" [value]="currentDate | date:'yyyy-MM-dd'" formControlName="fitnessValidity">
+                      
+                    </div>
+                </div>
+            </div>
+         
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                   
+                    <div class="col-md-3">
+                        <label class="control-label">
+                            <b> Fitness Submitted or Not</b>
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="radio" class="" name="isFitnessSubmitted" style="margin-left: 10px;" formControlName="isFitnessSubmitted" value=true>Yes
+                        <input type="radio" class="" name="isFitnessSubmitted" style="margin-left: 10px;" formControlName="isFitnessSubmitted" value=false>No
+                    </div>
+                    <div class="col-md-3">
+                        <label class="control-label">
+                            <b> Fitness Valid or Not</b>
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="radio" class="" name="isFitnessValid" style="margin-left: 10px;" formControlName="isFitnessValid" value=true>Yes
+                        <input type="radio" class="" name="isFitnessValid" style="margin-left: 10px;" formControlName="isFitnessValid" value=false>No
+                    </div>
+                </div>
+            </div>
+        
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                    <div class="col-md-3">
+                        <label class="control-label">
+                            <b>Upload Document</b>
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <input  type="file" class="form-control"  (change)="onSelectedDocChange($event)">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="control-label">
+                            <b>Remarks<span class="red">*</span></b>
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="text" class="form-control" name="text" formControlName="description">
+                    </div>
+                </div>
+            </div>
+           
+            <!-- <div class="col-md-4">
+            <label class="control-label col-md-3"><b>Status</b></label>
+            <input type="checkbox" checked class="make-switch" id="test" data-size="small">
+        </div> -->
+        <div class="row">
+            <div class="col-md-12 text-center red" *ngIf="requiredmsg"><br />
+                <b>Please enter mandatory fields</b>
+            </div>
+        </div>
+        <div class="form-actions">
+            <div class="row">
+                <div class="col-md-12 text-center">
+                    <button class="btn btn-info gap btn-wide allbutton" type="submit" (click)="registerFitness()">
+                        <i class="fa fa-floppy-o" allbutton></i>&nbsp;
+                        <b *ngIf="selectedFitnessId==0">Submit</b>
+                        <b *ngIf="selectedFitnessId!=0">Update</b>
+                    </button>
+                    <button class="btn btn-primary gap btn-wide allbutton1 bi bi-arrow-counterclockwise" type="button" (click)="formreset()" icon="pi pi-times">&nbsp;<b>Clear</b></button>
+                    <!-- <button type="button" (click)="showDialog()" pButton icon="pi pi-info-circle" label="">Show</button> -->
+                </div>
+            </div>
+        </div>
+
+
+        </form>
+    </div>
+
+</div>

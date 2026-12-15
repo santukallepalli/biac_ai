@@ -1,0 +1,503 @@
+<form action="#" id="form1" [formGroup]="foreignvisitorForm">
+  <p-toast position="center"></p-toast>
+
+  <ng4-loading-spinner> </ng4-loading-spinner>
+  <div class="row">
+
+    <div class="col-md-6">
+      <div class="form-group  ">
+        <label for="form_control_1">Name<span class="red">*</span></label>
+        <input type="text" class="form-control" formControlName="visitorFullName" maxlength="15" name="name">
+      </div>
+      <div id="validation1"
+        *ngIf="foreignvisitorForm.controls['visitorFullName'].invalid && (foreignvisitorForm.controls['visitorFullName'].dirty || foreignvisitorForm.controls['visitorFullName'].touched)"
+        class="alert alert-danger">
+        <div *ngIf="foreignvisitorForm.controls['visitorFullName'].hasError('required')">
+
+        </div>
+        Visitor name in required.
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="form-group  ">
+        <label for="form_control_1">Nationality<span class="red">*</span></label>
+        <input type="text" class="form-control" formControlName="nationality">
+
+      </div>
+      <div id="validation1"
+        *ngIf="foreignvisitorForm.controls['nationality'].invalid && (foreignvisitorForm.controls['nationality'].dirty || foreignvisitorForm.controls['nationality'].touched)"
+        class="alert alert-danger">
+        <div *ngIf="foreignvisitorForm.get('nationality').hasError('required')">
+          Nationality is required.
+        </div>
+        <div *ngIf="foreignvisitorForm.get('nationality').hasError('pattern')">
+          Nationality is required in proper format .
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-6">
+      <div class="form-group ">
+        <label for="form_control_1">Mobile<span class="red">*</span></label>
+        <input type="text" class="form-control" formControlName="phoneNo" minlength="10" maxlength="10"
+          (keypress)="numberOnly($event)">
+
+      </div>
+      <div id="validation1"
+        *ngIf="foreignvisitorForm.controls['phoneNo'].invalid && (foreignvisitorForm.controls['phoneNo'].dirty || foreignvisitorForm.controls['phoneNo'].touched)"
+        class="alert alert-danger">
+        <div *ngIf="foreignvisitorForm.get('phoneNo').hasError('required')">
+          Mobile Number is required.
+        </div>
+        <div *ngIf="foreignvisitorForm.get('phoneNo').hasError('pattern')">
+          It is not a valid mobile number.
+        </div>
+      </div>
+    </div>
+
+
+    <div class="col-md-6">
+      <div class="form-group ">
+        <label>Email<span class="red"></span></label>
+        <input type="text" class="form-control" formControlName="email">
+
+      </div>
+      <div id="validation1"
+        *ngIf="foreignvisitorForm.controls['email'].invalid && (foreignvisitorForm.controls['email'].dirty || foreignvisitorForm.controls['email'].touched)"
+        class="alert alert-danger">
+        <div *ngIf="foreignvisitorForm.controls['email'].hasError('required')">
+          Email is required.
+        </div>
+        <div *ngIf="foreignvisitorForm.controls['email'].hasError('pattern')">
+          Invalid Email.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-6">
+      <div class="form-group ">
+        <label>Passport Number<span class="red">*</span></label>
+        <input type="text" class="form-control" formControlName="passportNumber">
+      </div>
+      <div id="validation1"
+        *ngIf="foreignvisitorForm.controls['passportNumber'].invalid && (foreignvisitorForm.controls['passportNumber'].dirty || foreignvisitorForm.controls['passportNumber'].touched)"
+        class="alert alert-danger">
+        <div *ngIf="foreignvisitorForm.controls['passportNumber'].hasError('required')">
+
+        </div>
+        Passport Number is required.
+        <div *ngIf="foreignvisitorForm.controls['passportNumber'].hasError('pattern')">
+          passport Number in proper format.
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="form-group ">
+        <label>Visa Type<span class="red">*</span></label>
+        <select class="form-control" formControlName="visaType">
+          <option value="">-- Select --</option>
+          <option value="Business">Business</option>
+          <option value="Tourist">Tourist</option>
+          <option value="Visiting">Visiting</option>
+          <option value="Busciness">Employment</option>
+        </select>
+      </div>
+      <div id="validation1"
+        *ngIf="foreignvisitorForm.controls['visaType'].invalid && (foreignvisitorForm.controls['visaType'].dirty || foreignvisitorForm.controls['visaType'].touched)"
+        class="alert alert-danger">
+        <div *ngIf="foreignvisitorForm.controls['visaType'].hasError('required')">
+
+        </div> visaType is required.
+        <div *ngIf="foreignvisitorForm.controls['visaType'].hasError('pattern')">
+          Invalid visaType.
+        </div>
+      </div>
+
+
+    </div>
+
+  </div>
+  <div class="row">
+    <div class="col-md-6">
+      <div class="form-group ">
+        <label>Visa Number<span class="red">*</span></label>
+        <input type="text" class="form-control" formControlName="visaNumber">
+
+      </div>
+      <div id="validation1"
+        *ngIf="foreignvisitorForm.controls['visaNumber'].invalid && (foreignvisitorForm.controls['visaNumber'].dirty || foreignvisitorForm.controls['visaNumber'].touched)"
+        class="alert alert-danger">
+        <div *ngIf="foreignvisitorForm.controls['visaNumber'].hasError('required')">
+
+        </div> Visa Number is required.
+        <div *ngIf="foreignvisitorForm.controls['visaNumber'].hasError('pattern')">
+          Invalid visaNumber.
+        </div>
+      </div>
+
+    </div>
+
+    <div class="col-md-6">
+      <div class="form-group  ">
+        <label>Visitor Company<span class="red">*</span></label>
+        <input type="text" class="form-control" formControlName="comingFrom">
+      </div>
+      <div id="validation1"
+        *ngIf="foreignvisitorForm.controls['comingFrom'].invalid && (foreignvisitorForm.controls['comingFrom'].dirty || foreignvisitorForm.controls['comingFrom'].touched)"
+        class="alert alert-danger">
+        <div *ngIf="foreignvisitorForm.controls['comingFrom'].hasError('required')">
+        </div>
+        Visitor Company is required.
+      </div>
+
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6">
+      <div class="form-group  ">
+        <label>Unit <span class="red">*</span></label>
+        <select class="form-control" formControlName="visitingCompanyId"
+          (change)="onChangeOrganization($event.target.value)">
+          <option value="">-- Select --</option>
+          <option *ngFor="let unit of organizationUnits" value="{{unit.orgId}}">{{unit.orgCode}}</option>
+        </select>
+
+      </div>
+      <div id="validation1"
+        *ngIf="foreignvisitorForm.controls['visitingCompanyId'].invalid && (foreignvisitorForm.controls['visitingCompanyId'].dirty || foreignvisitorForm.controls['visitingCompanyId'].touched)"
+        class="alert alert-danger">
+        <div *ngIf="foreignvisitorForm.controls['visitingCompanyId'].hasError('required')">
+
+        </div> Unit is required.
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="form-group ">
+        <label>Whom to Meet <span class="red">*</span></label>
+        <select class="form-control" formControlName="whomToMeet" name="delivery" id="whomToMeetId">
+          <option value="">-- Select --</option>
+          <option *ngFor="let e of orgEmployees" [value]="e.employeeId">{{e.firstName + ' ' + e.lastName}}</option>
+        </select>
+
+      </div>
+      <div id="validation1"
+        *ngIf="foreignvisitorForm.controls['whomToMeet'].invalid && (foreignvisitorForm.controls['whomToMeet'].dirty || foreignvisitorForm.controls['whomToMeet'].touched)"
+        class="alert alert-danger">
+        <div *ngIf="foreignvisitorForm.controls['whomToMeet'].hasError('required')">
+
+        </div> Whom To Meet is required.
+      </div>
+    </div>
+  </div>
+
+
+
+
+  <div class="row">
+    <div class="col-md-6">
+
+      <div class="form-group ">
+        <label>Vehicle Number</label>
+        <input type="text" class="form-control" formControlName="vehicleNo" maxlength="10">
+      </div>
+      <!-- <div  id="validation1" for="form_control_1" class="help-block" *ngIf="foreignvisitorForm.controls['vehicleNo'].invalid && (foreignvisitorForm.controls['vehicleNo'].dirty || foreignvisitorForm.controls['vehicleNo'].touched)" class="alert alert-danger">
+                                    <div  *ngIf="foreignvisitorForm.controls['vehicleNo'].hasError('required')">
+                                       
+                                    </div> Vehicle Number is required.
+                                </div> -->
+    </div>
+    <div class="col-md-6">
+      <div class="form-group  ">
+        <label>Type Of Vehicle</label>
+        <select class="form-control" formControlName="typeOfVehicle" name="delivery" id="typeOfVehicle">
+          <option value="none">None</option>
+          <option value="car">Car</option>
+          <option value="bike">Bike</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div id="validation1"
+        *ngIf="foreignvisitorForm.controls['typeOfVehicle'].invalid && (foreignvisitorForm.controls['typeOfVehicle'].dirty || foreignvisitorForm.controls['typeOfVehicle'].touched)"
+        class="alert alert-danger">
+        <div *ngIf="foreignvisitorForm.controls['typeOfVehicle'].hasError('required')">
+
+        </div> Type of Vehicle is required.
+      </div>
+    </div>
+
+  </div>
+  <div class="row">
+    <div class="col-md-6">
+      <div class="form-group ">
+        <label>Purpose of Visit <span class="red">*</span></label>
+        <input type="text" class="form-control" formControlName="visitingPurpose">
+      </div>
+      <div id="validation1" class="help-block"
+        *ngIf="foreignvisitorForm.controls['visitingPurpose'].invalid && (foreignvisitorForm.controls['visitingPurpose'].dirty || foreignvisitorForm.controls['visitingPurpose'].touched)"
+        class="alert alert-danger">
+        <div *ngIf="foreignvisitorForm.controls['visitingPurpose'].hasError('required')">
+
+        </div> Purpose Of Visit is required.
+
+      </div>
+    </div>
+    <div class="col-md-6">
+
+      <div class="form-group ">
+        <label>Visa</label>
+        <input type="file" formControlName="visa" (change)="onVisaFileChange($event)">
+      </div>
+      <div id="validation1" class="help-block"
+        *ngIf="foreignvisitorForm.controls['visa'].invalid && (foreignvisitorForm.controls['visa'].dirty || foreignvisitorForm.controls['visa'].touched)"
+        class="alert alert-danger">
+        <div *ngIf="foreignvisitorForm.controls['visa'].hasError('required')">
+
+        </div> Visa is required.
+
+      </div>
+    </div>
+
+  </div>
+  <div class="row">
+    <div class="col-6 form-group">
+      <label>Visa Expiry Date</label>
+      <input type="date" id="visaExpiryDate" class="form-control" [min]="minimumDate | date:'yyyy-MM-dd'"
+        formControlName="visaExpiryDate">
+
+    </div>
+    <div class="col-md-6">
+      <div class="form-group ">
+        <label>Passport</label>
+        <input type="file" formControlName="passport" (change)="onPassportFileChange($event)">
+      </div>
+      <div id="validation1" class="help-block"
+        *ngIf="foreignvisitorForm.controls['passport'].invalid && (foreignvisitorForm.controls['passport'].dirty || foreignvisitorForm.controls['passport'].touched)"
+        class="alert alert-danger">
+        <div *ngIf="foreignvisitorForm.controls['visa'].hasError('required')">
+
+        </div> Visa is required.
+
+      </div>
+    </div>
+
+
+  </div>
+  <div class="row">
+    <div class="col-md-6">
+      <div class="form-group ">
+        <label>C-Form</label>
+        <input type="file" formControlName="cform" (change)="oncformFileChange($event)">
+      </div>
+      <div id="validation1" class="help-block"
+        *ngIf="foreignvisitorForm.controls['cform'].invalid && (foreignvisitorForm.controls['cform'].dirty || foreignvisitorForm.controls['cform'].touched)"
+        class="alert alert-danger">
+        <div *ngIf="foreignvisitorForm.controls['visa'].hasError('required')">
+
+        </div> Visa is required.
+
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="form-group ">
+        <label for="form_control_1">Visitor Address <span class="red">*</span></label>
+        <input type="text" class="form-control" formControlName="visitorAddress" name="address" id="form_control_1">
+      </div>
+      <div id="validation1" for="form_control_1" class="help-block"
+        *ngIf="foreignvisitorForm.controls['visitorAddress'].invalid && (foreignvisitorForm.controls['visitorAddress'].dirty || foreignvisitorForm.controls['visitorAddress'].touched)"
+        class="alert alert-danger">
+        <div *ngIf="foreignvisitorForm.controls['visitorAddress'].hasError('required')">
+
+        </div> Visitor Address is required.
+      </div>
+    </div>
+
+
+  </div>
+  <div class="row" style="display: none;">
+
+
+
+    <div class="col-md-6">
+      <div class="form-group ">
+        <label>Aditional Visitotrs</label>
+        <select class="browser-default custom-select form-control" formControlName="noOfVisitors" name="delivery"
+          id='list'>
+          <option value="" class="drop">-- Select --</option>
+          <option value="1" class="drop"> 1</option>
+          <option value="2" class="drop">2</option>
+          <option value="3" class="drop"> 3</option>
+          <option value="4" class="drop"> 4</option>
+          <option value="5" class="drop"> 5</option>
+        </select>
+      </div>
+    </div>
+
+
+
+
+    <div class="col-md-6" *ngIf="foreignvisitorForm.controls['noOfVisitors'].value > 0">
+      <div class="form-group  ">
+        <label>Person-1</label>
+        <input type="text" class="form-control" formControlName="person1">
+
+
+      </div>
+
+    </div>
+    <div class="col-md-6" id="person-2" *ngIf="foreignvisitorForm.controls['noOfVisitors'].value > 1">
+      <div class="form-group  ">
+        <label>Person-2</label>
+        <input type="text" class="form-control" formControlName="person2">
+
+      </div>
+
+    </div>
+    <div class="col-md-6" id="person-3" *ngIf="foreignvisitorForm.controls['noOfVisitors'].value > 2">
+      <div class="form-group  ">
+        <label>Person-3</label>
+        <input type="text" class="form-control" formControlName="" name="address">
+
+
+      </div>
+
+    </div>
+
+    <div class="col-md-6" id="person-4" *ngIf="foreignvisitorForm.controls['noOfVisitors'].value > 3">
+      <div class="form-group  ">
+        <label>Person-4</label>
+        <input type="text" class="form-control" name="address">
+
+      </div>
+    </div>
+    <div class="col-md-6" id="person-4" *ngIf="foreignvisitorForm.controls['noOfVisitors'].value > 4">
+      <div class="form-group  ">
+        <label>Person-5</label>
+        <input type="text" class="form-control" name="address">
+
+      </div>
+
+    </div>
+
+
+  </div>
+
+  <div class="row">
+
+    <div class="col-md-4">
+      <div class="form-group row">
+        <div class="col-md-12">
+          <label class="center-block">Gender </label>
+          <div class="form-check-inline">
+            <label class="form-check-label">
+              <input type="radio" value="male" name="gender" formControlName="gender">
+              Male</label>
+          </div>
+
+          <div class="form-check-inline">
+            <label class="form-check-label">
+              <input type="radio" value="female" name="gender" formControlName="gender">
+              Female</label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 multichk" style="display: none;">
+      <input type="checkbox" (click)="multipleTimesChecked()" [checked]="isMultipleTimesChecked">
+      <label for="form_control_1 " class="common">
+        Multiple Visits
+      </label>
+    </div>
+    <div class="col-md-4 multichk ">
+
+      <input type="checkbox" (click)="vipChecked()" [checked]="isVipChecked">
+      <label for="form_control_1 " class="common">
+        VIP
+      </label>
+    </div>
+
+
+  </div>
+  <div class="row form-group form-md-line-input" id="mdays">
+
+    <div class="">
+      <input type="checkbox" id="multipleDays" (click)="multipleDaysChecked($event)" [checked]="isMultipleDaysChecked">
+      <label for="form_control_1" class="common">
+        Multiple Days
+      </label>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+      <input type="checkbox" (click)="nightPermissionChecked()" formControlName="nightPermission"
+        [checked]="isnightPermissionChecked">
+      <label for="form_control_1 " class="common">
+        Night Permission
+      </label> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+      <label class="form-check-label">
+        <input type="radio" value="false" name="multipleEntry" formControlName="multipleEntry">
+        Single Entry</label> <label class="form-check-label">&nbsp;&nbsp;
+        <input type="radio" value="true" name="multipleEntry" formControlName="multipleEntry">
+        Multiple Entry</label>
+
+    </div>
+  </div>
+
+  <div [ngClass]="{'row':true, 'form-group':true, 'disableDiv': !isMultipleDaysChecked }">
+    <div class="col-6 form-group">
+      <input type="date" id="fromdate" class="form-control" [min]="minimumDate | date:'yyyy-MM-dd'"
+        [max]="maximumDate | date:'yyyy-MM-dd'" formControlName="fromDate" onkeydown="return false">
+
+    </div>
+    <div class="col-6 form-group">
+      <input type="date" id="toDate" class="form-control"
+        [min]="foreignvisitorForm.controls['fromDate'].value | date:'yyyy-MM-dd'"
+        [max]="maximumDate | date:'yyyy-MM-dd'" formControlName="toDate" onkeydown="return false">
+
+    </div>
+  </div>
+  <div class="row form-group">
+    <div class="col-6">
+      <div>
+        <label>Check-in Time</label>
+      </div>
+      <div>
+        <!-- <p-calendar placeholder="Check-in Time" formControlName="starttimeofday" (onSelect)="onChangeStartTime($event)" timeOnly="true" hourFormat="24"  [showIcon]="true" [inputStyle]="{'padding':'0px'}"></p-calendar>
+                                                  -->
+
+        <!-- <p-calendar placeholder="Check-in Time" formControlName="startTimeOfDay" timeOnly="true" hourFormat="24"
+                            [showIcon]="true" [inputStyle]="{'padding':'0 0 0 10.5px'}" ></p-calendar> -->
+        <input type="time" step="1" id="startTimeOfDay" class="form-control" formControlName="startTimeOfDay">
+      </div>
+    </div>
+    <div class="col-6">
+      <div>
+        <label>Check-out Time</label>
+      </div>
+      <div>
+        <!--<p-calendar placeholder="Check-out Time" formControlName="endtimeofday" (onSelect)="onChangeEndTime($event)" timeOnly="true" hourFormat="24" [showIcon]="true" [inputStyle]="{'padding':'0px'}"></p-calendar> -->
+        <!-- <p-calendar placeholder="Check-out Time" formControlName="endTimeOfDay" timeOnly="true" hourFormat="24"
+                            [showIcon]="true" [inputStyle]="{'padding':'0 0 0 10.5px'}" ></p-calendar> -->
+        <input type="time" step="1" id="endTimeOfDay" class="form-control" formControlName="endTimeOfDay">
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <div class="row">
+      <div class="col-md-12 text-center">
+        <button class="btn btn-info gap btn-wide allbutton" [ngClass]="[ savebutton ? 'disableclass' : '']"
+          type="submit" (click)="registerVisitor()"><i class="bi bi-floppy-fill allbutton"></i>&nbsp;
+          <b *ngIf="action==='add'">Save</b>
+          <b *ngIf="action==='edit'">Update</b>
+          <b *ngIf="action==='reassign'">Reassign</b>
+        </button>
+        <button class="btn btn-primary gap btn-wide allbutton1 bi bi-arrow-counterclockwise" type="button" (click)="clear()"
+          icon="pi pi-times">&nbsp;<b><i class="bi bi-arrow-counterclockwise"></i> Reset</b></button>
+        <!-- <button type="button" (click)="showDialog()" pButton icon="pi pi-info-circle" label="">Show</button> -->
+      </div>
+    </div>
+  </div>
+</form>

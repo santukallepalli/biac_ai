@@ -1,0 +1,148 @@
+<div class="container-fluid">
+    <div class="page-content" id="pcontent" style="padding-bottom: 0px; margin-bottom: 0px;">
+        <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+        <div class="page-content-container" id="page-content-container" style="margin-top:-39px !important;">
+            <div class="page-content-row">
+                <div class="page-content-col">
+                    <div class=" "><br><br>
+                        <h3 class="sub-heading"><b>Vehicle Route Master </b></h3>
+
+                    </div>
+                    <div class="row">
+
+                        <div class="col-md-3">
+                            <div class="portlet light bordered" id="externalemp">
+                                <div class="portlet-title">
+                                    <div class="container-fluid">
+
+                                        <div class="row">
+                                            <div class="col-md-1"></div>
+                                            <div class="col-md-10">
+                                                <div class="form-group row">
+                                                    <div class="col-md-12">
+                                                        <label class="center-block">Unit <span
+                                                                class="red">*</span></label>
+                                                        <select class="form-control" name="unitId"
+                                                            [(ngModel)]="model.unitID">
+                                                            <option value="0">-- Select --</option>
+                                                            <option *ngFor="let org of units" [value]="org.orgId">
+                                                                {{org.orgCode}}</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+
+                                                <div class="form-group row">
+                                                    <div class="col-md-12">
+                                                        <label class="center-block">Route Name <span
+                                                                class="red">*</span></label>
+                                                        <input type="text" class="form-control"
+                                                            [(ngModel)]="model.route_name">
+                                                    </div>
+                                                </div>
+                                                <div class="form-group row">
+                                                    <div class="col-md-12">
+                                                        <label class="center-block">Route Code <span
+                                                                class="red">*</span></label>
+                                                        <input type="text" class="form-control"
+                                                            [(ngModel)]="model.routecode">
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                            <div class="col-md-1"></div>
+                                        </div>
+
+                                        <div class="form-group row">
+                                            <div class="col-md-2"></div>
+                                            <div class="col-md-9">
+                                                <div class="text-center mt-3">
+                                                    <a class="btn btn-primary bi bi-floppy-fill"
+                                                        style="font-size: 15px;font-weight: bold;color:white;"
+                                                        (click)="Save()"> Submit</a> &nbsp;
+                                                    <a class="btn btn-danger"
+                                                        style="font-size: 15px;font-weight: bold;color:white;"
+                                                        (click)="Reset()"><i class="bi bi-arrow-counterclockwise"></i>
+                                                        Clear </a>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2"></div>
+
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-9">
+                            <div class="portlet light bordered" style="height: 450px; overflow: scroll;">
+                                <div class="portlet-title">
+                                    <div>
+                                        <p-toast position="center"></p-toast>
+                                        <ng4-loading-spinner> </ng4-loading-spinner>
+                                        <div class="card-body">
+                                            <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger"
+                                                class="table table-condensed">
+                                                <thead>
+                                                    <tr>
+                                                        <th>S No</th>
+                                                        <th>Unit</th>
+                                                        <th>Route Name</th>
+                                                        <th>Route Code</th>
+                                                        <th
+                                                            style="width: 56px !important; text-align: center !important;">
+                                                            Status</th>
+                                                        <th
+                                                            style="width: 84px !important; text-align: center !important;">
+                                                            Action</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr *ngFor="let item of modelList;let i=index">
+
+                                                        <td style="text-align: center !important;">{{i+1}}</td>
+                                                        <td>{{getOrganization(item.unitID) }}</td>
+
+                                                        <td>{{ item.route_name }}</td>
+                                                        <td>{{ item.routecode }}</td>
+
+                                                        <td><span style="display: none;">{{
+                                                                item.isactive=='false'?'InActive':'Active' }}</span>
+                                                            <div class="col-3" style="margin-top: 3px !important;">
+                                                                <p-inputSwitch onLabel="Y" offLabel="N"
+                                                                    (ngModelChange)="updateStatus(item)"
+                                                                    [ngModel]="item.isactive"></p-inputSwitch>
+                                                            </div>
+                                                        </td>
+                                                        <td>
+                                                            <div class="row">
+                                                                <div class="col-3">
+                                                                    <button
+                                                                        class="btn btn-success allbutton bi bi-pencil-square btn-wide"
+                                                                        (click)="GetRouteMaster(item.routeID)"
+                                                                        style="height: 30px !important;border-radius: 3px !important;">
+                                                                        Edit
+                                                                    </button>
+                                                                </div>
+
+                                                            </div>
+                                                        </td>
+
+
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

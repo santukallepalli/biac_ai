@@ -1,0 +1,16 @@
+		<div class="portlet light bordered" id="orgtab">
+			<div class="portlet-title">
+				<p-tabView [(activeIndex)]="index" >
+					<p-tabPanel header="General" *ngIf="showTabs && showTabs['one']"  [selected]="true" [disabled]="true">
+						<app-org-general (generalData)='addedGeneralValues($event)' [generalDetails]="organization"></app-org-general>
+					</p-tabPanel>
+					<p-tabPanel header="Address" *ngIf="showTabs && showTabs['two']" [disabled]="true">
+						<app-org-address (addressData)='addedAddressValues($event)'  [addressDetails]="address"></app-org-address>
+					</p-tabPanel>
+					<p-tabPanel header="Contact" *ngIf="showTabs && showTabs['three']" [disabled]="true">
+						<app-org-contact (contactData)='addedContactValues($event)'  [contactDetails]="contact"></app-org-contact>
+					</p-tabPanel>
+				</p-tabView>
+			</div>
+		</div>
+	

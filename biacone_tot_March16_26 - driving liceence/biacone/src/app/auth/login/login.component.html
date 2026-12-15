@@ -1,0 +1,108 @@
+<div class="login-body" id="login" style="overflow: hidden;">
+
+  <div class="logo" style="text-align:left;margin-top: -10px; ">
+    <a href="#">
+      <img src="../../../assets/images/sam.png" alt="">
+    </a>
+  </div>
+
+  <div>
+    <div id="bgstyle">
+      <div class="">
+        <div class=""></div>
+        <div class="">
+          <div class="card card-container">
+            <form [formGroup]="loginForm" class="form-signin" novalidate>
+              <span id="reauth-email" class="reauth-email"></span>
+
+              <input type="text" id="inputEmail" formControlName="userName" name="user" class="form-control fa fa-user"
+                placeholder="User name">
+              <div id="validation1"
+                *ngIf="loginForm.controls['userName'].invalid && (loginForm.controls['userName'].dirty || loginForm.controls['userName'].touched)"
+                class="alert alert-danger">
+                <div *ngIf="loginForm.controls['userName'].hasError('required')">
+                  Please enter User name!
+                </div><b>
+
+                </b>
+
+              </div>
+              <input type="password" id="inputPassword" name="password" formControlName="password"
+                class="form-control fa fa-user" placeholder="Password">
+              <div id="validation1"
+                *ngIf="loginForm.controls['password'].invalid && (loginForm.controls['password'].dirty || loginForm.controls['password'].touched)"
+                class="alert alert-danger">
+                <div *ngIf="loginForm.controls['password'].hasError('required')">
+
+                </div><b>
+                  Password is required!
+                </b>
+                <div *ngIf="loginForm.controls['password'].hasError('min')">
+                  <b> Password must be atleast 8 characters !</b>
+                </div>
+              </div>
+              <div id="remember" class="checkbox">
+                <label>
+
+                  <a data-toggle="modal" style="text-decoration:underline ;color:#007bff;" data-target="#myModal"
+                    (click)="forgotPassword()" class="forgot-password">Forgot password?</a>
+                </label>
+              </div>
+              <button class="btn btn-lg btn-primary btn-signin" type="submit" (click)="loginCheck()"
+                style="cursor: pointer !important;">Login</button>
+            </form><!-- /form -->
+          </div><!-- /card-container -->
+        </div>
+
+
+        <!-- <form class="forget-form" action=" " method="post" >
+          <h3>Forget Password ?</h3>
+          <p> Enter your e-mail address below to reset your password. </p>
+          <div class="form-group">
+              <div class="input-icon">
+                  <i class="fa fa-envelope"></i>
+                  <input class="form-control placeholder-no-fix" type="text" autocomplete="off" placeholder="Email" name="email" />
+              </div>
+          </div>
+          <div class="form-actions">
+              <button type="button" id="back-btn" class="btn red btn-outline">Back </button>
+              <button type="submit" class="btn green pull-right"> Submit </button>
+          </div>
+          </form>
+          -->
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<p-dialog [(visible)]="forgotPasswordForm" [closable]="false">
+
+  <p-header class="modal-title">
+    Forgot Password
+  </p-header>
+  <p-toast position="center"></p-toast>
+  <div id="myModal" role="dialog" style="width: 700px;">
+    <div>
+
+      <div>
+        <label class="col-xs-3 control-label lbl">
+          Email :
+        </label>
+        <input class="" placeholder="email" type="text" [(ngModel)]="email">
+      </div>
+
+
+
+    </div>
+    <div class="modal-footer">
+
+      <button type="button" class="btn-wide allbutton1 fa fa-close" style="height: 30px;width: 70px;;"
+        data-dismiss="modal" (click)="dialogclose()">&nbsp;<b>Close</b></button>
+      <button type="button" class="btn btn-primary" style="height: 30px;width: 70px;"
+        (click)="passwordEmailNotification()"><b>Submit</b></button>
+    </div>
+  </div>
+
+</p-dialog>

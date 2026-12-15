@@ -1,0 +1,78 @@
+<div class="portlet light bordered" style="padding: 10px 10px 70px 10px !important;" id="gatepasslst">
+    <p-toast position="center"></p-toast>
+    <div class="portlet-title">
+        <!-- <h1 style="margin:15px 0 30px; ">List of Visitors</h1>  -->
+
+     
+        <div class="portlet-body">
+
+            <div class="row" style="padding:0px 0px 0px 0px;" >
+
+                <div class="col-md-12" id="col">
+                    <div class="col-lg-4">
+                        <label class="control-label" >
+                            <input type="text" placeholder="Driver Name" [(ngModel)]="driver_name"  class="form-control" name="text">
+                        </label>
+                    </div>
+                    <div class="col-lg-4">
+                        <input type="date" class="form-control"  [(ngModel)]="fromDate">
+                       
+                    </div>
+                    <div class="col-lg-4">
+                        <label class="control-label">
+                            <button type="button" class="btn btn-primary btn-wide1 allbutton bi bi-search"  style="width: 135px;height: 34px;"(click)="SearchGatepass()">&nbsp;<b>Search </b></button>
+                        </label>
+                    </div>
+                </div>
+            </div><br>
+            <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger" class="table table-bordered table-striped">
+                <thead class="thead-light border-radious">
+                    <tr>
+                        <th style="width: 50px !important;text-align: center !important;">S&nbsp;No  </th>
+                        <th style="width: 100px !important;"> Driver&nbsp;Name </th>
+                        <th> Cleaner&nbsp;Name  </th>
+                        <th> Mobile&nbsp;No</th>
+                        <th> Vehicle&nbsp;No </th>
+                        <th style="width: 56px !important; text-align: center !important;">Status</th>
+                        <th style="width: 84px !important; text-align: center !important;">Action</th>
+
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let gatepass of getPassess;let i=index">
+                        <td id="bgstyle" style="width: 50px !important;text-align: center !important;"> {{i+1}} </td>
+                        <td>{{gatepass.driverName}}</td>
+                        <td>{{gatepass.cleanerName}}</td>
+                        <td>{{gatepass.driverMobile}}</td>
+                        <td>{{gatepass.vehicleNumber}}</td>
+
+                        <td>
+                            <div class="btn-group pull-right">
+                                <button class="btn btn-xs btn-outline dropdown-toggle">
+                                    <a onclick="DeleteItemCode(1,1)" style="color:green;border: 1px solid green; padding: 2px 20px;">
+                                        IN
+                                    </a>
+
+                                </button>
+
+                            </div>
+                        </td>
+                        <td>
+                            <div class="row">
+                                <div class="col-3">
+                                    <button class="btn btn-success allbutton fa fa-edit btn-wide" (click)="editGatepass(gatepass.vehicleGatePassId)"
+                                            style="height: 30px !important;border-radius: 3px !important;">
+                                        &nbsp;Edit
+                                    </button>
+                                </div>
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+    </div>

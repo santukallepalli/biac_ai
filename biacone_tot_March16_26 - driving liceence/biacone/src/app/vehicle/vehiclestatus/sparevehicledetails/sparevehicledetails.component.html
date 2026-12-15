@@ -1,0 +1,82 @@
+<div class="container-fluid">
+    <div class="page-content" id="pcontent">
+        <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+        <p-toast position="center"></p-toast>
+        <div class="page-content-container" style="margin-top: 35px;">
+            <h3>Spare Vehicles</h3>
+            <div class="pull-right" style="margin-top: -25px;">
+                <a class="btn btn-primary1" (click)="Back()">Back</a>
+            </div>
+
+            <div>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="" style="margin-bottom: -10px !important; padding-left: 0px!important;">
+            <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+            <div class="page-content-container">
+
+                <div class="row">
+                    <!-- BEGIN Row -->
+                    <!-- <h3> Statutory Documents Reports </h3>   -->
+                    <!----GRID-->
+
+                    <div class="col-md-12">
+                        <!-- BEGIN EXAMPLE TABLE PORTLET-->
+                        <div class="portlet light bordered" style="overflow-y: scroll; padding: 0px ;">
+
+                            <div>
+                                <table class="table table-bordered">
+
+                                    <tr>
+                                        <td>
+                                            <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger"
+                                                class="table table-bordered table-hover text-center dt-responsive dataTable no-footer dtr-inline">
+                                                <thead>
+                                                    <tr>
+
+                                                        <th id="sn">S.No</th>
+                                                        <th> Vehicle&nbsp;No </th>
+                                                        <th> Route&nbsp;No </th>
+                                                        <!-- <th *ngIf="showedit==true">Action</th> -->
+                                                    </tr>
+
+
+
+
+                                                </thead>
+                                                <tbody>
+
+                                                    <tr *ngFor="let item of vehiclestatusnotavailabelst ;let i=index">
+                                                        <td>{{i+1}}</td>
+                                                        <td>{{item.vehicleNo}}</td>
+                                                        <td>{{item.routeNo}}</td>
+                                                        
+
+                                                    </tr>
+
+                                                </tbody>
+
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+
+
+                                <!-- </div> -->
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+             
+            </div>
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,106 @@
+<div class="container-fluid">
+    <div class="page-content" id="pcontent">
+        <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+        <div class="page-content-container" style="margin-top: 20px;">
+            <h3>Vendor Vehicles</h3>
+            <!-- <div class="pull-right" style="margin-top: -35px;">
+                <a class="btn btn-primary" href="contractor_agency.html">Back</a>
+            </div> -->
+
+            <div>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="" style="margin-bottom: -10px !important; padding-left: 0px!important;">
+            <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+            <div class="page-content-container">
+
+                <div class="row">
+                    <!-- BEGIN Row -->
+                    <!-- <h3> Statutory Documents Reports </h3>   -->
+                    <!----GRID-->
+
+                    <div class="col-md-12">
+                        <!-- BEGIN EXAMPLE TABLE PORTLET-->
+                        <div class="portlet light bordered" style="overflow-y: scroll; padding: 0px ;">
+
+                            <div>
+                          
+                                    <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger"
+                                        class="table table-bordered table-hover text-center dt-responsive dataTable no-footer dtr-inline">
+                                        <thead>
+                                            <tr>
+
+                                                <th id="sn">S.No</th>
+                                                <!-- <th id="sn">Unit</th> -->
+                                                <th id="sn">Vendor&nbsp;Name</th>
+                                                <th id="sn">Unit</th>
+                                                <th id="sn">Type&nbsp;of&nbsp;Vehicle</th>
+                                                <th class="text-center">Reg&nbsp;No</th>
+                                                <th class="text-center">Manufacturing&nbsp;date</th>
+
+                                                <th class="text-center">Insurance&nbsp;Validity</th>
+                                                <th class="text-center">Pollution&nbsp;Validity</th>
+                                                <th class="text-center">Vehicle&nbsp;Fitness&nbsp;Validity</th>
+                                                <th class="text-center">Road&nbsp;Tax&nbsp;Validity</th>
+                                                <th class="text-center">Vehicle&nbsp;Permit&nbsp;Validity</th>
+                                                <th class="text-center">Status</th>
+                                               
+                                                <th class="text-center">Remarks</th>
+                                              
+                                            </tr>
+
+
+
+
+                                        </thead>
+                                        <tbody>
+
+                                            <tr *ngFor="let item of vehiclelst;let i=index">
+                                                <td>{{i+1}}</td>
+                                                <!-- <td>{{GetUnitCode(unitID)}}</td> -->
+                                                <td>{{item.vendorName}}</td>
+                                                <td>{{item.unitName}}</td>
+                                                <td>{{item.typeOfVehicle}}</td>
+                                                <td>{{item.vehicleRegNo}}</td>
+                                                <td>{{GetRegValidity(item.vehicleRegId) |  date: 'dd-MM-yyyy'}}</td>
+                                                <td>{{item.insuranceValidity|  date: 'dd-MM-yyyy'}}</td>
+                                                <td>{{item.pollutionValidity|  date: 'dd-MM-yyyy'}}</td>
+                                                <td>{{item.vehicleFitnessValidity|  date: 'dd-MM-yyyy'}}</td>
+                                                <td>{{item.roadTaxValidity |  date: 'dd-MM-yyyy'}}</td>
+                                                <td>{{item.vehiclePermitValidity|  date: 'dd-MM-yyyy'}}</td>
+                                                <td>
+                                                    <div class="col-3" style="margin-top: 3px !important;">
+                                                        <p-inputSwitch onLabel="Y" offLabel="N" (ngModelChange)="vehicleStatus(item,item.status)"  [ngModel]="item.status ==='1'"></p-inputSwitch>
+                                                    </div>
+                                                </td>
+                                              
+                                                <td>{{item.remarks}}</td>
+                                               
+                                                
+
+                                            </tr>
+
+                                        </tbody>
+
+                                    </table>
+                              
+                        
+
+                                <!-- </div> -->
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+               
+            </div>
+
+        </div>
+    </div>
+</div>

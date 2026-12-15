@@ -1,0 +1,58 @@
+<br />
+<h3><b>Interior</b></h3>
+<div style="text-align: center !important;">
+    <!-- BEGIN EXAMPLE TABLE PORTLET-->
+    <div class="portlet light bordered" id="bordered">
+        <div class="portlet-title">
+            <!-- <h1 style="margin:15px 0 30px; ">List of Visitors</h1>  -->
+
+            <div class="portlet-body">
+
+               
+                <div>
+                    <table class="table table-bordered table-hover text-center bg-secondary">
+                        <thead>
+                            <tr class="bg-primary" id="row" style="padding: 10px 0px; font-weight: bold !important;">
+
+                                <th id="sn1" style="width: 300px !important;">Parameter</th>
+                                <th class="text-center" style="width: 50px !important;" id="sn">Max Marks</th>
+                                <!-- <th class="text-center" id="sn">Obtained</th> -->
+                                <th class="text-center " style="width: 50px !important;">Remarks</th>
+
+                            </tr>
+                        </thead>
+                        <tbody *ngFor="let document of documentlst | orderBy:'sno'">
+                            <tr style="text-align: center;">
+                                <td class="text-left text-bold" style="width: 250px;"> {{document.parameterParentName}} </td>
+                                <td class=" text-bold"> <input [(ngModel)]="document.maxMarks" type="text" style="width: 50px;"> </td>
+
+                                <td class=" text-bold">  <input [(ngModel)]="document.remarks" type="text" style="width: 250px;"></td>
+                            </tr>
+                           
+                        </tbody>
+
+                    </table>
+
+                    <div class="text-center">
+                        <div class="form-actions" style="margin-top: 40px !important;">
+                            <div class="row">
+                                <div class="col-md-12 text-center">
+                                    <button class="btn btn-info gap btn-wide allbutton" type="submit" (click)="Savedocument()">
+                                        <i class="fa fa-floppy-o" allbutton></i>&nbsp;
+                                        <b >Submit</b>
+                                     
+                                    </button>
+                                    <button class="btn btn-primary gap btn-wide allbutton1 bi bi-arrow-counterclockwise" type="button" (click)="formreset()" icon="pi pi-times">&nbsp;<b>Clear</b></button>
+                                    <!-- <button type="button" (click)="showDialog()" pButton icon="pi pi-info-circle" label="">Show</button> -->
+                                </div>
+                               
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

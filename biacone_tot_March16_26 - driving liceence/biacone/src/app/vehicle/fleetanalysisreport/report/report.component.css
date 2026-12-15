@@ -1,0 +1,57 @@
+
+/* thead { 
+  background-attachment:fixed;
+  background: linear-gradient(#3e779d, #65a9d7) !important;
+  
+} */
+th{
+  color: white;
+  background: linear-gradient(#3e779d, #65a9d7) !important;
+  border: 1px solid #a6a6a6 !important;
+}
+table tr td {
+  border: 1px solid #a6a6a6 !important;
+}
+  ::ng-deep .my-class .modal-dialog { 
+    margin-left: 240px;
+    margin-top: 150px; 
+}
+.modal-header-background{
+    background-color: #337ab7;
+  }
+  ::ng-deep .modal-content{
+
+    width: 140%;
+  }
+  .page-content {
+    padding-top: 80px !important;
+    min-height: 660px !important;
+    overflow-y: scroll;
+  }
+  .fontcolorred{
+    color: white !important;
+    background-color: #f74e4e;
+    font-weight: bold;
+
+  }
+  .fontcolorgreen{
+    color: white !important;
+    background-color: #a6f79c;
+    font-weight: bold;
+
+  }
+  .fa-print, 
+        .fa-file-pdf-o,
+        .fa-file-excel-o,
+        .fa-expand
+        {
+            font-size: 18px;
+            color: rgb(255, 255, 255);
+            padding-left:10px ;
+            margin-top: 10px;
+            background-color: #337ab7;
+            width: 40px;
+            border-radius: 50%;
+           float: left;
+            cursor: pointer;
+        }

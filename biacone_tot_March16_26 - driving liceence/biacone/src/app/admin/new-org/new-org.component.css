@@ -1,0 +1,13 @@
+#pcontent{
+    margin-top:-41px !important;
+    height:730px !important;
+}
+ 
+@media only screen and (max-width: 1400px) {
+
+    #pcontent{
+       
+        height:567px !important;
+    }
+
+}

@@ -1,0 +1,48 @@
+<div class="container-fluid">
+    <div class="page-content" id="pcontent">
+        <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+        <div class="page-content-container">
+            <div class="pull-right"><br>
+                <a class="btn btn-primary1" (click)="back()">Back</a>
+            </div>   
+            <div class="page-content-row">
+                <div class="page-content-col" id="page-col" >
+
+                    <div class="row">
+                      
+                        <!-- BEGIN Row -->
+                        <!----GRID-->
+                        <div class="col-md-5">
+                            <br><div>
+                                <h3>
+                                <b>Vendor Workers</b>
+                            </h3></div>
+                            
+                            <app-worker-form></app-worker-form>
+                        </div>
+                        <div class="col-md-7"><br><br>
+                            <div class="col-md-12">
+                                <div class="form-inline" style="padding: 40px 30px;">
+                                    <label  > Vendor Name </label>
+                                    
+                                    <label style="margin-left: 15px;"><b>{{vendorName}}</b></label>
+    
+                                    <label style="margin-left: 105px;"> No Of Workers </label>
+                                   <label style="margin-left: 15px;"><b>{{noofcount}}</b></label>
+    
+                                    <label style="margin-left: 105px;"> No of passes issued </label>
+                                    <label style="margin-left: 15px;"><b>{{noofpassesissued}}</b></label>
+    
+                                    
+                                </div>
+                            </div>
+                           
+                            <app-worker-list></app-worker-list>
+                        
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

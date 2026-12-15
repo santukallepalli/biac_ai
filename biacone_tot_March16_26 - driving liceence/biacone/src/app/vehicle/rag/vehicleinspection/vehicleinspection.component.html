@@ -1,0 +1,207 @@
+<div class="container-fluid">
+    <div class="page-content" id="pcontent"
+        style="padding-bottom: 0px; margin-bottom: 0px; padding-left: 200px; height: 600px !important;">
+        <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+        <h3>Vehicel Inspection</h3>
+        <div class="page-content-container" style="margin-bottom: 50px;"><br>
+            <div class="col-md-10" style="padding:0px;">
+                <div class="row">
+                    <div class="col-md-11">
+                        <div class="col-md-1" id="col">
+                            <label style="margin-top: 5px;"><b>Select </b>
+                            </label>
+                        </div>
+                        <div class="col-md-2" id="col" style="float: left;">
+
+                            <select class="form-control" name="delivery" [(ngModel)]="selyear">
+                                <option value="0">Year</option>
+                                <option *ngFor='let yearval of yearcounter' [value]="yearval">{{yearval}} </option>
+                            </select>
+                        </div>
+                        <div class="col-md-2" id="col" style="float: left; padding-bottom: 10px;">
+                            <select class="form-control" name="delivery" [(ngModel)]="selperiod" style="width: 124px;">
+                                <option value="">Period</option>
+                                <option value="H1">Half Yearly 1</option>
+                                <option value="H2">Half Yearly 2</option>
+
+                            </select>
+                        </div>
+                        <!-- <div class="col-md-3" id="col" style="float: left;">
+                        <input type="date" class="form-control" [min]="minimumDate | date:'yyyy-MM-dd'" [max]="minimumDate | date:'yyyy-MM-dd'"  [ngModel]="effectiveDate">
+                    </div> -->
+                        <div class="col-md-3" id="col">
+                            <div class="form-group">
+                                <!-- <select class="form-control " name="delivery" id="vehicleRegId"
+                            [(ngModel)]="vehicleRegId">
+                        <option value="0">Select Bus No</option>
+                        <option *ngFor="let reg of regNolst" [value]="reg.vehicleRegId">
+                            {{reg.vehicleRegNo}}
+                        </option>
+                            </select> -->
+                                <select2 [data]="regData" [value]="vehicleRegId" (update)="update1($event)"
+                                    placeholder="Select Bus No" id="selec2-1"></select2>
+                            </div>
+                        </div>
+
+                        <div class="col-md-1" id="col">
+                            <div class="form-group">
+                                <button class="btn primary btn-block" style="background-image: linear-gradient(#3e779d, #65a9d7);
+                            color: #fff; width: 75px; height: 36px;text-align: center;"
+                                    (click)="GetParameterByeffectiveDate()"><b>GO</b></button>
+                            </div>
+                        </div>
+
+
+
+                    </div>
+
+                </div>
+            </div><br>
+            <div class="col-md-10">
+                <div class="row">
+                    <div class="col-md-11"
+                        style="padding:0px;margin-top: 20px; background-color: #79050f;border-radius: 0px 0px 20px 0px !important;">
+                        <ul class="nav nav-pills" role="tablist" style="width: 903px;">
+                            <li class="nav-item active" [ngClass]="{'active' : i==0}"
+                                *ngFor="let headers of parameterheaderlst;let i=index">
+                                <a class="nav-link" (click)="GetParameters(headers)" data-toggle="pill"
+                                    href="#parameters">{{headers.parameterParentName}}</a>
+                            </li>
+
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <!-- Tab panes -->
+            <div class="tab-content">
+                <div id="parameters" class="container tab-pane active"
+                    style="padding:0px; margin-left:-13px !important">
+                    <div class="col-md-10">
+                        <div class="portlet light portlet-fit portlet-form bordered"
+                            style="margin-top: 10px !important; margin-right: -68px;                        ">
+                            <div class="portlet-body">
+                                <div class="form-body">
+
+
+                                    <br>
+                                    <h3 class="text-left"
+                                        style="margin-top: 0px !important; padding-top: 1px !important;margin-left: 5px;">
+                                        <b>{{headerdiscription}}</b></h3>
+                                    <p-toast position="center"></p-toast>
+
+                                    <!-- <table class="table table-bordered table-hover text-center dt-responsive" style="margin-bottom: 0px !important;">
+                                        <thead >
+                                            <tr class="bg-primary" id="row">
+                                                <th  class="text-center" style="width: 80px; color:white;"  >Parameter</th>
+                                                <th  class="text-center" style="width: 80px;color:white;">Max Score</th>
+                                                <th  class="text-center" style="width: 80px;color:white;"> Obtained Score</th>
+                                                <th class="text-center" style="width: 100px !important;color:white;">Not Applicable</th>
+                                                <th  class="text-left" style="width: 205px !important;padding-left: 75px;color:white;" >Remarks</th>
+                                            </tr>
+                                        </thead>
+                                    </table> -->
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-10">
+                        <div class="portlet light portlet-fit portlet-form bordered"
+                            style="margin-top: 0px !important; margin-right: -68px;                        ">
+                            <div class="portlet-body">
+                                <div class="form-body">
+
+                                    <!--Interior-->
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div>
+                                                <!-- <h3 class="text-left" style="padding-top: 1px !important;margin-left: 5px;">Interior</h3> -->
+
+                                                <table class="table table-fixed">
+                                                    <thead>
+                                                        <tr style="text-align: center;">
+                                                            <th class="col-xs-3" style="text-align: left;">Parameter
+                                                            </th>
+                                                            <th class="col-xs-2">Max Score</th>
+                                                            <th class="col-xs-2">Obtained Score</th>
+                                                            <th class="col-xs-2">Not Applicable</th>
+                                                            <th class="col-xs-3">Remarks</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody style="text-align: center;">
+                                                        <tr
+                                                            *ngFor="let parameter of inspectionlst | orderBy:'parameterParentName'">
+                                                            <td class="col-xs-3" style="text-align: left;">
+                                                                {{parameter.parameterParentName}}</td>
+                                                            <td class="col-xs-2">
+                                                                <span><label>{{parameter.maxMarks}}</label> </span>
+
+                                                            </td>
+                                                            <td class="col-xs-2">
+                                                                <!-- <span *ngIf="!parameter.editing"  style="width: 120px;"><label  style="width: 70px;">{{parameter.obtained}}</label> </span> -->
+                                                                <span> <input [(ngModel)]="parameter.obtained"
+                                                                        type="text" class="form-control" (keyup)="checkmaxMarks(parameter,$event.target.value)"></span>
+                                                            </td>
+                                                            <td class="col-xs-2">
+                                                                <span><input type="checkbox"
+                                                                        [(ngModel)]="parameter.notapplicable" (click)="changeStatusFilter($event)"> </span>
+                                                            </td>
+                                                            <td class="col-xs-3">
+                                                                <!-- <span *ngIf="!parameter.editing"  style="width: 250px;float: left;"><label  style="width: 250px;float: left;">{{parameter.remarks}}</label> </span> -->
+                                                                <span> <input [(ngModel)]="parameter.remarks"
+                                                                        type="text" class="form-control"></span>
+
+
+                                                            </td>
+                                                            <!-- <td>
+                                                        <span *ngIf="parameter.inspectionMasterId>0">
+                                                            <a style="float: left; margin:5px 2px ;" (click)="EditInspection(parameter)">Edit</a>
+                                                        </span>
+                                                    </td>    -->
+                                                        </tr>
+
+                                                        <tr>
+                                                            <td class="col-xs-3" id="mhover"
+                                                                style="color: #fff !important; text-align: left;">
+                                                                <b>Total Points</b></td>
+                                                            <td class="col-xs-2">{{totalmaxmarks}}</td>
+                                                            <td class="col-xs-2" style="text-align: left;">
+                                                                {{totalobtainedmarks}}</td>
+                                                            <td class="text-center text-center" colspan="2">
+
+                                                                <button
+                                                                    class="btn btn-success btn-space-right allbutton btn-wide  fa fa-floppy-o "
+                                                                    (click)='Saveinterior()'>
+                                                                    <b>&nbsp;Save</b>
+
+                                                                </button>
+                                                                <button
+                                                                    class="btn btn-success btn-space-left allbutton1 btn-wide bi bi-arrow-counterclockwise"
+                                                                    (click)="formreset()">&nbsp;&nbsp;<b>Reset</b></button>
+
+                                                        </tr>
+
+                                                    </tbody>
+
+                                                </table>
+
+
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+
+            </div>
+        </div>
+
+
+    </div>

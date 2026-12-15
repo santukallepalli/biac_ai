@@ -1,0 +1,40 @@
+thead { 
+    background-attachment:fixed;
+    background: linear-gradient(#3e779d, #65a9d7) !important;
+    
+ }
+ th{
+    color: white;
+    border: 1px solid #a6a6a6 !important;
+ }
+table tr td {
+    border: 1px solid #a6a6a6 !important;
+}
+#pcontent{
+    height: 694px !important;
+}
+
+#asgprv{
+    overflow-y: scroll !important;
+    height: 520px !important;
+    overflow-x: hidden !important;
+}
+#mdata1{
+    margin-top:-38px !important;
+}
+
+@media only screen and (max-width: 1400px) {
+
+    #pcontent{
+        height: 530px !important;
+    }
+
+    #asgprv{
+        height: 423px !important;
+        overflow-y: scroll !important;
+        overflow-x: hidden !important;
+    }
+}
+::ng-deep .dataTables_filter{
+    float: left !important;
+  }

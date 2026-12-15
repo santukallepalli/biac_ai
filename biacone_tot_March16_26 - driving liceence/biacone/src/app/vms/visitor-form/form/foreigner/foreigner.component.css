@@ -1,0 +1,55 @@
+.gap {
+  margin-left: 10px;
+  margin-right: 10px;
+}
+
+.btn-wide {
+  width: 93px;
+  font-size: 13px;
+  border-radius: 5px !important;
+}
+
+.common{
+  padding:1px 10px 0 5px !important;
+}
+
+#mdays{
+  margin: -13px 0 8px 3px !important;
+}
+#mdays1{
+  margin-top: -25px !important;
+}
+
+#upload{
+  margin-top: -10px !important;
+}
+.multichk{
+  margin-top: 25px !important;
+}
+
+.disableDiv
+{
+  pointer-events: none;
+
+  /* for "disabled" effect */
+  opacity: 0.5;
+ 
+}
+.ui-messages {
+  border: 1px solid;
+  width: auto;
+  margin: .5em 0;
+  padding: 0;
+  display: none;
+  position: relative;
+}
+.form-control  {
+  font-size: 1.5em !important;
+}
+
+.btn-wide {
+  width: 110px !important;
+  height: 36px !important;} 
+  .disableclass{
+    pointer-events: none; cursor: not-allowed; 
+  }

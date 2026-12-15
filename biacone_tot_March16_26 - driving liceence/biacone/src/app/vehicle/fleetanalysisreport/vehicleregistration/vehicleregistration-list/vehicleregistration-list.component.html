@@ -1,0 +1,66 @@
+<div class="portlet light bordered" style="padding: 40px 10px 70px 10px !important;" >
+    <p-toast position="center"></p-toast>
+    <div class="portlet-title">
+        <!-- <h1 style="margin:15px 0 30px; ">List of Visitors</h1>  -->
+
+            <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger" class="table-responsive table table-bordered table-striped">
+                <thead class="thead-light border-radious">
+                    <tr>
+                        <th style="width: 50px !important;text-align: center !important;">S&nbsp;No  </th>
+                        <!-- <th style="width: 100px !important;"> Vendor&nbsp;Name</th> -->
+                        <th> Vehicle&nbsp;Registration&nbsp;No  </th>
+                        <th> Vehicle&nbsp;Type  </th>
+                        <th> Manufacturer</th>
+                        <th style="display: none;"> Manufacturing&nbsp;date </th>
+                        <th> Seating&nbsp;capacity </th>
+                        <th style="display: none;"> Remarks</th>
+                        <th> Document</th>
+                        <th style="width: 56px !important; text-align: center !important;">Status</th>
+                        <th style="width: 84px !important; text-align: center !important;">Action</th>
+
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let regdata of regdetails;let i=index">
+                        <td id="bgstyle" style="width: 50px !important;text-align: center !important;"> {{i+1}} </td>
+                        <!-- <td>{{GetVendroName(regdata.vendorId)}}</td> -->
+                        <!-- <td>{{regdata.vendorName}}</td> -->
+                        <td >{{regdata.vehicleRegNo}}</td>
+                        <td >{{GetVehicleTypeName(regdata.vehicleType)}}</td>
+                        <td>{{regdata.manufacture}}</td>
+                        <td style="display: none;">{{regdata.manufactureDate |  date: 'dd-MM-yyyy'}}</td>
+                        <td>{{regdata.seatingCapaciy}}</td>
+                        <td style="display: none;">{{regdata.description}}</td>
+                        <td> <span *ngIf="regdata.documentUpload"> <a href="{{regdata.documentUpload}}" target="_blank">download</a></span>
+                            <span *ngIf="!regdata.documentUpload">download</span>
+                        </td>
+                        <td class="text-center" id="adminth">
+                            <div class="col-3" style="margin-top: 3px !important;">
+                                <p-inputSwitch onLabel="Y" offLabel="N" (ngModelChange)="vehicleStatus(regdata,regdata.isActive)"  [ngModel]="regdata.isActive ===true"></p-inputSwitch>
+                            </div>
+                            <!-- <span *ngIf="regdata.isActive==true">
+                                <button class="btn btn-xs btn-success" (click)="vehicleStatus(regdata,false)">Active</button>
+                            </span>
+                            <span *ngIf="regdata.isActive==false">
+                                <button class="btn btn-xs btn-danger" (click)="vehicleStatus(regdata,true)">InActive</button>
+                            </span> -->
+                        </td>
+                        <td>
+                            <div class="row">
+                                <div class="col-3">
+                                    <button class="btn btn-success allbutton fa fa-edit btn-wide" (click)="editRegistraion(regdata.vehicleRegId)"
+                                            style="height: 30px !important;border-radius: 3px !important;">
+                                        &nbsp;Edit
+                                    </button>
+                                </div>
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+    

@@ -1,0 +1,50 @@
+<div>
+    <p-toast position="center"></p-toast>
+    <div class="portlet-title" id="applylst">
+        <!-- <h1 style="margin:15px 0 30px; ">List of Visitors</h1>  -->
+
+
+
+
+        <br /><br /><br />
+
+        <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger" class="table table-bordered table-striped">
+            <thead class="thead-light border-radious">
+                <tr>
+                    <th style="width: 50px !important;text-align: center !important;">S&nbsp;No </th>
+                    <!-- <th style="width: 100px !important;"> Vendor&nbsp;Name</th> -->
+                    <th> Vehicle&nbsp;For </th>
+                    <th> Vehicle&nbsp;Registration&nbsp;No </th>
+                    <th> Driver&nbsp;Name </th>
+                    <th> ID&nbsp;Proof&nbsp;Type</th>
+                    <th> ID&nbsp;Proof&nbsp;No </th>
+
+                    <th> Driver&nbsp;Phone&nbsp;No </th>
+                    <th style="width: 84px !important; text-align: center !important;">Apply</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let othersdata of othersdetails;let i=index">
+                    <td id="bgstyle" style="width: 50px !important;text-align: center !important;"> {{i+1}} </td>
+                    <!-- <td>{{othersdata.vendorName}}</td> -->
+                    <!-- <td>{{GetVendroName(othersdata.vendorId)}}</td> -->
+                    <td>{{GetVehicleForName(othersdata.vehicleFor)}}</td>
+                    <td>{{GetVehicleRegNo(othersdata.registrationId)}}</td>
+
+                    <td>{{othersdata.driverName}}</td>
+                    <td> {{othersdata.driverIdentityType}}</td>
+                    <td> {{othersdata.driverIdentityNo}}</td>
+
+                    <td> {{othersdata.driverPhoneNo}}</td>
+                  
+                    <td id="bgstyle" style="width: 50px !important;text-align: center !important;">
+                        <span *ngIf="othersdata.showselectOption">
+                           <button (click)="ApplyPass(othersdata)" class="btn btn-primary">Apply Pass</button>
+                        </span>
+                    </td>
+                </tr>
+
+            </tbody>
+        </table>
+    </div>
+</div>

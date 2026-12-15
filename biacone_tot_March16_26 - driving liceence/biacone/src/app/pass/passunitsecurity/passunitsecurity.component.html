@@ -1,0 +1,388 @@
+<div class="container-fluid">
+    <div class="page-content" id="pcontent" style=" height: 680px !important;">
+        <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+        <div class="page-content-container">
+            <h3 class="sub-heading"><b>Unit Security By Barcode</b></h3>
+            <div class="portlet light bordered" id="vendorlst">
+                <p-toast position="center"></p-toast>
+                <div class="portlet-title">
+                    <!-- <h1 style="margin:15px 0 30px; ">List of Visitors</h1>  -->
+                    <div class="caption font-dark">
+                    </div>
+                    <div class="portlet-body">
+
+                        <table class="table table-bordered">
+                            <tr>
+                                <td>
+                                    <div class="row">
+                                        <div class="col-md-3">
+                                            <label><b>Vendor</b></label>
+                                            <select class="form-control" [(ngModel)]="vendorId" (change)="vendorlst()">
+                                                <option value="" class="drop">Select Vendor</option>
+                                                <option *ngFor="let firm of firmregdetails | orderBy:'firmName'"
+                                                    value="{{firm.contractorId}}">
+                                                    {{firm.firmName}}</option>
+                                            </select>
+
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label><b>Pass For</b></label>
+                                            <select class="form-control" [(ngModel)]="passFor" (change)="vendorlst()">
+                                                <option value="0" class="drop">Select Pass</option>
+                                                <option value="1" class="drop">Worker</option>
+                                                <option value="2" class="drop">Supervisor</option>
+                                                <option value="3" class="drop">Driver</option>
+                                                <option value="4" class="drop">Vehicle</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="col-md-2">
+                                            <label><b>Pass&nbsp;BarCode:</b></label>
+                                            <input type="text" #barcode class="form-control" [(ngModel)]="passBarCode"
+                                                (keyup)="PassforBarCode()">
+                                        </div>
+
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger"
+                                        class="table table-bordered table-hover text-center dt-responsive dataTable no-footer dtr-inline">
+                                        <thead>
+                                            <tr>
+
+                                                <th id="sn">S.No</th>
+                                                <th> <b>Pass&nbsp;No</b></th>
+                                                <th class="text-center"><span *ngIf="passFor!=4">Full&nbsp;Name</span>
+                                                    <span *ngIf="passFor==4">Vehicle&nbsp;No</span>
+                                                </th>
+                                                <th class="text-center">Vendor&nbsp;Name</th>
+                                                <th class="text-center">Department</th>
+                                                <!-- <th class="text-center">Letter&nbsp;No</th> -->
+                                                <th class="text-center">Work&nbsp;Location</th>
+                                                <th class="text-center">Type&nbsp;of&nbsp;Pass</th>
+                                                <th class="text-center">Validity&nbsp;From</th>
+                                                <th class="text-center">Validity&nbsp;To</th>
+                                                <th class="text-center">Status</th>
+                                                <th class="text-center">Remarks</th>
+
+                                            </tr>
+
+
+
+
+                                        </thead>
+                                        <tbody>
+
+                                            <tr *ngFor="let pdata of passgenlist;let i=index">
+                                                <td>{{i+1}}</td>
+                                                <td> BIAC-{{pdata.passGenerationId}}</td>
+                                                <td> <a style="color: blue;" (click)="showdetails(modal,pdata)">
+                                                        {{GetpassUsername(pdata.passId)}}</a></td>
+                                                <td>{{getfirmName()}}</td>
+                                                <td>{{getDepartmentName(pdata.department)}}</td>
+                                                <!-- <td>{{pdata.letterNo}}</td> -->
+                                                <td>{{pdata.workLocation}}</td>
+                                                <td>{{pdata.typeOfPass}}</td>
+
+                                                <td>
+                                                    {{pdata.passValidFromDate| date: 'dd-MM-yyyy'}}
+                                                </td>
+                                                <td>
+                                                    {{pdata.passValidToDate| date: 'dd-MM-yyyy'}}
+                                                </td>
+
+                                                <td>
+                                                    {{PassValidStatus(pdata)}}
+                                                </td>
+                                                <td>
+                                                    {{GetpassRemarks(pdata.passId)}}
+                                                </td>
+
+                                            </tr>
+
+                                        </tbody>
+
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+                        <div style="visibility: hidden;">
+                            <button id="showData" style="color: blue;" (click)="showBarCodedetails(modal,pBardata)">
+                                {{pBardata.name}}</button>
+                        </div>
+
+                        <!-- </div> -->
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<ng-template #modal let-modal style="height: auto; width: 100%;">
+    <div class="modal-content" style="border: 3px solid #8cb9f8 !important; width: 850px;">
+        <div>
+            <div class="modal-header modal-header-background text-center">
+                <h4 class="modal-title" style="color: white;"><b>Details</b></h4>
+                <label class="close" data-dismiss="modal" aria-label="Close" (click)="modelClose()">
+                    <span aria-hidden="true"><b style="color: white;">&times;</b></span>
+                </label>
+
+            </div>
+            <div class="modal-body"
+                style="padding: -1px 10px !important;max-height: 350px; overflow-y: scroll !important; overflow-x: hidden;">
+                <div>
+                    <div class="row" style=" float: right;" *ngIf="passFor!=4">
+                        <div class=" col-md-6"></div>
+                        <div class="ml-2 col-md-6">
+                            <!--<img src="{{visitorDetails.profilePicture}}" id="preview" class="img-thumbnail" style="width: 100px !important; height: auto !important;">-->
+                            <a>
+                                <img src="{{photo==''||photo==null?'assets/images/dummy-img.png':photo }}" id="preview"
+                                    height="150" width="200">
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="row" style="padding: 10px 2px;">
+
+                        <label class="col-xs-3 control-label lbl" style="margin-left: -14px;">
+                            <span *ngIf="passFor!=4">Name</span> <span *ngIf="passFor==4">Vehicle&nbsp;No</span>:
+
+                        </label>
+
+                        <label class="col-xs-3 control-label text-left">
+                            {{username}}
+                        </label>
+                        <label class="col-xs-3 control-label lbl ">
+                            Department
+                        </label>
+
+                        <label class="col-xs-3 control-label text-left" style="word-break: break-word;">
+                            {{getDepartmentName(passGenerationData.department)}}
+                        </label>
+                    </div>
+
+                    <div class="row" style="padding: 10px 2px;">
+
+                        <label class="col-xs-3 control-label lbl" style="margin-left: -14px;">
+                            Work Location:
+                        </label>
+
+                        <label class="col-xs-3 control-label text-left" style="word-break: break-word;">
+                            {{passGenerationData.workLocation}}
+                        </label>
+
+                        <label class="col-xs-3 control-label lbl ">
+                            Id Proof No:
+                        </label>
+
+                        <label class="col-xs-3 control-label text-left">
+                            {{idproofNo}}
+                        </label>
+                    </div>
+                    <div class="row" style="padding: 10px 2px;">
+
+                        <label class="col-xs-3 control-label lbl" style="margin-left: -14px;">
+                            Contractor:
+                        </label>
+
+                        <label class="col-xs-3 control-label text-left" style="word-break: break-word;">
+                            {{getfirmRegName(passGenerationData.vendorId)}}
+                        </label>
+
+                        <label class="col-xs-3 control-label lbl ">
+                            Unit of Work:
+                        </label>
+
+                        <label class="col-xs-3 control-label text-left">
+                            {{getOrganization(passGenerationData.unitID)}}
+                        </label>
+                    </div>
+                    <div class="row" style="padding: 10px 2px;">
+
+                        <label class="col-xs-3 control-label lbl" style="margin-left: -14px;">
+                            Validity From:
+                        </label>
+
+                        <label class="col-xs-3 control-label text-left" style="word-break: break-word;">
+                            {{passGenerationData.passValidFromDate| date: 'dd-MM-yyyy'}}
+                        </label>
+
+                        <label class="col-xs-3 control-label lbl ">
+                            To:
+                        </label>
+
+                        <label class="col-xs-3 control-label text-left">
+                            {{passGenerationData.passValidToDate| date: 'dd-MM-yyyy'}}
+                        </label>
+                    </div>
+                    <div class="row" style="padding: 10px 2px;">
+
+                        <label class="col-xs-3 control-label lbl">
+                            Main Gate Check IN:
+                        </label>
+
+                        <label class="col-xs-3 control-label text-left" style="word-break: break-word;"
+                            style="margin-left: -54px;">
+                            {{splittimefun(passGenSheduleModel.gatePassCheckIn)}}
+                        </label>
+
+                        <label class="col-xs-3 control-label lbl" style="margin-left: -53px;">
+                            Main Gate Check Out:
+                        </label>
+
+                        <label class="col-xs-3 control-label text-left" style="word-break: break-word;"
+                            style="margin-left: -50px;">
+                            {{splittimefun(passGenSheduleModel.gatePassCheckOut)}}
+                        </label>
+
+                    </div>
+                    <div>
+                        <div class="row" style="padding: 10px 2px;">
+
+                            <label class="col-xs-2 control-label lbl">
+                                Unit Check In:
+                            </label>
+                            &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;
+                            <label class="col-xs-2 control-label text-left" style="word-break: break-word;"
+                                style="margin-left: -54px;">
+                                {{passGenSheduleModel.unitCheckIn}}
+                            </label>
+                            <label class="col-xs-2 control-label text-left">
+
+                                <span>
+                                    <button class="btn btn-xs btn-primary" style="width: 80px;"
+                                        [ngClass]="[ savebutton ? 'disableclass' : '']"
+                                        (click)="unitCheckInUpdate(passGenSheduleModel)"><b>CHECK
+                                            IN</b></button>
+
+                                </span>
+
+                            </label>
+                            <label class="col-xs-2 control-label lbl" style="margin-left: -53px;">
+                                Unit Check Out:
+                            </label>
+                            &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;
+                            <label class="col-xs-2 control-label text-left" style="word-break: break-word;"
+                                style="margin-left: -50px;">
+                                {{passGenSheduleModel.unitCheckOut}}
+                            </label>
+                            <span>
+                                <button class="btn btn-xs btn-primary" style="width: 80px;"
+                                    [ngClass]="[ savebutton ? 'disableclass' : '']"
+                                    (click)="unitCheckOut(passGenSheduleModel)"><b>CHECK
+                                        OUT</b></button>
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" (click)="modelClose()">Close</button>
+            </div>
+        </div>
+
+    </div>
+</ng-template>
+
+<ng-template #modalbar let-modal style="height: auto; width: 100%;">
+    <div class="modal-content" style="border: 3px solid #8cb9f8 !important; width: 850px;">
+        <div>
+            <div class="modal-header modal-header-background text-center">
+                <h4 class="modal-title" style="color: white;"><b>Details</b></h4>
+                <label class="close" data-dismiss="modal" aria-label="Close" (click)="modelClose()">
+                    <span aria-hidden="true"><b style="color: white;">&times;</b></span>
+                </label>
+
+            </div>
+            <div class="modal-body"
+                style="padding: -1px 10px !important;max-height: 350px; overflow-y: scroll !important; overflow-x: hidden;">
+                <div>
+                    <div class="row" style=" float: right;" *ngIf="pBardata.passFor!=4">
+                        <div class=" col-md-6"></div>
+                        <div class="ml-2 col-md-6">
+                            <!--<img src="{{visitorDetails.profilePicture}}" id="preview" class="img-thumbnail" style="width: 100px !important; height: auto !important;">-->
+                            <a>
+                                <img src="{{pBardata.photo==''||pBardata.photo==null?'assets/images/dummy-img.png':pBardata.photo }}"
+                                    id="preview" height="150" width="200">
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="row" style="padding: 10px 2px;">
+
+                        <label class="col-xs-3 control-label lbl" style="margin-left: -14px;">
+                            <span *ngIf="pBardata.passFor!=4">Name</span> <span
+                                *ngIf="pBardata.passFor==4">Vehicle&nbsp;No</span>:
+
+                        </label>
+
+                        <label class="col-xs-3 control-label text-left">
+                            <span *ngIf="pBardata.passFor!=4">{{pBardata.name}}</span> <span
+                                *ngIf="pBardata.passFor==4">{{pBardata.vehicleNo}}</span>:
+
+                        </label>
+                        <label class="col-xs-3 control-label lbl ">
+                            Id Proof No:
+                        </label>
+
+                        <label class="col-xs-3 control-label text-left">
+                            {{pBardata.iDProofNo}}
+
+                        </label>
+                    </div>
+
+
+                    <div class="row" style="padding: 10px 2px;">
+
+                        <label class="col-xs-3 control-label lbl" style="margin-left: -14px;">
+                            Contractor:
+                        </label>
+
+                        <label class="col-xs-3 control-label text-left" style="word-break: break-word;">
+                            {{pBardata.vendorName}}
+                        </label>
+
+                        <label class="col-xs-3 control-label lbl ">
+                            Unit of Work:
+                        </label>
+
+                        <label class="col-xs-3 control-label text-left">
+                            {{pBardata.unitName}}
+                        </label>
+                    </div>
+                    <div class="row" style="padding: 10px 2px;">
+
+                        <label class="col-xs-3 control-label lbl">
+                            Validity From:
+                        </label>
+
+                        <label class="col-xs-3 control-label text-left" style="word-break: break-word;">
+                            {{passGenerationData.passValidFromDate| date: 'dd-MM-yyyy'}}
+                        </label>
+
+                        <label class="col-xs-3 control-label lbl ">
+                            To:
+                        </label>
+
+                        <label class="col-xs-3 control-label text-left">
+                            {{passGenerationData.passValidToDate| date: 'dd-MM-yyyy'}}
+                        </label>
+                    </div>
+
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" (click)="modelClose()">Close</button>
+            </div>
+        </div>
+
+    </div>
+</ng-template>

@@ -1,0 +1,173 @@
+export class PassModel{
+    passGenerationId:number;
+    letterNo:string;
+    workLocation:string;
+    others:string;
+    passFor:string;
+    typeOfPass:string;
+    passValidFromDate:string;
+    passValidToDate:string;
+    days:string;
+    refference:string;
+    vendorId:number;
+    approvedStatus:string;
+    unitID:number;
+    approvedBy:string;
+    remarks:string;
+    passValidDays:string;
+    barCodeUrl:string;
+    barCodeId:string;
+    department:string;
+    submission:string;
+    passId:number;
+    rejectedRemarks:string;
+    gatePassStatus:string;
+    unitApproval:string;
+}
+export class PassListModel{
+    passId:number;
+    selected:boolean;
+    name:string;
+    village:string;
+    vehicleno:string;
+    Idproof:string;
+    phoneno:string;
+    photo:string;
+    remarks:string;
+    passGenerationId:number;
+}
+export class PassGenerationlistModel{
+    passGenerationId:number;
+    passId:number;
+    name:string;
+    remarks:string;
+    submission:string;
+    department:number;
+    letterNo:string;
+    workLocation:string;
+    rejectedRemarks:string;
+    days:string;
+    typeOfPass:string;
+    approvedStatus:string;
+    selected:boolean;
+}
+export class PassGenListModel{
+    passGenerationId:number;
+    passId:number;
+    selected:boolean;
+    name:string;
+    village:string;
+    vehicleno:string;
+    Idproof:string;
+    phoneno:string;
+    photo:string;
+    remarks:string;
+}
+export class PassGenerationScheduleModel{
+    passGenerationScheduleId:number;
+    passGenerationId:number;
+    checkInTime:string;
+    checkOutTime:string;
+    fromDate:string;
+    toDate:string;
+    unitID:number;
+    gatePassCheckIn:string;
+    gatePassCheckOut:string;
+    gatePassStatus:string;
+    unitCheckIn:string;
+    unitCheckOut:string;
+    unitStatus:string;
+
+}
+export class PassPrintModel{
+    passGenerationId:number;
+    value:string;
+    unticode:string;
+    name:string;
+    photo:string;
+    designation:string;
+    idproofNo:string;
+    vehicleNo:string;
+    passValidFromDate:string;
+    passValidToDate:string;
+}
+
+export class PassVehiclePrintModel{
+    passGenerationId:number;
+    value:string;
+    vehicleNo:string;
+    RegId:number;
+    unticode:string;
+    drivername:string;
+    driveridproofNo:string;
+    driverPhoneNo:string;
+    vehicletype:string;
+    optingdrivername:string;
+    optingdriveridproofNo:string;
+    optingdriverPhoneNo:string;
+    vendorphoneNo:string;
+    remarks:string;
+    manufacturingdate:string;
+    pollutionDate:string;
+    InsuranceDate:string;
+    RegistrationDate:string;
+    VehiclemasterId:string;
+    workLocation:string;
+    passValidFromDate:string;
+    passValidToDate:string;
+}
+
+export class PassTransactionModel{
+    passTransactionId:number;
+    passId:number;
+    date:string;
+    gateStatus:string;
+    gateCheckInAndCheckOut:string;
+    unitID:number;
+    unitStatus:string;
+    unitCheckInAndCheckOut:string;
+}
+export class PassEntryModel{
+    passTransactionID:number;
+    passID:number;
+    deptID:number;
+    unitID:number;
+    passFor:string;
+    workLocation:string;
+    time:string;
+    pstatus:string;
+    passType:string;
+    passGenerationId:number;
+    vendorID:number;
+    name:string;
+    date:string;
+
+}
+export class PassBarCodeModel{
+    checkInTime:string;
+    checkOutTime:string;
+    contactNo:string;
+    gatePassStatus:string;
+    iDProofNo:string;
+    name:string;
+    passFor:number;
+    passId:number;
+    passGenerationId:number;
+    passValidFromDate:string;
+    passValidToDate:string;
+    passValidity:string;
+    photo:string;
+    status:string;
+    unitID:number;
+    unitName:string;
+    vehicleNo:string;
+    vendorName:string;
+    village:string;
+}
+export class UnitPassTransaction{
+    unitpassTransactionId:number;
+    passFor:number;
+    passId:number;
+    unitgateStatus:string;
+    unitID:number;
+}

@@ -1,0 +1,13 @@
+thead { 
+    background-attachment:fixed;
+    background: linear-gradient(#3e779d, #65a9d7) !important;
+    
+  }
+  th{
+    color: white !important;
+    border: 1px solid #a6a6a6 !important;
+  }
+  #ragheaderlst{
+    height: 520px !important;
+    overflow-y: scroll !important;
+}

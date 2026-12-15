@@ -1,0 +1,164 @@
+<div  >
+    <form [formGroup]="orgAddressForm" novalidate>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-md-12">
+                        <label class="center-block">Address<span class="red">*</span> </label>
+                    </div>
+
+                    <div class="col-md-12">
+                        <input class="form-control" formControlName="addressLine1" autocomplete="off">
+                    </div>
+
+                </div>
+
+
+                <div id="validation1" *ngIf="orgAddressForm.controls['addressLine1'].invalid && (orgAddressForm.controls['addressLine1'].dirty || orgAddressForm.controls['addressLine1'].touched)" class="alert alert-danger">
+                    <div *ngIf="orgAddressForm.controls['addressLine1'].errors.required">
+                        <b> Address is required.</b>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- <div class="row">
+          <div class="col-md-6">
+              <div class="row">
+                  <div class="col-md-12">
+                  <label class="center-block">Address Line2 </label>
+               </div>
+
+              <div class="col-md-12">
+                  <input class="form-control" formControlName="addressLine2">
+              </div>
+              <div id="validation1" *ngIf="orgAddressForm.controls['addressLine2'].invalid && (orgAddressForm.controls['addressLine2'].dirty || orgAddressForm.controls['addressLine2'].touched)" class="alert alert-danger">
+                  <div *ngIf="orgAddressForm.controls['addressLine2'].errors.required">
+                      Address is required.
+                  </div>
+               </div>
+          </div>
+      </div>
+    </div> -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-md-12">
+                        <label class="center-block">City<span class="red">*</span></label>
+                    </div>
+
+                    <div class="col-md-12">
+                        <input class="form-control" formControlName="city" minlength="3" maxlength="20" autocomplete="off">
+                    </div>
+                </div>
+                <div id="validation1" *ngIf="orgAddressForm.controls['city'].invalid && (orgAddressForm.controls['city'].dirty || orgAddressForm.controls['city'].touched)" class="alert alert-danger">
+                    <div *ngIf="orgAddressForm.controls['city'].errors.required">
+
+                    </div>
+
+                    <div *ngIf="orgAddressForm.get('city').hasError('required')">
+
+                    </div>   <b>
+                        City is required.
+                    </b>
+                    <div *ngIf="orgAddressForm.get('city').hasError('pattern')">
+                        <b> It is not a valid city name .</b>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-md-12">
+                        <label class="center-block">State<span class="red">*</span></label>
+                    </div>
+
+                    <div class="col-md-12">
+                        <input class="form-control" formControlName="state" minlength="3" maxlength="20" autocomplete="off">
+                    </div>
+                </div>
+                <div id="validation1" *ngIf="orgAddressForm.controls['state'].invalid && (orgAddressForm.controls['state'].dirty || orgAddressForm.controls['state'].touched)" class="alert alert-danger">
+                    <div *ngIf="orgAddressForm.controls['state'].errors.required">
+
+                    </div>
+                    <div *ngIf="orgAddressForm.get('state').hasError('required')">
+
+                    </div>  <b>
+                        State is required.
+                    </b>
+                    <div *ngIf="orgAddressForm.get('state').hasError('pattern')">
+                        <b> It is not a valid state name .</b>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-md-12">
+                        <label class="center-block">Country<span class="red">*</span></label>
+                    </div>
+
+                    <div class="col-md-12">
+                        <input class="form-control" formControlName="country" minlength="3" maxlength="20" autocomplete="off">
+                    </div>
+                </div>
+                <div id="validation1" *ngIf="orgAddressForm.controls['country'].invalid && (orgAddressForm.controls['country'].dirty || orgAddressForm.controls['country'].touched)" class="alert alert-danger">
+                    <div *ngIf="orgAddressForm.controls['country'].errors.required">
+
+                    </div>
+                    <div *ngIf="orgAddressForm.get('country').hasError('required')">
+
+                    </div> <b>
+                        Country is required.
+                    </b>
+                    <div *ngIf="orgAddressForm.get('country').hasError('pattern')">
+                        <b> It is not a valid Country name .</b>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-md-12">
+                        <label class="center-block">Zip Code<span class="red">*</span></label>
+                    </div>
+
+                    <div class="col-md-12">
+                        <input class="form-control" formControlName="zipCode" minlength="6" maxlength="6" autocomplete="off">
+                    </div>
+                </div>
+                <div id="validation1" *ngIf="orgAddressForm.controls['zipCode'].invalid && (orgAddressForm.controls['zipCode'].dirty || orgAddressForm.controls['zipCode'].touched)" class="alert alert-danger">
+                    <div *ngIf="orgAddressForm.controls['zipCode'].errors.required">
+
+                    </div>
+                    <div *ngIf="orgAddressForm.get('zipCode').hasError('required')">
+
+                    </div> <b>
+                        ZipCode is required.
+                    </b>
+                    <div *ngIf="orgAddressForm.get('zipCode').hasError('pattern')">
+                        <b> It is not a valid zipCode.</b>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 text-center red" *ngIf="requiredmsg"><br />
+                <b>Please enter mandatory fields</b>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col btncmn text-center">
+                <button class="btn btn-success btn-space-right allbutton btn-wide" (click)='backgeneral()'>&nbsp;<b><i class="bi bi-arrow-left-short"></i> Back</b></button> &nbsp;&nbsp; &nbsp;
+                <button class="btn btn-info  btn-wide allbutton " (click)="addedAddressValues()">&nbsp;<b><i class="bi bi-arrow-right-short"></i> Next</b></button>
+                <button class="btn btn-info  btn-wide allbutton1" (click)="orgAddressForm.reset()">&nbsp;<b><i class="bi bi-arrow-counterclockwise"></i> Reset</b></button>
+            </div>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,507 @@
+<div>
+    <div class="page-content-col portlet light bordered" id="page-col">
+        <form action="#" id="form1" [formGroup]="firmregistraionform">
+            <div class="row">
+                <!---grid-->
+
+                <div class="col-md-4">
+                    <!-- BEGIN EXAMPLE TABLE PORTLET-->
+                    <div id="bordered" style="padding: 0px 0px 0px 0px !important;">
+                        <div class="portlet-title">
+
+                            <div class="portlet-body" id="portlet-body">
+
+                                <div class="row" style="padding: 0px 0px;">
+
+                                    <div class="col-md-12" id="col">
+                                        <div class="col-lg-6">
+                                            <label class="control-label">
+                                                <b>Name of the Firm <span class="red">*</span></b>
+                                            </label>
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <input type="text" [readonly]="disableform" class="form-control"
+                                                formControlName="firmName">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12" id="col">
+                                        <div class="col-lg-6">
+                                            <label class="control-label">
+                                                <b>Firm Short Name<span class="red">*</span></b>
+                                            </label>
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <input type="text" [readonly]="disableform" class="form-control"
+                                                formControlName="shortName">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12" id="col">
+                                        <div class="col-lg-6">
+                                            <label class="control-label">
+                                                <b>Date of Establishment <span class="red">*</span></b>
+                                            </label>
+                                        </div>
+                                        <div class="col-lg-6">
+
+                                            <input type="date" [readonly]="disableform"
+                                                [value]="currentDate | date:'yyyy-MM-dd'" class="form-control"
+                                                formControlName="dateOfEstablishment">
+
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-12" id="col">
+                                        <div class="col-lg-6">
+                                            <label class="control-label">
+                                                <b>Present Address <span class="red">*</span></b>
+                                            </label>
+                                            <textarea class="form-control" [readonly]="disableform"
+                                                style="height: 40px;" formControlName="presentAddress"></textarea>
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <label class="control-label">
+                                                <b>Permanent Address <span class="red">*</span></b>
+                                            </label>
+                                            <textarea class="form-control" [readonly]="disableform"
+                                                style="height: 40px;" formControlName="permanentAddress"></textarea>
+                                        </div>
+
+                                    </div>
+
+                                    <div class="col-md-12" id="col">
+                                        <div class="col-lg-6">
+                                            <label class="control-label">
+                                                <b>Contact No <span class="red">*</span></b>
+                                            </label>
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <input type="text" [readonly]="disableform" class="form-control"
+                                                formControlName="contactNo">
+
+                                        </div>
+                                    </div>
+
+
+                                    <div class="col-md-12" id="col">
+                                        <div class="col-lg-6">
+                                            <label class="control-label">
+                                                <b>Email <span class="red">*</span></b>
+                                            </label>
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <input type="text" [readonly]="disableform" class="form-control"
+                                                formControlName="email">
+
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-12" id="col">
+                                        <div class="col-lg-6">
+                                            <label class="control-label">
+                                                <b>Whether Firm is <span class="red">*</span></b>
+                                            </label>
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <select class="form-control" [attr.disabled]="disableform?'disabled' : null"
+                                                formControlName="whetherFirmIs">
+                                                <option value="">Select</option>
+                                                <option value="Indian">Indian</option>
+                                                <option value="Foreign">Foreign</option>
+                                                <option value="Jvc">Jvc</option>
+                                            </select>
+
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-12" id="col">
+                                        <div class="col-lg-6">
+                                            <label class="control-label">
+                                                <b>Name Of The Owner/Director/Manager <span class="red">*</span></b>
+                                            </label>
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <input type="text" [readonly]="disableform" class="form-control"
+                                                formControlName="nameOfOwner">
+
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!---grid-->
+
+                <div class="col-md-4">
+
+                    <div class="row" style="padding: 0px 0px;">
+
+
+                        <div class="col-md-12" id="col">
+                            <div class="col-lg-6">
+                                <label class="control-label">
+                                    <b>Pan Number <span class="red">*</span></b>
+                                </label>
+                            </div>
+                            <div class="col-lg-6">
+                                <input type="text" class="form-control" [readonly]="disableform"
+                                    formControlName="panNumber">
+                            </div>
+                        </div>
+                        <div class="col-md-12" id="col">
+                            <div class="col-lg-6">
+                                <label class="control-label">
+                                    <b>Vendor License No <span class="red">*</span></b>
+                                </label>
+                            </div>
+                            <div class="col-lg-6">
+                                <input type="text" class="form-control" [readonly]="disableform"
+                                    formControlName="contractLicenseNo">
+                            </div>
+                        </div>
+                        <!-- <div class="col-md-12" id="col">
+                            <div class="col-lg-6">
+                                <label class="control-label">
+                                    <b>Vendor License Validity <span class="red">*</span></b>
+                                </label>
+                            </div>
+                            <div class="col-lg-6">
+
+                                <input type="date" [readonly]="disableform" [value]="currentDate | date:'yyyy-MM-dd'"
+                                    class="form-control" placeholder="Date" formControlName="contractLicense">
+
+
+                            </div>
+                        </div> -->
+
+                        <div class="col-md-12" id="col">
+                            <div class="col-lg-6">
+                                <label class="control-label">
+                                    <b> Vendor License Validity <span class="red">*</span></b>
+                                </label>
+                            </div>
+                            <div class="col-lg-6">
+
+                                <input type="date" [readonly]="disableform" [value]="currentDate | date:'yyyy-MM-dd'"
+                                    class="form-control" placeholder="Date" formControlName="contractLicenseExpiryDate">
+
+                            </div>
+                        </div>
+
+                        <div class="col-md-12" id="col">
+                            <div class="col-lg-6">
+                                <label class="control-label">
+                                    <b>Nature of Vendor Work <span class="red">*</span></b>
+                                </label>
+                            </div>
+                            <div class="col-lg-6">
+                                <input type="text" [readonly]="disableform" class="form-control"
+                                    formControlName="natureOfContractWork">
+
+                            </div>
+                        </div>
+                        <div class="col-md-12" id="col">
+                            <div class="col-lg-6">
+                                <label class="control-label">
+                                    <b>Vendor Type <span class="red">*</span></b>
+                                </label>
+                            </div>
+                            <div class="col-lg-6">
+                                <select class="form-control"  [disabled]="disableform" name="delivery" formControlName="vendorTypeMasterId">
+                                    <option value="">-- Select --</option>
+                                    <option *ngFor="let master of vendormasterlst" [value]="master.vendorTypeMasterId">{{master.vendorType}}</option>
+                                </select>
+                             
+
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-12" id="col">
+                            <div class="col-lg-6">
+                                <label class="control-label">
+                                    <b>Period of Work <span class="red">*</span></b>
+                                </label>
+                            </div>
+                            <div class="col-lg-6">
+                                <input type="text" class="form-control" formControlName="periodOfWork" readonly>
+
+                            </div>
+                        </div>
+
+                        <div class="col-md-12" id="col">
+                            <div class="col-lg-6">
+                                <label class="control-label">
+                                    <b>From Date <span class="red">*</span></b>
+                                </label>
+                            </div>
+                            <div class="col-lg-6">
+
+                                <input type="date" [readonly]="disableform" (blur)="getperiodOfWork()"
+                                    (change)="getperiodOfWork()" [value]="currentDate | date:'yyyy-MM-dd'"
+                                    class="form-control" placeholder="From Date" formControlName="fromDate">
+
+
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-12" id="col">
+                            <div class="col-lg-6">
+                                <label class="control-label">
+                                    <b>To Date <span class="red">*</span></b>
+                                </label>
+                            </div>
+                            <div class="col-lg-6">
+
+                                <input type="date" [readonly]="disableform" (blur)="getperiodOfWork()"
+                                    (change)="getperiodOfWork()" [value]="currentDate | date:'yyyy-MM-dd'"
+                                    [min]="firmregistraionform.controls['fromDate'].value | date:'yyyy-MM-dd'"
+                                    class="form-control" placeholder="To Date" formControlName="toDate">
+
+                            </div>
+
+                        </div>
+
+
+
+                    </div>
+                </div>
+
+
+
+                <!---grid-->
+
+                <div class="col-md-4">
+
+                    <div class="row" style="padding: 0px 0px;">
+
+
+
+                        <div class="col-md-12" id="col">
+                            <div class="col-lg-7">
+                                <label class="control-label">
+                                    <b>Shift <span class="red">*</span></b>
+                                </label>
+                            </div>
+                            <div class="col-lg-5">
+                                <ng-multiselect-dropdown name="city" [placeholder]="'Select Shift'" [data]="cities"
+                                    formControlName="shiftTimings" [disabled]="disabled" [settings]="dropdownSettings"
+                                   >
+                                </ng-multiselect-dropdown>
+
+                                <!-- <select class="form-control"   formControlName="shiftTimings">
+                                <option value="">Select</option>
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                                <option value="C">C</option>
+                                <option value="GEN">GEN</option>
+                            </select> -->
+
+                            </div>
+                        </div>
+                        <div class="col-md-12" id="col">
+                            <div class="col-lg-7">
+                                <label class="control-label">
+                                    <b>No of Supervising / Other Staff <span class="red">*</span></b>
+                                </label>
+                            </div>
+                            <div class="col-lg-3">
+                                <input type="text" class="form-control" formControlName="noOfSupervisingStaff"
+                                    (keypress)="numberOnly($event)">
+                            </div>
+                            <div class="col-md-1" *ngIf="selectedContracId!=0">
+                                <a class="btn btn-primary" (click)="GotoVendorsupervisor()"
+                                    style="font-size: 8px; float: left !important;">Details</a>
+
+                            </div>
+                        </div>
+                        <div class="col-md-12" id="col">
+                            <div class="col-lg-7">
+                                <label class="control-label">
+                                    <b>No of Workers <span class="red">*</span></b>
+                                </label>
+                            </div>
+                            <div class="col-lg-3">
+                                <input type="text" class="form-control" formControlName="noOfWorkers"
+                                    (keypress)="numberOnly($event)">
+
+                            </div>
+                            <div class="col-md-1" *ngIf="selectedContracId!=0">
+                                <a class="btn btn-primary" (click)="GotoVendorworker()"
+                                    style="font-size: 8px; float: left !important;">Details</a>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-12" id="col">
+                            <div class="col-lg-7">
+                                <label class="control-label">
+                                    <b>No of Vendor Drivers <span class="red">*</span></b>
+                                </label>
+                            </div>
+                            <div class="col-lg-3 text-left">
+                                <input type="text" class="form-control" formControlName="noOfContractDrivers"
+                                    (keypress)="numberOnly($event)">
+
+                            </div>
+                            <div class="col-md-1" *ngIf="selectedContracId!=0">
+                                <a class="btn btn-primary" (click)="GotoVendorDriver()"
+                                    style="font-size: 8px; float: left !important;">Details</a>
+
+                            </div>
+                        </div>
+
+                        <div class="col-md-12" id="col">
+                            <div class="col-lg-7">
+                                <label class="control-label">
+                                    <b>No of Vendor Vehicles <span class="red">*</span></b>
+                                </label>
+                            </div>
+                            <div class="col-lg-3 text-left">
+                                <input type="text" class="form-control" formControlName="noOfContractVehicles"
+                                    (keypress)="numberOnly($event)">
+
+                            </div>
+                            <div class="col-md-1" *ngIf="selectedContracId!=0">
+                                <a class="btn btn-primary" (click)="GotoVendor()"
+                                    style="font-size: 8px; float: left !important;">Details</a>
+
+                            </div>
+                        </div>
+
+                        <!-- <div class="col-md-12" id="col">
+                        <div class="col-md-7">
+                            <label class="control-label">
+                                <b>No of Temorary Passes Obtained From Unit <span class="red">*</span></b>
+                            </label>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="text" class="form-control" formControlName="noOfTemporaryPassesObtainedFromUnit" (keypress)="numberOnly($event)">
+
+                        </div>
+
+                    </div> -->
+
+                        <div class="col-md-12" id="col">
+                            <div class="col-lg-7">
+                                <label class="control-label">
+                                    <b>Other Info/Remarks <span class="red">*</span></b>
+                                </label>
+                            </div>
+                            <div class="col-lg-5">
+                                <input type="text" class="form-control" formControlName="remarks">
+
+                            </div>
+                        </div>
+
+                        <div class="col-md-12" id="col" style="margin-top: 30px;">
+                            <div class="col-lg-6">
+                                <label class="control-label">
+
+                                </label>
+                            </div>
+                            <div class="col-lg-6">
+
+                                <a class="btn btn-primary" style="color:white;"
+                                    [ngClass]="savebutton ? 'disableclass' : ''" (click)="SaveFirm()"><i
+                                        class="fa fa-save"></i> Save</a>&nbsp;
+                                <a class="btn btn-danger" style="color:white;" (click)="formreset()"> <i
+                                        class="bi bi-arrow-counterclockwise"></i> Reset</a>
+
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-12" id="col" style="margin-top: 30px;">
+                            <div class="col-lg-5">
+                                <label class="control-label">
+
+                                </label>
+                            </div>
+                            <div class="col-lg-7" style="margin-top: 20px;">
+                                <a  style="color: blue;text-decoration: underline;font-size: 14px;" (click)="ShowInstructions(modal)"> List of Documents</a> &nbsp;&nbsp;&nbsp;
+                                <a (click)="securityclearence()" style="color:white;" class="btn btn-primary"  [ngClass]="[ disableform ? 'disableclass' : '']"><i
+                                        class="fa fa-check"></i>
+                                    Approval</a>
+
+
+                            </div>
+                        </div>
+
+
+
+                    </div>
+
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<ng-template #modal let-modal style="height: auto; width: 100%;">
+    <div class="modal-content" style="border: 3px solid #8cb9f8 !important; width: 850px;">
+        <div>
+            <div class="modal-header modal-header-background text-center">
+                <h4 class="modal-title" style="color: white;"><b>List of Documents Required</b></h4>
+                <label class="close" data-dismiss="modal" aria-label="Close" (click)="modal.close('Save click')">
+                    <span aria-hidden="true"><b style="color: white;">&times;</b></span>
+                </label>
+
+            </div>
+            <div class="modal-body">
+                <div>
+                    <table class="table table-bordered table-hover dt-responsive " >
+                                                   
+                                                         
+
+                        <tr>
+                           
+                            
+                            
+                            <td> 1.Copy of certificate issue by Registrar of Companies or any other central/state govt.authority regestering for similar nature of work. </td>
+                        
+                        </tr>
+
+                        <tr>
+                   
+                        <td>2. Company's profile giving details of owner/director's employees contact addresses ( Registered office /Branch offices) & telephone nos ( format C1 as attached ). </td>
+                        
+                        </tr>
+
+                        <tr>
+                            
+                            <td>3. Copy of valid contract /agreement with client.
+                            </td>
+                            
+                        </tr>
+
+                        <tr>
+                            
+                            <td> 4. PF and ESI paying for all contract staff/workers.
+                            </td>
+                            
+                        </tr>
+
+                        <tr>
+                         
+                            <td>5. Any other security clearance from BIAC is obtained earlier?.</td>
+                            
+                        </tr>
+
+                       
+
+
+                       
+                </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" (click)="modal.close('Save click')">Close</button>
+            </div>
+        </div>
+
+    </div>
+</ng-template>

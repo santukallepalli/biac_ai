@@ -1,0 +1,142 @@
+
+
+            .portlet.light.bordered {
+                margin-top: 25px !important;
+
+        }
+        #form-body {
+        margin: 0px 30px;
+        }
+
+        .form .form-body, .portlet-form .form-body {
+                padding: 0px;
+        }
+    #tbold  td{
+            font-weight: 550 !important;
+        }
+      
+        
+            #portlet-body {
+            padding: 0px 5px !important;
+            }
+            h5{
+                padding: 5px;
+            }
+            .progress-bar-success {
+                background-color: #00630c !important;
+                }
+
+                .progress-bar-info {
+                    background-color: #abb800 !important;
+                }
+                
+                .table>tbody>tr>td, .table>tbody>tr>th, .table>tfoot>tr>td, .table>tfoot>tr>th, .table>thead>tr>td, .table>thead>tr>th {
+                    padding: 5px;}
+
+ .nav-pills>li{
+    border-radius: 0px 0px 20px 0px !important;
+    background-color: #79050f;
+    padding: 5px 20px;
+  
+}
+
+.nav-pills>li>a{
+
+    color: #fff !important;
+    font-weight: bolder !important;
+}
+
+.nav-pills>li.active>a{
+
+    color: #000 !important;
+    font-weight: bolder !important;
+    }
+
+    .nav-pills>li.active>a, .nav-pills>li.active>a:focus, .nav-pills>li.active>a:hover {
+    background-color: #ffe600; 
+
+    }
+
+.nav-pills>li.active>a{
+    border-radius: 0px 0px 20px 0px !important;
+    background-color: #ffe600; 
+    color: #000;
+
+}
+
+.nav-pills>li.active{
+    background-color: #ffe600; 
+
+}
+.nav-pills>li.active{
+
+    border-radius: 0px 0px 20px 0px !important;
+    background-color: #ffe600; 
+    color: #000;
+
+}
+.nav-pills>li.active>a:hover {
+    background-color: #ffe600; 
+    color: #000;
+    border-radius: 0px 0px 20px 0px !important; 
+
+}
+.nav-pills>li:hover{
+
+    background-color: #ffe600; 
+    color: #000;
+    border-radius: 0px 0px 20px 0px !important; 
+    padding: 5px 20px;
+
+}
+.nav>li>a:focus, .nav>li>a:hover {
+    border-radius: 0px 0px 20px 0px !important; 
+
+
+    background-color: #ffe600; 
+    color: #000;}
+
+    #col{
+        margin-top: 7px; margin-bottom: -8px;
+    }
+
+    .portlet.light.portlet-fit {
+padding: 0px;
+margin: 0px;}
+
+#parameters, #mechanica, #exterio, #spares, #lights, #mandator, #document{
+    margin-left: -13px !important;
+}
+
+
+#amt td{
+    padding: 2px 5px !important;
+}
+
+#mhover{
+    background-color: #286090 !important;
+}
+.form-control{
+    border: 1.2px solid #288090 !important;
+}
+
+.table-fixed thead {
+    width: 97%;
+
+  }
+  .table-fixed thead tr th {
+    background-color: #337ab7;
+    color: white;
+  }
+  .table-fixed tbody {
+    height: 230px;
+    overflow-y: auto;
+    width: 100%;
+  }
+  .table-fixed thead, .table-fixed tbody, .table-fixed tr, .table-fixed td, .table-fixed th {
+    display: block;
+  }
+  .table-fixed tbody td, .table-fixed thead > tr> th {
+    float: left;
+    border-bottom-width: 0;
+  }

@@ -1,0 +1,156 @@
+<div  >
+    <form [formGroup]="orgContactForm" novalidate>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group row ">
+                    <div class="col-md-12">
+                        <label class="center-block">Contact Person Name<span class="red">*</span></label>
+                    </div>
+                    <div class="col-md-12">
+                        <input type="text" class="form-control" formControlName="contactPersonName" autocomplete="off">
+                    </div>
+                </div>
+
+                <div id="validation1" *ngIf="orgContactForm.controls['contactPersonName'].invalid && (orgContactForm.controls['contactPersonName'].dirty || orgContactForm.controls['contactPersonName'].touched)" class="alert alert-danger">
+                    <div *ngIf="orgContactForm.controls['contactPersonName'].errors.required">
+
+                    </div>
+                    <div *ngIf="orgContactForm.get('contactPersonName').hasError('required')">
+
+                    </div>  <b>Contact Person Name is required.</b>
+                    <div *ngIf="orgContactForm.get('contactPersonName').hasError('pattern')">
+                        <b>It is not a valid format.</b>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-md-12">
+                        <label class="center-block">Department<span class="red">*</span></label>
+                    </div>
+                    <div class="col-md-12">
+                        <select class="form-control" name="department" formControlName="department">
+                            <option value="">-- Select --</option>
+                            <option *ngFor="let department of departments" [value]="department.configId">
+                                {{department.configVal}}
+                            </option>
+                        </select>
+                    </div>
+                </div>
+                <div id="validation1" *ngIf="orgContactForm.controls['department'].invalid && (orgContactForm.controls['department'].dirty || orgContactForm.controls['department'].touched)" class="alert alert-danger">
+                    <div *ngIf="orgContactForm.controls['department'].errors.required">
+                        <b>Department is required.</b>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-md-12">
+                        <label class="center-block">Email Id<span class="red">*</span></label>
+                    </div>
+                    <div class="col-md-12">
+                        <input type="text" class="form-control" formControlName="email" autocomplete="off">
+                    </div>
+                </div>
+                <div id="validation1" *ngIf="orgContactForm.controls['email'].invalid && (orgContactForm.controls['email'].dirty || orgContactForm.controls['email'].touched)" class="alert alert-danger">
+                    <div *ngIf="orgContactForm.controls['email'].errors.required">
+
+                    </div>
+                    <div *ngIf="orgContactForm.controls['email'].hasError('required')">
+
+                    </div><b>EmailId is required.</b>
+                    <div *ngIf="orgContactForm.controls['email'].hasError('pattern')">
+                        <b>Invalid Email.</b>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-md-12">
+                        <label class="center-block">Office Number<!--<span class="red">*</span>--></label>
+                    </div>
+                    <div class="col-md-12">
+                        <input type="text" class="form-control" formControlName="orgOfficeNumber" autocomplete="off">
+                    </div>
+                </div>
+                <div id="validation1" *ngIf="orgContactForm.controls['orgOfficeNumber'].invalid && (orgContactForm.controls['orgOfficeNumber'].dirty || orgContactForm.controls['orgOfficeNumber'].touched)" class="alert alert-danger">
+                    <div *ngIf="orgContactForm.controls['orgOfficeNumber'].errors.required">
+                        <b> Office Number is required.</b>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-md-12">
+                        <label class="center-block">Mobile<span class="red">*</span></label>
+                    </div>
+                    <div class="col-md-12">
+                        <input type="text" class="form-control" formControlName="mobile" autocomplete="off">
+                    </div>
+                </div>
+                <div id="validation1" *ngIf="orgContactForm.controls['mobile'].invalid && (orgContactForm.controls['mobile'].dirty || orgContactForm.controls['mobile'].touched)" class="alert alert-danger">
+                    <div *ngIf="orgContactForm.controls['mobile'].errors.required">
+
+                    </div>
+                    <div *ngIf="orgContactForm.get('mobile').hasError('required')">
+
+                    </div> <b>
+                        Mobile is required.
+                    </b>
+                    <div *ngIf="orgContactForm.get('mobile').hasError('pattern')">
+                        <b>It is not a valid mobile number.</b>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <div class="row">
+            <!-- <div class="col-md-6">
+            <div class="row">
+                <div class="col-md-12">
+                <label class="center-block">Fax</label>
+             </div>
+
+            <div class="col-md-12">
+                <input type="text" class="form-control" formControlName="fax">
+            </div>
+            <div *ngIf="orgContactForm.controls['fax'].invalid && (orgContactForm.controls['fax'].dirty || orgContactForm.controls['fax'].touched)" class="alert alert-danger">
+                <div *ngIf="orgContactForm.controls['fax'].errors.required">
+                    Fax Number is required.
+                </div>
+             </div>
+        </div>
+        </div>             -->
+        </div>
+        <div class="row">
+            <div class="col-md-12 text-center red" *ngIf="requiredmsg"><br />
+                <b>Please enter mandatory fields</b>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col btncmn text-center">
+                <button class="btn btn-success btn-space-right allbutton btn-wide  fa fa-arrow-left " (click)='backaddress()'>&nbsp;<b>Back</b></button> &nbsp;&nbsp; &nbsp;
+                <button class="btn btn-info btn-wide allbutton"
+                        (click)="addedContactValues()">
+                    &nbsp;<b *ngIf="!isEdit"><i class="bi bi-floppy-fill"></i> Save</b>
+                    <b *ngIf="isEdit"><i class="bi bi-floppy-fill"></i> Update</b>
+                </button>
+                <button class="btn btn-info btn-wide allbutton1 bi bi-arrow-counterclockwise"
+                        (click)="ContactFormreset()">
+                    &nbsp;<b><i class="bi bi-arrow-counterclockwise"></i> Reset</b>
+                </button>
+            </div>
+        </div>
+    </form>
+</div>

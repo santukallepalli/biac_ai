@@ -1,0 +1,38 @@
+export class VehicleOthersModel{
+    vehicleOthersId:number;
+    registrationId:number;
+    driverName:string;
+    driverIdentityType:string;
+    driverIdentityNo:string;
+    driverPhoneNo:string;
+    optingDriverName:string;
+    optingDriverIdentityNo:string;
+    unitID:number;
+    vendorId:number;
+    status:string;
+    remarks:string;
+    vehicleFor:string;
+    optingDriverIdentityType:string;
+    optingDriverPhoneNo:string;
+}
+export class VehicleOthersApplyModel{
+    vehicleOthersId:number;
+    registrationId:number;
+    driverName:string;
+    driverIdentityType:string;
+    driverIdentityNo:string;
+    driverPhoneNo:string;
+    optingDriverName:string;
+    optingDriverIdentityNo:string;
+    unitID:number;
+    vendorId:number;
+    status:string;
+    remarks:string;
+    vehicleFor:string;
+    optingDriverIdentityType:string;
+    optingDriverPhoneNo:string;
+    selected:boolean;
+    editShow:boolean;
+    showselectOption:boolean;
+    passGenerationId:number;
+}

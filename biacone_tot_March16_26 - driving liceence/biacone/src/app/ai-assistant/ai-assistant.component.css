@@ -1,0 +1,1758 @@
+/* ==========================================================================
+   BIACONE AI Assistant — Brandix Luxury Crimson & Glassmorphic UI
+   Scoped strictly to .biac-ai-* classes; zero external dependencies.
+   ========================================================================== */
+
+/* ---------- GPU-Accelerated Keyframes ---------- */
+@keyframes biacAiFabSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes biacAiFabPulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes biacAiPanelOpen {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes biacAiAuroraShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes biacAiHeroOrbit {
+  0%, 100% {
+    opacity: 0.65;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.18;
+    transform: scale(1.2);
+  }
+}
+
+@keyframes biacAiHeroFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes biacAiCardStagger {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes biacAiMsgSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes biacAiShimmer {
+  0% {
+    background-position: -220% 0;
+  }
+  100% {
+    background-position: 220% 0;
+  }
+}
+
+@keyframes biacAiSparkSpin {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.12);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@keyframes biacAiStatusPulse {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+
+@keyframes biacAiCheckPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes biacAiSpinnerTurn {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes biacAiCursorPulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+
+/* ---------- Floating Orb Launcher (FAB) ---------- */
+.biac-ai-fab-wrap {
+  position: fixed;
+  right: 24px;
+  bottom: 20px;
+  width: 58px;
+  height: 58px;
+  z-index: 1035;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+.biac-ai-fab-halo {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  bottom: -4px;
+  left: -4px;
+  border-radius: 50% !important;
+  background: conic-gradient(
+    from 0deg,
+    rgba(251, 113, 133, 0.85),
+    rgba(158, 11, 34, 0.2),
+    rgba(244, 63, 94, 0.9),
+    rgba(111, 0, 23, 0.25),
+    rgba(251, 113, 133, 0.85)
+  );
+  animation: biacAiFabSpin 8s linear infinite;
+  pointer-events: none;
+  opacity: 0.92;
+  transition: opacity 220ms ease;
+}
+
+.biac-ai-fab-wrap:hover .biac-ai-fab-halo {
+  opacity: 1;
+}
+
+.biac-ai-fab-halo::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  bottom: -5px;
+  left: -5px;
+  border-radius: 50% !important;
+  background: radial-gradient(circle, rgba(244, 63, 94, 0.38) 0%, rgba(158, 11, 34, 0) 72%);
+  animation: biacAiFabPulse 3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.biac-ai-fab-halo-open {
+  opacity: 0.35;
+  animation-duration: 14s;
+}
+
+.biac-ai-fab-tooltip {
+  position: absolute;
+  right: 70px;
+  top: 50%;
+  transform: translateY(-50%) translateX(8px);
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  padding: 7px 13px;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+  border: 1px solid rgba(251, 113, 133, 0.35);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.26);
+  transition: opacity 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.biac-ai-fab-tooltip::after {
+  content: "";
+  position: absolute;
+  right: -5px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  background-color: #1e293b;
+  border-top: 1px solid rgba(251, 113, 133, 0.35);
+  border-right: 1px solid rgba(251, 113, 133, 0.35);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.biac-ai-fab-wrap:hover .biac-ai-fab-tooltip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+.biac-ai-launcher,
+.biac-ai-fab {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border-radius: 50% !important;
+  border: 2px solid rgba(255, 255, 255, 0.92) !important;
+  background: linear-gradient(135deg, #c8102e 0%, #9e0b22 52%, #6f0017 100%) !important;
+  color: #ffffff !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden !important;
+  transform: translateZ(0);
+  cursor: pointer;
+  box-shadow:
+    0 14px 32px rgba(111, 0, 23, 0.42),
+    0 4px 12px rgba(15, 23, 42, 0.2),
+    inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), background 240ms ease, border-color 240ms ease;
+  margin: 0 !important;
+  padding: 0 !important;
+  outline: none !important;
+  box-sizing: border-box;
+}
+
+.biac-ai-launcher.biac-ai-launcher-branded:not(.biac-ai-launcher-open) {
+  background: #0b0c10 !important;
+  border: 2px solid rgba(251, 113, 133, 0.55) !important;
+  box-shadow:
+    0 10px 28px rgba(158, 11, 34, 0.42),
+    0 4px 12px rgba(11, 12, 16, 0.35),
+    inset 0 1px 1px rgba(255, 255, 255, 0.16) !important;
+}
+
+.biac-ai-launcher.biac-ai-launcher-open {
+  background: linear-gradient(135deg, #7a071a 0%, #b90e2a 100%) !important;
+  border: 2px solid rgba(255, 255, 255, 0.25) !important;
+}
+
+.biac-ai-launcher:hover {
+  transform: translateY(-2px) scale(1.04) translateZ(0);
+}
+
+.biac-ai-launcher:active {
+  transform: scale(0.95) translateZ(0);
+}
+
+.biac-ai-launcher:focus-visible {
+  box-shadow:
+    0 0 0 4px rgba(244, 63, 94, 0.45),
+    0 14px 32px rgba(111, 0, 23, 0.42) !important;
+}
+
+.biac-ai-fab-logo-wrap {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  border-radius: 50% !important;
+  overflow: hidden !important;
+  opacity: 1;
+  visibility: visible;
+  transform: rotate(0deg) scale(1) translateZ(0);
+  pointer-events: none;
+  transition:
+    opacity 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 260ms ease;
+}
+
+.biac-ai-fab-logo-wrap-hidden,
+.biac-ai-launcher-open .biac-ai-fab-logo-wrap {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transform: scale(0.45) rotate(90deg) translateZ(0) !important;
+  pointer-events: none !important;
+}
+
+.biac-ai-fab-logo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50% !important;
+  transform: scale(1.08);
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
+.biac-ai-fab-svg {
+  position: relative;
+  z-index: 2;
+  display: block;
+  flex-shrink: 0;
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease,
+    visibility 200ms ease;
+}
+
+.biac-ai-fab-svg-spark {
+  position: absolute;
+  opacity: 1;
+  visibility: visible;
+  transform: rotate(0deg) scale(1);
+}
+
+.biac-ai-fab-svg-close {
+  opacity: 1;
+  visibility: visible;
+  transform: rotate(0deg) scale(1);
+}
+
+.biac-ai-fab-svg-hidden.biac-ai-fab-svg-spark,
+.biac-ai-launcher-open .biac-ai-fab-svg-spark {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transform: rotate(90deg) scale(0.45) !important;
+  pointer-events: none !important;
+}
+
+.biac-ai-fab-svg-hidden.biac-ai-fab-svg-close {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transform: rotate(-90deg) scale(0.5) !important;
+  pointer-events: none !important;
+}
+
+/* ---------- Frosted-Glass Chat Drawer ---------- */
+.biac-ai-panel {
+  position: fixed;
+  right: 24px;
+  bottom: 86px;
+  width: 440px;
+  max-width: calc(100vw - 32px);
+  height: min(610px, calc(100vh - 148px));
+  max-height: min(610px, calc(100vh - 122px));
+  z-index: 1035;
+  background-color: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  border-radius: 22px !important;
+  box-shadow:
+    0 24px 64px -12px rgba(15, 23, 42, 0.28),
+    0 8px 24px -8px rgba(158, 11, 34, 0.18) !important;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+  transform-origin: bottom right;
+  animation: biacAiPanelOpen 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    width 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@supports (backdrop-filter: blur(14px)) {
+  .biac-ai-panel {
+    background-color: rgba(248, 250, 252, 0.92);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+}
+
+.biac-ai-panel.biac-ai-panel-expanded {
+  width: min(760px, calc(100vw - 32px));
+  height: min(760px, calc(100vh - 104px));
+  max-height: calc(100vh - 104px);
+}
+
+.biac-ai-panel * {
+  box-sizing: border-box;
+}
+
+/* ---------- Deep Crimson Aurora Header ---------- */
+.biac-ai-header {
+  position: relative;
+  background: linear-gradient(135deg, #6f0017 0%, #9e0b22 55%, #c8102e 100%) !important;
+  color: #ffffff;
+  padding: 12px 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.biac-ai-header-aurora {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(251, 113, 133, 0.24) 38%,
+    rgba(255, 255, 255, 0.08) 54%,
+    rgba(244, 63, 94, 0) 100%
+  );
+  background-size: 220% 220%;
+  animation: biacAiAuroraShift 12s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.biac-ai-header-left {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.biac-ai-header-emblem {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 50% !important;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.biac-ai-header-logo-wrap {
+  width: 100%;
+  height: 100%;
+  border-radius: 50% !important;
+  overflow: hidden !important;
+  transform: translateZ(0);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.1));
+  border: 1.5px solid rgba(255, 255, 255, 0.3) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.2) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.biac-ai-header-emblem-branded .biac-ai-header-logo-wrap {
+  background: radial-gradient(circle at 35% 30%, #1f1f26 0%, #0b0c10 75%) !important;
+}
+
+.biac-ai-header-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50% !important;
+  transform: scale(1.1);
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
+.biac-ai-status-dot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  width: 11px;
+  height: 11px;
+  border-radius: 50% !important;
+  background-color: #22c55e;
+  border: 2px solid #8a091e !important;
+}
+
+.biac-ai-status-dot::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  bottom: -2px;
+  left: -2px;
+  border-radius: 50% !important;
+  background-color: #4ade80;
+  animation: biacAiStatusPulse 2.2s ease-out infinite;
+}
+
+.biac-ai-header-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.biac-ai-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.15px;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.biac-ai-subtitle {
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 241, 242, 0.86);
+  letter-spacing: 0.15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.biac-ai-header-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.biac-ai-icon-btn {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  color: #ffffff !important;
+  width: 31px;
+  height: 31px;
+  border-radius: 50% !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  margin: 0 !important;
+  padding: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  transition: background-color 160ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
+}
+
+.biac-ai-icon-btn:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.25) !important;
+  transform: translateY(-1px);
+}
+
+.biac-ai-icon-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.biac-ai-icon-btn:focus-visible {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.75) !important;
+}
+
+.biac-ai-icon-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.biac-ai-clear-confirm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 29px;
+  padding: 0 11px !important;
+  margin: 0 !important;
+  border-radius: 999px !important;
+  background-color: #ffffff !important;
+  color: #9e0b22 !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+.biac-ai-clear-confirm:hover {
+  background-color: #fff1f2 !important;
+  transform: translateY(-1px);
+}
+
+.biac-ai-clear-confirm:focus-visible {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85) !important;
+}
+
+/* ---------- Chat Canvas & Slim Scrollbar ---------- */
+.biac-ai-messages {
+  position: relative;
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px 12px;
+  background-color: #f8fafc;
+  background-image:
+    radial-gradient(circle at 88% 8%, rgba(251, 113, 133, 0.08) 0%, rgba(251, 113, 133, 0) 42%),
+    radial-gradient(circle at 12% 85%, rgba(158, 11, 34, 0.05) 0%, rgba(158, 11, 34, 0) 48%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.6) transparent;
+}
+
+@supports (backdrop-filter: blur(14px)) {
+  .biac-ai-messages {
+    background-color: rgba(248, 250, 252, 0.78);
+  }
+}
+
+.biac-ai-messages::-webkit-scrollbar {
+  width: 5px;
+}
+
+.biac-ai-messages::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.biac-ai-messages::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.55);
+  border-radius: 999px !important;
+}
+
+.biac-ai-messages::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(158, 11, 34, 0.45);
+}
+
+/* ---------- Animated Hero Welcome Screen (Fits 768px Viewports Cleanly) ---------- */
+.biac-ai-hero {
+  margin: auto 0;
+  padding: 2px 2px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.biac-ai-hero-orb-wrap {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.biac-ai-hero-ring {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  bottom: 4px;
+  left: 4px;
+  z-index: 0;
+  border-radius: 50% !important;
+  border: 1.5px solid rgba(200, 16, 46, 0.24) !important;
+  animation: biacAiHeroOrbit 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.biac-ai-hero-ring-2 {
+  top: -5px;
+  right: -5px;
+  bottom: -5px;
+  left: -5px;
+  border-color: rgba(244, 63, 94, 0.16) !important;
+  animation-delay: 1.1s;
+}
+
+.biac-ai-hero-orb {
+  position: relative;
+  z-index: 2;
+  width: 62px;
+  height: 62px;
+  border-radius: 50% !important;
+  overflow: hidden !important;
+  transform: translateZ(0);
+  background: linear-gradient(135deg, #c8102e 0%, #9e0b22 55%, #6f0017 100%) !important;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 12px 28px rgba(158, 11, 34, 0.28),
+    inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
+  animation: biacAiHeroFloat 4s ease-in-out infinite;
+}
+
+.biac-ai-hero-orb.biac-ai-hero-orb-branded {
+  width: 72px;
+  height: 72px;
+  border-radius: 50% !important;
+  background: radial-gradient(circle at 30% 25%, #ffffff 0%, #f8fafc 100%) !important;
+  border: 2px solid rgba(200, 16, 46, 0.18) !important;
+  padding: 13px !important;
+  box-shadow:
+    0 14px 32px rgba(15, 23, 42, 0.12),
+    0 4px 14px rgba(200, 16, 46, 0.14),
+    0 0 0 5px rgba(255, 255, 255, 0.85) !important;
+}
+
+.biac-ai-hero-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
+.biac-ai-hero-title {
+  margin: 0 0 4px 0 !important;
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: -0.25px;
+}
+
+.biac-ai-hero-subtitle {
+  margin: 0 0 12px 0 !important;
+  font-size: 12.2px;
+  line-height: 1.42;
+  color: #475569;
+  max-width: 340px;
+}
+
+.biac-ai-quick-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 0 2px;
+}
+
+.biac-ai-quick-heading {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+  color: #64748b;
+}
+
+.biac-ai-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background-color: #ffffff !important;
+  color: #64748b !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 999px !important;
+  padding: 3px 10px !important;
+  margin: 0 !important;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.biac-ai-refresh-icon {
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.biac-ai-refresh-btn:hover:not(:disabled) {
+  background-color: #fff1f2 !important;
+  border-color: #fecdd3 !important;
+  color: #9e0b22 !important;
+}
+
+.biac-ai-refresh-btn:hover:not(:disabled) .biac-ai-refresh-icon {
+  transform: rotate(150deg);
+}
+
+.biac-ai-refresh-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.biac-ai-refresh-btn:focus-visible {
+  box-shadow: 0 0 0 2px rgba(200, 16, 46, 0.25) !important;
+}
+
+.biac-ai-quick-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.biac-ai-quick-card {
+  min-width: 0;
+  text-align: left;
+  background-color: #ffffff !important;
+  color: #1e293b !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 14px !important;
+  padding: 10px 12px !important;
+  cursor: pointer;
+  margin: 0 !important;
+  outline: none !important;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+  opacity: 0;
+  animation: biacAiCardStagger 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.biac-ai-quick-card-0 {
+  animation-delay: 50ms;
+}
+
+.biac-ai-quick-card-1 {
+  animation-delay: 100ms;
+}
+
+.biac-ai-quick-card-2 {
+  animation-delay: 150ms;
+}
+
+.biac-ai-quick-card-3 {
+  animation-delay: 200ms;
+}
+
+.biac-ai-quick-card:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: rgba(200, 16, 46, 0.38) !important;
+  background-color: #fffafa !important;
+  box-shadow: 0 10px 22px -6px rgba(158, 11, 34, 0.14) !important;
+}
+
+.biac-ai-quick-card:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.biac-ai-quick-card:focus-visible {
+  box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.25) !important;
+}
+
+.biac-ai-quick-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 1px;
+}
+
+.biac-ai-quick-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px !important;
+  background-color: #fff1f2;
+  border: 1px solid #fecdd3;
+  color: #9e0b22;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.biac-ai-quick-card:hover .biac-ai-quick-icon {
+  background-color: #9e0b22;
+  border-color: #9e0b22;
+  color: #ffffff;
+}
+
+.biac-ai-quick-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #9e0b22;
+  background-color: #fff1f2;
+  padding: 2px 6px;
+  border-radius: 999px !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.biac-ai-quick-arrow {
+  margin-left: auto;
+  color: #94a3b8;
+  flex-shrink: 0;
+  opacity: 0.65;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms ease, opacity 180ms ease;
+}
+
+.biac-ai-quick-card:hover .biac-ai-quick-arrow {
+  color: #9e0b22;
+  opacity: 1;
+  transform: translateX(3px);
+}
+
+.biac-ai-quick-title {
+  width: 100%;
+  min-width: 0;
+  font-size: 12.6px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+
+.biac-ai-quick-sub {
+  width: 100%;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.36;
+  color: #64748b;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+/* ---------- Kinetic Message Stream ---------- */
+.biac-ai-message-row {
+  display: flex;
+  width: 100%;
+  animation: biacAiMsgSlideIn 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.biac-ai-message-row-user {
+  justify-content: flex-end;
+}
+
+.biac-ai-message-row-assistant {
+  justify-content: flex-start;
+}
+
+.biac-ai-assistant-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 100%;
+  width: 100%;
+}
+
+.biac-ai-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px !important;
+  background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
+  border: 1px solid #fecdd3;
+  color: #9e0b22;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+  box-shadow: 0 2px 6px rgba(158, 11, 34, 0.08);
+}
+
+.biac-ai-avatar-error {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.biac-ai-avatar-thinking {
+  background: linear-gradient(135deg, #c8102e 0%, #6f0017 100%);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+}
+
+.biac-ai-thinking-spark {
+  animation: biacAiSparkSpin 2.6s linear infinite;
+}
+
+.biac-ai-msg-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  flex: 1;
+  max-width: calc(100% - 40px);
+}
+
+.biac-ai-msg-col-user {
+  align-items: flex-end;
+  max-width: 84%;
+  flex: 0 1 auto;
+}
+
+.biac-ai-bubble {
+  max-width: 100%;
+  word-break: break-word;
+}
+
+.biac-ai-bubble-user {
+  background: linear-gradient(135deg, #b80c27 0%, #8b0015 58%, #6f0017 100%);
+  color: #ffffff;
+  border-radius: 18px 18px 4px 18px !important;
+  padding: 11px 15px;
+  font-size: 13.5px;
+  line-height: 1.48;
+  box-shadow:
+    0 8px 20px -6px rgba(111, 0, 23, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.biac-ai-bubble-assistant {
+  background-color: #ffffff;
+  color: #1e293b;
+  border: 1px solid rgba(226, 232, 240, 0.95) !important;
+  border-radius: 6px 18px 18px 18px !important;
+  padding: 13px 16px;
+  font-size: 13.5px;
+  line-height: 1.58;
+  box-shadow:
+    0 4px 16px -4px rgba(15, 23, 42, 0.06),
+    0 1px 3px rgba(15, 23, 42, 0.04);
+  transition: box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.biac-ai-bubble-assistant:hover {
+  border-color: rgba(203, 213, 225, 1) !important;
+  box-shadow:
+    0 10px 24px -8px rgba(15, 23, 42, 0.09),
+    0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.biac-ai-bubble-streaming {
+  border-color: rgba(200, 16, 46, 0.24) !important;
+}
+
+.biac-ai-stream-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 14px;
+  margin-top: 5px;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, #c8102e 0%, #9e0b22 100%);
+  box-shadow: 0 0 6px rgba(200, 16, 46, 0.35);
+  vertical-align: middle;
+  animation: biacAiCursorPulse 0.85s ease-in-out infinite;
+}
+
+.biac-ai-bubble-error {
+  background-color: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca !important;
+  border-radius: 14px !important;
+  padding: 11px 14px;
+  font-size: 13px;
+  line-height: 1.48;
+  box-shadow: 0 2px 8px rgba(185, 28, 28, 0.06);
+}
+
+.biac-ai-error-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.biac-ai-error-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #dc2626;
+}
+
+.biac-ai-bubble-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ---------- Crimson-Accented Markdown Typography ---------- */
+.biac-ai-md {
+  word-break: break-word;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #1e293b;
+}
+
+.biac-ai-md strong {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.biac-ai-md em {
+  font-style: italic;
+  color: #475569;
+}
+
+.biac-ai-md-heading {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #6f0017;
+  margin: 12px 0 6px;
+  padding-left: 8px;
+  border-left: 3px solid #c8102e;
+  line-height: 1.35;
+}
+
+.biac-ai-md-heading:first-child {
+  margin-top: 0;
+}
+
+.biac-ai-md-p {
+  margin: 0 0 8px 0;
+}
+
+.biac-ai-md-p:last-child {
+  margin-bottom: 0;
+}
+
+.biac-ai-md-list {
+  margin: 4px 0 9px 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+.biac-ai-md-list:last-child {
+  margin-bottom: 0;
+}
+
+.biac-ai-md ul.biac-ai-md-list > li {
+  position: relative;
+  padding-left: 16px;
+  margin-bottom: 5px;
+}
+
+.biac-ai-md ul.biac-ai-md-list > li::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50% !important;
+  background: linear-gradient(135deg, #c8102e 0%, #6f0017 100%);
+}
+
+.biac-ai-md ol.biac-ai-md-list {
+  counter-reset: biacAiOl;
+}
+
+.biac-ai-md ol.biac-ai-md-list > li {
+  position: relative;
+  padding-left: 24px;
+  margin-bottom: 6px;
+  counter-increment: biacAiOl;
+}
+
+.biac-ai-md ol.biac-ai-md-list > li::before {
+  content: counter(biacAiOl);
+  position: absolute;
+  left: 0;
+  top: 2px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50% !important;
+  background-color: #fff1f2;
+  border: 1px solid #fecdd3;
+  color: #9e0b22;
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.biac-ai-md-list > li:last-child {
+  margin-bottom: 0;
+}
+
+.biac-ai-inline-code {
+  background-color: #fff1f2;
+  color: #9e0b22;
+  border: 1px solid #fecdd3;
+  padding: 1px 6px;
+  border-radius: 6px !important;
+  font-family: Menlo, Monaco, Consolas, "Courier New", monospace;
+  font-size: 11.8px;
+  font-weight: 500;
+}
+
+/* ---------- Action Pills (Copy & Retry) ---------- */
+.biac-ai-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 0 2px;
+  flex-wrap: wrap;
+}
+
+.biac-ai-actions-row-user {
+  justify-content: flex-end;
+}
+
+.biac-ai-time {
+  font-size: 11px;
+  color: #94a3b8;
+  line-height: 1.2;
+}
+
+.biac-ai-action-pill,
+.biac-ai-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background-color: #ffffff !important;
+  color: #475569 !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 999px !important;
+  padding: 3px 10px !important;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  margin: 0 !important;
+  outline: none !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.biac-ai-action-pill:hover,
+.biac-ai-copy-btn:hover {
+  background-color: #fff1f2 !important;
+  border-color: #fecdd3 !important;
+  color: #9e0b22 !important;
+  transform: translateY(-1px);
+}
+
+.biac-ai-action-pill:focus-visible,
+.biac-ai-copy-btn:focus-visible {
+  box-shadow: 0 0 0 2px rgba(200, 16, 46, 0.25) !important;
+}
+
+.biac-ai-action-pill-copied {
+  background-color: #ecfdf5 !important;
+  border-color: #6ee7b7 !important;
+  color: #047857 !important;
+}
+
+.biac-ai-retry-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background-color: #fff1f2 !important;
+  color: #9e0b22 !important;
+  border: 1px solid #fecdd3 !important;
+  border-radius: 999px !important;
+  padding: 3px 10px !important;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  margin: 0 !important;
+  outline: none !important;
+  box-shadow: 0 1px 2px rgba(158, 11, 34, 0.08) !important;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.biac-ai-retry-btn:hover:not(:disabled) {
+  background-color: #ffe4e6 !important;
+  border-color: #fda4af !important;
+  transform: translateY(-1px);
+}
+
+.biac-ai-retry-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.biac-ai-retry-btn:focus-visible {
+  box-shadow: 0 0 0 2px rgba(200, 16, 46, 0.3) !important;
+}
+
+.biac-ai-skip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background-color: #fff1f2 !important;
+  color: #9e0b22 !important;
+  border: 1px solid #fecdd3 !important;
+  border-radius: 999px !important;
+  padding: 3px 10px !important;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  margin: 0 !important;
+  outline: none !important;
+  box-shadow: 0 1px 2px rgba(158, 11, 34, 0.08) !important;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.biac-ai-skip-btn:hover {
+  background-color: #ffe4e6 !important;
+  border-color: #fda4af !important;
+  transform: translateY(-1px);
+}
+
+.biac-ai-skip-btn:focus-visible {
+  box-shadow: 0 0 0 2px rgba(200, 16, 46, 0.3) !important;
+}
+
+.biac-ai-check-pop {
+  animation: biacAiCheckPop 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Floating Scroll-to-Latest Pill ---------- */
+.biac-ai-scroll-latest {
+  position: absolute;
+  left: 50%;
+  bottom: 92px;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px !important;
+  margin: 0 !important;
+  border-radius: 999px !important;
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(251, 113, 133, 0.45) !important;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none !important;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28) !important;
+  transition: transform 160ms ease, background-color 160ms ease;
+}
+
+.biac-ai-scroll-latest:hover {
+  background-color: #9e0b22 !important;
+  border-color: rgba(255, 255, 255, 0.4) !important;
+  transform: translateX(-50%) translateY(-1px);
+}
+
+.biac-ai-scroll-latest:focus-visible {
+  box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.38) !important;
+}
+
+/* ---------- Multi-Stage Shimmering AI Thinking Loader ---------- */
+.biac-ai-thinking-card {
+  width: 100%;
+  background-color: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(254, 205, 211, 0.8) !important;
+  border-radius: 6px 18px 18px 18px !important;
+  padding: 13px 15px;
+  box-shadow: 0 8px 22px -8px rgba(158, 11, 34, 0.14);
+}
+
+.biac-ai-thinking-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+
+.biac-ai-thinking-status {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #9e0b22;
+  letter-spacing: -0.1px;
+}
+
+.biac-ai-thinking-step {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #9e0b22;
+  background-color: #fff1f2;
+  border: 1px solid #fecdd3;
+  border-radius: 999px !important;
+  padding: 1px 7px;
+  flex-shrink: 0;
+}
+
+.biac-ai-progress-track {
+  width: 100%;
+  height: 3px;
+  border-radius: 999px !important;
+  background-color: #ffe4e6;
+  overflow: hidden;
+  margin-bottom: 11px;
+}
+
+.biac-ai-progress-bar {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px !important;
+  background: linear-gradient(
+    90deg,
+    rgba(158, 11, 34, 0.15) 0%,
+    #c8102e 45%,
+    #fb7185 55%,
+    rgba(158, 11, 34, 0.15) 100%
+  );
+  background-size: 200% 100%;
+  animation: biacAiShimmer 1.6s linear infinite;
+}
+
+.biac-ai-skel-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.biac-ai-skel-line {
+  height: 9px;
+  border-radius: 999px !important;
+  background: linear-gradient(90deg, #f1f5f9 20%, #ffe4e6 50%, #f1f5f9 80%);
+  background-size: 220% 100%;
+  animation: biacAiShimmer 1.7s ease-in-out infinite;
+}
+
+.biac-ai-skel-line-1 {
+  width: 92%;
+}
+
+.biac-ai-skel-line-2 {
+  width: 76%;
+  animation-delay: 140ms;
+}
+
+.biac-ai-skel-line-3 {
+  width: 54%;
+  animation-delay: 280ms;
+}
+
+/* ---------- Floating Glass Composer Dock ---------- */
+.biac-ai-footer {
+  padding: 9px 14px 10px;
+  border-top: 1px solid rgba(226, 232, 240, 0.85);
+  background-color: rgba(255, 255, 255, 0.96);
+  flex-shrink: 0;
+}
+
+@supports (backdrop-filter: blur(14px)) {
+  .biac-ai-footer {
+    background-color: rgba(255, 255, 255, 0.86);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+
+.biac-ai-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 9px;
+  padding: 5px 6px 5px 14px;
+  background-color: #ffffff;
+  border: 1.5px solid #cbd5e1 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+  transition: border-color 180ms ease, box-shadow 200ms ease;
+}
+
+.biac-ai-composer:focus-within {
+  border-color: #9e0b22 !important;
+  box-shadow:
+    0 0 0 3.5px rgba(200, 16, 46, 0.14),
+    0 6px 18px -6px rgba(158, 11, 34, 0.22) !important;
+}
+
+.biac-ai-textarea {
+  flex: 1;
+  min-height: 22px;
+  max-height: 110px;
+  padding: 6px 2px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  color: #0f172a !important;
+  font-family: inherit;
+  font-size: 13.5px !important;
+  line-height: 1.48;
+  resize: none;
+  margin: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  overflow-y: hidden;
+}
+
+.biac-ai-textarea::placeholder {
+  color: #94a3b8;
+}
+
+.biac-ai-textarea:disabled {
+  color: #94a3b8 !important;
+  cursor: not-allowed;
+}
+
+.biac-ai-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.biac-ai-send-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50% !important;
+  border: none !important;
+  background: linear-gradient(135deg, #c8102e 0%, #9e0b22 55%, #6f0017 100%) !important;
+  color: #ffffff !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+  outline: none !important;
+  box-shadow: 0 4px 12px rgba(158, 11, 34, 0.3) !important;
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms ease;
+}
+
+.biac-ai-send-icon {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.biac-ai-send-btn:hover:not(:disabled) {
+  transform: scale(1.07);
+}
+
+.biac-ai-send-btn:hover:not(:disabled) .biac-ai-send-icon {
+  transform: translate(1px, -1px) rotate(-6deg);
+}
+
+.biac-ai-send-btn:active:not(:disabled) {
+  transform: scale(0.93);
+}
+
+.biac-ai-send-btn:focus-visible {
+  box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.35) !important;
+}
+
+.biac-ai-send-btn:disabled {
+  background: #cbd5e1 !important;
+  box-shadow: none !important;
+  cursor: not-allowed;
+}
+
+.biac-ai-send-btn-loading:disabled {
+  background: linear-gradient(135deg, #9e0b22 0%, #6f0017 100%) !important;
+  opacity: 0.72;
+}
+
+.biac-ai-send-spinner {
+  animation: biacAiSpinnerTurn 0.9s linear infinite;
+}
+
+.biac-ai-stop-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50% !important;
+  border: 1.5px solid #e11d48 !important;
+  background-color: #fff1f2 !important;
+  color: #be123c !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+  outline: none !important;
+  box-shadow: 0 3px 10px rgba(190, 18, 60, 0.16) !important;
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.biac-ai-stop-btn:hover {
+  background-color: #ffe4e6 !important;
+  border-color: #9e0b22 !important;
+  color: #9e0b22 !important;
+  transform: scale(1.06);
+}
+
+.biac-ai-stop-btn:active {
+  transform: scale(0.93);
+}
+
+.biac-ai-stop-btn:focus-visible {
+  box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.35) !important;
+}
+
+.biac-ai-hint {
+  margin-top: 5px;
+  text-align: center;
+  font-size: 11px;
+  color: #94a3b8;
+  line-height: 1.2;
+}
+
+/* ---------- Mobile & Compact Responsive Rules ---------- */
+@media (max-width: 600px) {
+  .biac-ai-panel,
+  .biac-ai-panel.biac-ai-panel-expanded {
+    right: 12px;
+    left: 12px;
+    bottom: 84px;
+    width: auto;
+    max-width: none;
+    height: min(600px, calc(100vh - 102px));
+    max-height: calc(100vh - 102px);
+    border-radius: 18px !important;
+  }
+
+  .biac-ai-fab-wrap {
+    right: 16px;
+    bottom: 16px;
+  }
+
+  .biac-ai-fab-tooltip {
+    display: none;
+  }
+
+  .biac-ai-quick-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Reduced Motion Accessibility ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .biac-ai-fab-halo,
+  .biac-ai-fab-halo::after,
+  .biac-ai-header-aurora,
+  .biac-ai-status-dot::after,
+  .biac-ai-hero-ring,
+  .biac-ai-hero-orb,
+  .biac-ai-thinking-spark,
+  .biac-ai-progress-bar,
+  .biac-ai-skel-line,
+  .biac-ai-send-spinner,
+  .biac-ai-stream-cursor {
+    animation: none !important;
+  }
+
+  .biac-ai-panel,
+  .biac-ai-quick-card,
+  .biac-ai-message-row,
+  .biac-ai-check-pop {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .biac-ai-panel,
+  .biac-ai-launcher,
+  .biac-ai-fab,
+  .biac-ai-fab-logo-wrap,
+  .biac-ai-fab-svg,
+  .biac-ai-fab-tooltip,
+  .biac-ai-quick-card,
+  .biac-ai-quick-arrow,
+  .biac-ai-refresh-icon,
+  .biac-ai-action-pill,
+  .biac-ai-copy-btn,
+  .biac-ai-retry-btn,
+  .biac-ai-skip-btn,
+  .biac-ai-scroll-latest,
+  .biac-ai-send-btn,
+  .biac-ai-stop-btn,
+  .biac-ai-send-icon {
+    transition: none !important;
+  }
+}

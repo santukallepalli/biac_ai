@@ -1,0 +1,274 @@
+<div class="portlet light bordered" id="vlist">
+    <p-toast position="center"></p-toast>
+    <div class="portlet-title">
+        <h1 style="margin:15px 0 30px; ">Pass Status</h1> 
+        <div class="caption font-dark">
+        </div>
+        <div class="portlet-body">
+
+            <table class="table table-bordered">
+                <tr>
+                    <td>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label><b>Unit</b></label>
+                                <select class="form-control" [(ngModel)]="unitId" (change)="PassforChange()">
+                                    <option value="" class="drop">Select Unit</option>
+                                    <option *ngFor="let unit of organizationUnits" value="{{unit.orgId}}">
+                                        {{unit.orgCode}}</option>
+                                </select>
+
+                            </div>
+
+                            <div class="col-md-3">
+                                <label><b>Vendor</b></label>
+                                <select class="form-control" [(ngModel)]="vendorId" (change)="PassforChange()">
+                                    <option value="" class="drop">Select Vendor</option>
+                                    <option *ngFor="let firm of firmregdetails" value="{{firm.contractorId}}">
+                                        {{firm.firmName}}</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label><b>Pass For</b></label>
+                                <select class="form-control" [(ngModel)]="passFor" (change)="vendorlst()">
+                                    <option value="0" class="drop">Select Pass</option>
+                                    <option value="1" class="drop">Worker</option>
+                                    <option value="2" class="drop">Supervisor</option>
+                                    <option value="3" class="drop">Driver</option>
+                                    <option value="4" class="drop">Vehicle</option>     
+                                </select>
+                            </div>
+                            <div class="col-md-5" style="margin-top: 20px; ">
+                                <div class="col-md-4 col-xs-3">
+                                    <input type="date" class="form-control"  [(ngModel)]="fromDate">
+                            </div>
+                            <div class="col-md-5 col-xs-3">
+                                <input type="date" class="form-control"  [(ngModel)]="toDate">
+                            </div>
+            
+                            <div class="col-md-2 col-xs-3">
+                                <button type="button" class="btn btn-primary btn-wide1 allbutton bi bi-search" style="width: 135px;height: 34px;" (click)="PassforChange()">&nbsp;<b>Search </b></button>
+                            </div>
+                                <div style="padding-bottom: 30px;">
+
+                                    <div class="form-check-inline action ">
+                                        <label class="form-check-label" for="check1">Status: </label>
+                                    </div>
+
+                                    <div class="form-check-inline action">
+                                        <label class="form-check-label" for="check1">
+                                            <input type="radio" class="form-check-input statusFilter" (click)="changeStatusFilter($event)" name="status" [(ngModel)]="status" value="All">All
+                                        </label>
+                                    </div>
+                                    <div class="form-check-inline action">
+                                        <label class="form-check-label" for="check1">
+                                            <input type="radio" class="form-check-input statusFilter" (click)="changeStatusFilter($event)" name="status" [(ngModel)]="status" value="REGISTERED" checked>Registered
+                                        </label>
+                                    </div>
+                                    <div class="form-check-inline action">
+                                        <label class="form-check-label" for="check2">
+                                            <input type="radio" class="form-check-input statusFilter" (click)="changeStatusFilter($event)" [(ngModel)]="status" name="status" value="IN">In
+                                        </label>
+                                    </div>
+                                    <div class="form-check-inline action">
+                                        <label class="form-check-label" for="check2">
+                                            <input type="radio" class="form-check-input statusFilter" (click)="changeStatusFilter($event)" [(ngModel)]="status" name="status" value="OUT">Out
+                                        </label>
+                                    </div>
+                                    <!--<div class="form-check-inline action">
+                                                    <label class="form-check-label" for="check2">
+                                                        <input type="radio" class="form-check-input statusFilter" (click)="changeStatusFilter($event)" [(ngModel)]="status" name="status" value="ACTIVE">Active
+                                                    </label>
+                                                </div>
+                                                <div class="form-check-inline action">
+                                                    <label class="form-check-label">
+                                                        <input type="radio" class="form-check-input statusFilter" name="status" [(ngModel)]="status" value="INACTIVE">Inactive
+                                                    </label>
+                                                </div>-->
+
+
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger"
+                            class="table table-bordered table-hover text-center dt-responsive dataTable no-footer dtr-inline">
+                            <thead>
+                                <tr>
+
+                                    <th id="sn">S.No</th>
+                                    <th> <b>Pass&nbsp;No</b></th>
+                                    <th class="text-center">Full&nbsp;Name</th>
+
+                                    <th class="text-center">Department</th>
+                                    <!-- <th class="text-center">Letter&nbsp;No</th> -->
+                                    <th class="text-center">Work&nbsp;Location</th>
+                                    <th class="text-center">Type&nbsp;of&nbsp;Pass</th>
+                                    <th class="text-center">Validity&nbsp;From</th>
+                                    <th class="text-center">Validity&nbsp;To</th>                                
+                                    <th class="text-center">Status</th>
+                                    <th class="text-center">Submission</th>
+                                    <th class="text-center">Approval</th>
+                                    <th class="text-center">Action</th>
+                                    <th class="text-center">Details</th>
+                                </tr>
+
+
+
+
+                            </thead>
+                            <tbody>
+
+                                <tr *ngFor="let pdata of passgenlist;let i=index">
+                                    <td>{{i+1}}</td>
+                                    <td> BIAC-{{pdata.passGenerationId}}</td>
+                                    <td>{{GetpassUsername(pdata.passId)}}</td>
+                                    <td>{{getDepartmentName(pdata.department)}}</td>
+                                    <!-- <td>{{pdata.letterNo}}</td> -->
+                                    <td>{{pdata.workLocation}}</td>
+                                    <td>{{pdata.typeOfPass}}</td>
+
+
+                                  
+                                    <td>
+                                        {{pdata.passValidFromDate|  date: 'dd-MM-yyyy'}}
+                                    </td>
+                                    <td>
+                                        {{pdata.passValidToDate|  date: 'dd-MM-yyyy'}}
+                                    </td>
+                                  
+                                    <td>
+                                       {{PassValidStatus(pdata)}}
+                                    </td>
+                                    <td>
+                                        {{pdata.submission}}
+
+                                    </td>
+                                    <td>
+                                        {{pdata.approvedStatus}}
+                                    </td>
+                                    <td style="width: 150px; text-transform: uppercase ;">
+                                        <button class="btn btn-xs btn-secondary" style="text-transform: uppercase ;"
+                                            (click)="StatusUpdate(pdata,'Approve')"><b>Approve</b></button> &nbsp;
+                                        <button class="btn btn-xs btn-danger" style="text-transform: uppercase ;"
+                                            (click)="StatusReject(modal,pdata)"><b>Reject</b></button>
+
+                                    </td>
+                                    <td >
+                                        <a style="width: 150px; text-decoration: underline;color: blue;"    (click)="getDetails(detailsmodel,pdata)"><b>Details</b></a>
+                                   
+                                      </td>
+                                    
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+                    </td>
+                </tr>
+            </table>
+
+
+            <!-- </div> -->
+        </div>
+
+    </div>
+</div>
+
+
+<ng-template #modal let-modal style="height: auto; width: 100%;">
+    <div class="modal-content" style="border: 3px solid #8cb9f8 !important; width: 850px;">
+        <div>
+            <div class="modal-header modal-header-background text-center">
+                <h4 class="modal-title" style="color: white;"><b>Reason for Rejection</b></h4>
+                <label class="close" data-dismiss="modal" aria-label="Close" (click)="modal.close('Save click')">
+                    <span aria-hidden="true"><b style="color: white;">&times;</b></span>
+                </label>
+
+            </div>
+            <div class="modal-body">
+                <div>
+                    <textarea class="form-control" [(ngModel)]="remarks"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" (click)="RejectReason()">Submit</button>
+            </div>
+        </div>
+
+    </div>
+</ng-template>
+
+<ng-template #detailsmodel let-modal style="height: auto; width: 100%;">
+    <div class="modal-content" style="border: 3px solid #8cb9f8 !important; width: 850px;">
+        <div>
+            <div class="modal-header modal-header-background text-center">
+                <h4 class="modal-title" style="color: white;"><b>Details</b></h4>
+                <label class="close" data-dismiss="modal" aria-label="Close" (click)="modal.close('Save click')">
+                    <span aria-hidden="true"><b style="color: white;">&times;</b></span>
+                </label>
+
+            </div>
+            <div class="modal-body">
+                <div>
+                  <div style="font-size: 15px;font-weight: bold;"> Name: &nbsp;&nbsp;&nbsp;&nbsp;{{GetpassUsername(passGenerationData.passId)}}</div> 
+                </div><br>
+                <table  class="table table-bordered table-hover text-center dt-responsive dataTable no-footer dtr-inline">
+                <thead>
+                    <tr>
+
+                        <th id="sn">S.No</th>
+                        <th class="text-center">Unit</th>
+
+                        <th class="text-center">Department</th>
+                        <!-- <th class="text-center">Letter&nbsp;No</th> -->
+                        <th class="text-center">Work&nbsp;Location</th>
+                        <th class="text-center">Type&nbsp;of&nbsp;Pass</th>
+                        <th class="text-center">PassValidity From</th>
+                        <th class="text-center">PassValidity To</th>
+
+                    </tr>
+
+
+
+
+                </thead>
+                <tbody>
+
+                    <tr *ngFor="let pdata of subpasslst;let i=index">
+                        <td>{{i+1}}</td>
+                        <td>{{GetUnitCode(pdata.unitID)}}</td>
+                        <td>{{getDepartmentName(pdata.department)}}</td>
+                        <!-- <td>{{pdata.letterNo}}</td> -->
+                        <td>{{pdata.workLocation}}</td>
+                        <td>{{pdata.typeOfPass}}</td>
+
+
+                        <td>
+                            {{pdata.passValidFromDate|  date: 'dd-MM-yyyy'}}
+
+                        </td>
+                        <td>
+                            {{pdata.passValidToDate|  date: 'dd-MM-yyyy'}}
+                        </td>
+                       
+                       
+                    </tr>
+
+                </tbody>
+
+            </table>
+              
+
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" (click)="modal.close('Save click')">Close</button>
+            </div>
+        </div>
+
+    </div>
+</ng-template>

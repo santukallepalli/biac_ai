@@ -1,0 +1,120 @@
+<div class="container-fluid">
+    <div class="page-content" id="pcontent" style=" height: 680px !important;">
+        <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+        <div class="page-content-container">
+            <h3 class="sub-heading"><b>Approval Details</b></h3>
+            <div class="portlet light bordered" id="vendorlst">
+    <p-toast position="center"></p-toast>
+    <div>
+        <!-- <h1 style="margin:15px 0 30px; ">List of Visitors</h1>  -->
+        <div class="caption font-dark">
+        </div>
+        <div class="portlet-body">
+
+            <table class="table table-bordered">
+                <tr>
+                    <td>
+                        <div class="row">
+                          
+                            <div class="col-md-3">
+                                <label><b>Vendor</b></label>
+                                <select class="form-control" [(ngModel)]="vendorId" (change)="vendorlst()">
+                                    <option value="" class="drop">Select Vendor</option>
+                                    <option *ngFor="let firm of firmregdetails | orderBy:'firmName'" value="{{firm.contractorId}}">
+                                        {{firm.firmName}}</option>
+                                </select>
+
+                            </div>
+                            <div class="col-md-2">
+                                <label><b>Pass For</b></label>
+                                <select class="form-control" [(ngModel)]="passFor" (change)="vendorlst()">
+                                    <option value="0" class="drop">Select Pass</option>
+                                    <option value="1" class="drop">Worker</option>
+                                    <option value="2" class="drop">Supervisor</option>
+                                    <option value="3" class="drop">Driver</option>
+                                    <option value="4" class="drop">Vehicle</option>     
+                                </select>
+                            </div>
+                       
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger"
+                            class="table table-bordered table-hover text-center dt-responsive dataTable no-footer dtr-inline">
+                            <thead>
+                                <tr>
+
+                                    <th id="sn">S.No</th>
+                                    <th> <b>Pass&nbsp;No</b></th>
+                                    <th class="text-center"><span *ngIf="passFor!=4">Full&nbsp;Name</span> <span *ngIf="passFor==4">Vehicle&nbsp;No</span> </th>
+                                    <th class="text-center">Vendor&nbsp;Name</th>
+                                    <th class="text-center">Department</th>
+                                    <!-- <th class="text-center">Letter&nbsp;No</th> -->
+                                    <th class="text-center">Work&nbsp;Location</th>
+                                    <th class="text-center">Type&nbsp;of&nbsp;Pass</th>
+                                    <th class="text-center">Validity&nbsp;From</th>
+                                    <th class="text-center">Validity&nbsp;To</th>                                
+                                    <th class="text-center">Remarks</th>
+                                    <th class="text-center">Status</th>
+                                    <th class="text-center">Action</th>
+
+                                </tr>
+
+
+
+
+                            </thead>
+                            <tbody>
+
+                                <tr *ngFor="let pdata of passgenlist;let i=index">
+                                    <td>{{i+1}}</td>
+                                    <td> BIAC-{{pdata.passGenerationId}}</td>
+                                    <td>{{GetpassUsername(pdata.passId)}}</td>
+                                    <td>{{getfirmName()}}</td>
+                                    <td>{{getDepartmentName(pdata.department)}}</td>
+                                    <td>{{pdata.workLocation}}</td>
+                                    <td>{{pdata.typeOfPass}}</td>
+                                    <td>
+                                        {{pdata.passValidFromDate|  date: 'dd-MM-yyyy'}}
+                                    </td>
+                                    <td>
+                                        {{pdata.passValidToDate|  date: 'dd-MM-yyyy'}}
+                                    </td>
+                                    <td>
+                                        {{GetpassRemarks(pdata.passId)}}
+                                     </td>  
+                                    <td>
+                                       {{PassValidStatus(pdata)}}
+                                    </td>
+                                 
+                                    <td >
+                                        <input type="checkbox" (change)="CheckUserStatus(pdata)"    [(ngModel)]="pdata.selected"> 
+                                       
+                                   
+                                      </td>
+
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+                    </td>
+                </tr>
+            </table>
+
+<div style="float: right;">
+    <a class="btn btn-primary" style="font-size: 10px;font-weight: bold;color:white;" (click)="gotopassprint()">Generate</a>
+</div>
+            <!-- </div> -->
+        </div>
+
+    </div>
+</div>
+</div>
+</div>
+</div>
+
+

@@ -1,0 +1,208 @@
+
+            .portlet.light.bordered {
+                margin-top: 25px !important;
+
+        }
+        #form-body {
+        margin: 0px 30px;
+        }
+
+        .form .form-body, .portlet-form .form-body {
+                padding: 0px;
+        }
+    #tbold  td{
+            font-weight: 550 !important;
+        }
+      
+        th{
+            top: -5px !important;
+            width: 100px !important;
+        }
+            #portlet-body {
+            padding: 0px 5px !important;
+            }
+            h5{
+                padding: 5px;
+            }
+            .progress-bar-success {
+                background-color: #00630c !important;
+                }
+
+                .progress-bar-info {
+                    background-color: #abb800 !important;
+                }
+                
+                .table>tbody>tr>td, .table>tbody>tr>th, .table>tfoot>tr>td, .table>tfoot>tr>th, .table>thead>tr>td, .table>thead>tr>th {
+                    padding: 5px;}
+
+ .nav-pills>li{
+    border-radius: 0px 0px 20px 0px !important;
+    background-color: #79050f;
+    padding: 5px 20px;
+  
+}
+
+.nav-pills>li>a{
+
+    color: #fff !important;
+    font-weight: bolder !important;
+}
+
+.nav-pills>li.active>a{
+
+    color: #000 !important;
+    font-weight: bolder !important;
+    }
+
+    .nav-pills>li.active>a, .nav-pills>li.active>a:focus, .nav-pills>li.active>a:hover {
+    background-color: #ffe600; 
+
+    }
+
+.nav-pills>li.active>a{
+    border-radius: 0px 0px 20px 0px !important;
+    background-color: #ffe600; 
+    color: #000;
+
+}
+
+.nav-pills>li.active{
+    background-color: #ffe600; 
+
+}
+.nav-pills>li.active{
+
+    border-radius: 0px 0px 20px 0px !important;
+    background-color: #ffe600; 
+    color: #000;
+
+}
+.nav-pills>li.active>a:hover {
+    background-color: #ffe600; 
+    color: #000;
+    border-radius: 0px 0px 20px 0px !important; 
+
+}
+.nav-pills>li:hover{
+
+    background-color: #ffe600; 
+    color: #000;
+    border-radius: 0px 0px 20px 0px !important; 
+    padding: 5px 20px;
+
+}
+.nav>li>a:focus, .nav>li>a:hover {
+    border-radius: 0px 0px 20px 0px !important; 
+
+
+    background-color: #ffe600; 
+    color: #000;}
+
+    #col{
+        margin-top: 7px; margin-bottom: -8px;
+    }
+
+    .portlet.light.portlet-fit {
+padding: 0px;
+margin: 0px;}
+.portlet.light.portlet-fit>.portlet-body {
+ padding: 0px 0px 0px !important;
+}
+
+#interior, #mechanica, #exterio, #spares, #lights, #mandator, #document,#others,#applypass{
+    margin-left: -13px !important;
+}
+
+#mhover{
+    background-color: #286090 !important;
+}
+
+#amt td{
+    padding: 2px 5px !important;
+}
+.form-control {
+    border: 1.2px solid #288090 !important;
+}
+
+.form-control{
+    margin-top:6px
+}
+.control-label{
+ margin-top:10px
+}
+.default{
+ margin-top: 6px !important;
+}
+.input-small{
+ width: 155px !important;
+}
+.nav-link{
+ padding:10px 33px !important;
+}
+
+.nav-pills>li{
+padding: 5px 10px !important;
+}
+.nav-pills>li:hover {
+padding: 5px 10px !important;
+}
+
+
+label{
+font-size: 12px !important;
+}
+ 
+
+        .search {
+        top: 10px;
+        display: table;
+        position: relative;
+        
+    }
+        .search .form-control {
+        width: 250px;
+        border: none;
+        box-shadow: none;
+        border-radius: 0;
+        position: relative;
+        padding-right: 42px;
+        color: #000000;
+        
+        
+        border:  2px solid #337ab7 ;
+    }
+    .search .btn>i {
+top: 7px;
+right: 8px;
+position: absolute;
+color: #ffffff;
+height: 33px;
+width: 31px;
+background-color: #337ab7;
+padding-top: 9px;
+left: 218px;}
+    
+
+
+    .fa-print, 
+    .fa-file-pdf-o,
+    .fa-file-excel-o,
+    .fa-expand
+    {
+        font-size: 22px;
+        color: rgb(212, 44, 44);
+        padding-left:10px ;
+        margin-top: 10px;
+        background-color: #337ab7;
+        height: 40px;
+        width: 40px;
+        border-radius: 50%;
+        padding-top: 12px;
+        cursor: pointer;
+    }
+    .btn-primary1 {
+        background-image: linear-gradient(#3e779d, #65a9d7) !important;
+        color: white;
+    }
+
+   

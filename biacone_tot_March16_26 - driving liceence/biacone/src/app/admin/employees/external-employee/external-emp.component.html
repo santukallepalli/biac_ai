@@ -1,0 +1,64 @@
+
+<div class="container-fluid">
+    <div class="page-content" id="pcontent" style="padding-bottom: 0px; margin-bottom: 0px; height: 680px !important;">
+        <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+        <div class="page-content-container" id="page-content-container" style="margin-top:-39px !important;  ">
+            <div class="page-content-row">
+                <div class="page-content-col">
+                    <div class=" "><br><br>
+						<h3 class ="sub-heading"><b> Employee </b></h3>
+                        
+                    </div>
+					<div class="row">
+						
+						<div class="col-md-5">
+							<div class="portlet light bordered" id="externalemp">
+								<div class="portlet-title">
+									<p-tabView [(activeIndex)]="index" >
+										<p-tabPanel header="General" *ngIf="showTabs && showTabs['one']"  [selected]="true" [disabled]="true">
+											<app-emp-general (generalData)='addedGeneralValues($event)'></app-emp-general>
+											
+										</p-tabPanel>
+										<p-tabPanel header="Address" *ngIf="showTabs && showTabs['two']" [disabled]="true">
+											<div class="row">
+												<!-- <div class="col-md-12">
+													<div style="text-align: center;">
+														<b>Permanant Address</b>
+													</div>
+													<app-emp-address (addressData)="addPermanentAddress($event)"></app-emp-address>
+												</div> -->
+
+												<div class="col-md-12">
+													<div style="text-align: center;">
+														<b>Communication Address</b>
+													</div>
+													<app-emp-address (addressData)="addCommunicationAddress($event)"></app-emp-address>
+												</div>
+											</div>
+											
+											<!--<div class="row justify-content-center align-items-center">
+												<div class="col-md-12">
+													<app-buttons></app-buttons>
+												</div>
+											</div>-->
+										</p-tabPanel>
+									</p-tabView>
+								</div>
+							</div>
+						</div>
+								
+						<div class="col-md-7">
+							<div class="portlet light bordered" id="externalemp">
+                                <div class="portlet-title">
+									<app-employee-list></app-employee-list>
+								</div>
+							</div>
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+

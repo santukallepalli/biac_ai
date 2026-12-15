@@ -1,0 +1,62 @@
+<div class="container-fluid">
+    <div class="page-content" id="pcontent" >
+        <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+        <div class="page-content-container" id="page-content-container" >
+            <div class="page-content-row">
+                <div class="page-content-col" style="padding-bottom: 0px; margin-bottom: 0px; height: 690px !important;">
+                    <div class="card-header"><br><br>
+                        <h3 class ="sub-heading"><b>Manage Organization</b></h3>
+                         
+                    </div>
+                    <div class="row">
+
+                        <div class="col-md-12">
+                            <div class="portlet light bordered">
+                                <div class="portlet-title">
+                                    <div class="card">
+                                        <div class="card-body">
+                                        <table datatable [dtOptions]= "dtOptions"  class="table table-condensed">
+                                            <thead>
+                                                <tr>
+                                                    <th>Organization Name</th>
+                                                    <th>Code</th>
+                                                    <th>IsPrimary</th>
+                                                    <th>Status</th>
+                                                    <th>Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr *ngFor="let org of organizations">
+                                                <td>{{org.orgName}}</td>
+                                                <td>{{org.orgCode}}</td>
+                                                <td>{{org.isParentOrg}}</td>
+                                                <td>{{org.orgStatus}}</td>
+                                                <td><button (click)="editOrganization(org.orgId)" class="allbutton"><i class="bi bi-pencil-square"></i> Edit</button></td>
+                                                </tr>
+                                            </tbody>
+                                            
+                                        </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+                                    <p-dialog header="Edit Organization" [(visible)]="display" [modal]="true" [responsive]="true" [style]="{width: '750px', minWidth: '750px'}" [minY]="70" 
+                                            [maximizable]="true" [baseZIndex]="10000">
+                                                <app-organization></app-organization>
+                                            <p-footer>
+                                                <button type="button" pButton icon="pi pi-check" (click)="display=false" label="Yes"></button>
+                                                <button type="button" pButton icon="pi pi-close" (click)="display=false" label="No" class="ui-button-secondary"></button>
+                                            </p-footer>
+                                    </p-dialog>

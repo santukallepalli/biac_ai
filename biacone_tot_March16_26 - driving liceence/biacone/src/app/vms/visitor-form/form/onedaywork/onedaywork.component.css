@@ -1,0 +1,46 @@
+.gap {
+  margin-left: 10px;
+  margin-right: 10px;
+}
+
+.btn-wide {
+  width: 93px;
+  font-size: 13px;
+  border-radius: 5px !important;
+}
+
+#mdays{
+  margin-top: -13px !important;
+}
+
+.common{
+  padding:1px 10px 0 5px !important;
+}
+
+#mdays1{
+  margin-top: -25px !important;
+}
+.form-control  {
+  font-size: 1.5em !important;
+}
+#validation1{
+  position: relative !important;
+  font-size: 11px !important;
+  padding: 2px !important;
+  color: red !important;
+}
+.ui-messages {
+  border: 1px solid;
+  width: auto;
+  margin: .5em 0;
+  padding: 0;
+  display: none;
+  position: relative;
+}
+
+.btn-wide {
+  width: 110px !important;
+  height: 36px !important;} 
+  .disableclass{
+    pointer-events: none; cursor: not-allowed; 
+  }

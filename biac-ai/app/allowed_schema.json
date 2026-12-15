@@ -1,0 +1,2871 @@
+{
+  "_status": "REVIEWED",
+  "tables": {
+    "access_privilege": {
+      "access": {
+        "data_type": "varchar",
+        "column_type": "varchar(10)",
+        "pk": false
+      },
+      "access_privilege_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      },
+      "activity_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "module_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "role_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "sub_module_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      }
+    },
+    "additional_visitor_gate_transaction_tbl": {
+      "additional_visitor_gate_transaction_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      },
+      "additional_visitor_id": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": false
+      },
+      "date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "gate_checkin_and_checkout": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "gate_status": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "unit_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "visitor_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      }
+    },
+    "additional_visitor_tbl": {
+      "actual_checkin": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "actual_checkout": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "additional_visitor_id": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": true
+      },
+      "maingate_status": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "person_name": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "remarks": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "status": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "unit_checkin": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "unit_checkout": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "unit_status": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "visitor_id": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": false
+      }
+    },
+    "additional_visitor_unit_transaction_tbl": {
+      "additional_visitor_id": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": false
+      },
+      "additional_visitor_unit_transaction_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      },
+      "date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "remarks": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "unit_checkin_and_checkout": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "unit_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "unit_status": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "visitor_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      }
+    },
+    "config_tbl": {
+      "active_status": {
+        "data_type": "varchar",
+        "column_type": "varchar(1)",
+        "pk": false
+      },
+      "config_id": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": true
+      },
+      "config_type_id": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": false
+      },
+      "config_val": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "config_val2": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "config_val3": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "config_value_desc": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "is_access": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "is_parent": {
+        "data_type": "varchar",
+        "column_type": "varchar(1)",
+        "pk": false
+      },
+      "is_parent_id": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": false
+      },
+      "is_parent_moduleid": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": false
+      }
+    },
+    "config_type_tbl": {
+      "active_status": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "config_type_desc": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "config_type_id": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": true
+      },
+      "config_type_name": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "isparent_type_id": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": false
+      }
+    },
+    "contract_agency_staff_tbl": {
+      "contract_agencystaff_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      },
+      "contractor_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "no_of_contractdrivers": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "no_of_contractvehicles": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "no_of_supervisingstaff": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "no_of_temporarypasses_obtainedfrom_unit": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "no_of_workers": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "remarks": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "shift_timings": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "unit_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      }
+    },
+    "contract_agency_tbl": {
+      "clearance_submission": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "contract_license": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "contract_license_expirydate": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "contractor_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      },
+      "date_of_establishment": {
+        "data_type": "datetime",
+        "column_type": "datetime",
+        "pk": false
+      },
+      "firmname": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "from_date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "hod_admin_approval_submission": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "isapproved": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "name_of_owner": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "nature_of_contractwork": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "no_of_contractdrivers": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "no_of_contractvehicles": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "no_of_supervisingstaff": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "no_of_temporarypasses_obtainedfrom_unit": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "no_of_workers": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "period_of_work": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "rejected_remarks": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "remarks": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "security_submission": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "shift_timings": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "short_name": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "status": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "submission": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "to_date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "unit_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "vendor_type": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "vendor_typemaster_id": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": false
+      },
+      "whether_firm_is": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      }
+    },
+    "contractor_driver_tbl": {
+      "contractor_driver_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      },
+      "contractor_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "designation": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "driver_name": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "driverid_licenseid_available": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "driverid_licenseid_validity": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "driverid_type": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "gender": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "id_prooftype": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "remarks": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "status": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "unit_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "vehicle_no": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      }
+    },
+    "contractor_supervisory_tbl": {
+      "contractor_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "contractor_supervisory_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      },
+      "country": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "designation": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "gender": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "id_prooftype": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "name_of_supervisor": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "personal_vehiclereg_no": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "remarks": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "status": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "unit_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "visa_type": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      }
+    },
+    "contractor_worker_tbl": {
+      "contractor_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "contractor_worker_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      },
+      "designation": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "gender": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "id_prooftype": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "name_of_worker": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "remarks": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "status": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "unit_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "vehicle_no": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      }
+    },
+    "employee_tbl": {
+      "active_status": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "company_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "create_by": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "create_date": {
+        "data_type": "datetime",
+        "column_type": "datetime",
+        "pk": false
+      },
+      "department_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "designation_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "employee_code": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "employee_id": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": true
+      },
+      "first_name": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "gender": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "is_internal": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "last_name": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "middle_name": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "role_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "unit_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "updated_by": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "updated_date": {
+        "data_type": "datetime",
+        "column_type": "datetime",
+        "pk": false
+      }
+    },
+    "organization_tbl": {
+      "address_id": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": false
+      },
+      "contact_id": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": false
+      },
+      "create_by": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "create_date": {
+        "data_type": "datetime",
+        "column_type": "datetime",
+        "pk": false
+      },
+      "is_parent_org": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "org_code": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "org_desc": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "org_display_name": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "org_division": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "org_email": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "org_location": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "org_logo": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "org_phone_no": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "org_remarks": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "org_status": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "org_website": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "organization_id": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": true
+      },
+      "organization_name": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "parent_org_id": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": false
+      },
+      "updated_by": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "updated_date": {
+        "data_type": "datetime",
+        "column_type": "datetime",
+        "pk": false
+      }
+    },
+    "pass_generation_schedule_tbl": {
+      "checkin_time": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "checkout_time": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "from_date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "gatepass_checkin": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "gatepass_checkout": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "gatepass_status": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "pass_generation_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "pass_generation_schedule_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      },
+      "to_date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "unit_checkin": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "unit_checkout": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "unit_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "unit_status": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      }
+    },
+    "pass_generation_tbl": {
+      "approved_status": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "approvedby": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "days": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "department": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "gatepass_status": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "letter_no": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "others": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "pass_generation_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      },
+      "pass_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "passfor": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "passvalid_days": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "passvalid_fromdate": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "passvalid_todate": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "refference": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "rejected_remarks": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "remarks": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "submission": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "type_of_pass": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "unit_approval": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "unit_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "vendor_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "work_location": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      }
+    },
+    "pass_transaction_tbl": {
+      "date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "gate_checkin_and_checkout": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "gate_status": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "pass_for": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "pass_generation_schedule_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "pass_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "pass_transaction_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      },
+      "unit_checkin_and_checkout": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "unit_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "unit_status": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      }
+    },
+    "revised_routes_tbl": {
+      "revised_date": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "revised_id": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": true
+      },
+      "route_id": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": false
+      },
+      "shift_id": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "unit_id": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": false
+      }
+    },
+    "role": {
+      "role_desc": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "role_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      },
+      "role_name": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "status": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      }
+    },
+    "route_master_tbl": {
+      "is_active": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "route_code": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "route_id": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": true
+      },
+      "route_name": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "unid_id": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": false
+      }
+    },
+    "route_trans_tbl": {
+      "id_reader": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": false
+      },
+      "route_id": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": false
+      },
+      "route_trans_id": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": true
+      },
+      "trans_datetime": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "unit_id": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": false
+      }
+    },
+    "security_clearance_tbl": {
+      "companys_profile": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "contractor_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "letter_refference_no": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "security_clearance_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      }
+    },
+    "tbl_department": {
+      "id_department": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      },
+      "istype": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "t_desc_department": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      }
+    },
+    "tbl_employees": {
+      "b_access_denied": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "b_antp_immun": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "b_colora": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "b_colorb": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "b_colorg": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "b_colorr": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "b_email_notifications": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "b_enabled_count": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "b_extended": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "b_handicap": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "b_interlock_group_immunity": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "b_master_user": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "b_new_counter": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "b_valid_date": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "b_visit_date": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "bhlxarm": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "dt_emp_date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "dt_start_date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "dt_stop_date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "dt_visit_date_time": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "dual_authentication_force_timezone": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "dual_authentication_immunity_timezone": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "dual_authentication_timezone_is_enabled": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "e_visitor_disable": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "emp_num_company": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "i_antipassback_immunity": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "i_counter": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "i_employee_num": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      },
+      "i_visitor_department": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "i_visitor_enable_area": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "i_visitor_user": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "id_access_group": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "id_department": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "id_outputs_group": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "id_time_group": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "t_car": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "t_fax": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "t_first_name": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "t_last_name": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "t_middle_name": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "t_notes": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "t_position": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "t_visitor_user": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "v_color": {
+        "data_type": "float",
+        "column_type": "float",
+        "pk": false
+      },
+      "w_card_and_card_group": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "w_parking_sub_group": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      }
+    },
+    "tbl_events": {
+      "b_camera_popup": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "camera_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "dt_event_real": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "dt_event_upload": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "e_alarm_handler": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "i_card_code": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "i_event_num": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "i_event_source": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "i_event_sub_type": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "i_event_type": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "i_site_code": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "i_site_code_int": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "id_auto_events": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      },
+      "id_card_slot": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "id_door": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "id_emp_num": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "id_emp_slot": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "id_input": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "id_output": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "id_panel": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "id_reader": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "remarks": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "t_desc": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "t_full_name": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "terminal_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "w_car_parking_sub_group": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      }
+    },
+    "unit_pass_transaction_tbl": {
+      "date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "pass_for": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "pass_generation_schedule_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "pass_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "unit_gate_checkin_and_checkout": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "unit_gate_status": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "unit_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "unit_pass_transaction_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      }
+    },
+    "vehicle_fitness_tbl": {
+      "create_date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "description": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "fitness_validity": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "is_active": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "is_fitness_submitted": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "is_fitness_valid": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "unit_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "vehicle_fitness_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      },
+      "vehiclereg_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "vendor_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      }
+    },
+    "vehicle_inspection_master_tbl": {
+      "create_date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "effective_date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "effective_to_date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "inspection_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "inspection_master_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      },
+      "inspection_parameter_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "is_active": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "max_marks": {
+        "data_type": "decimal",
+        "column_type": "decimal(12,2)",
+        "pk": false
+      },
+      "parameter_parent_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "parameter_parent_name": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "remarks": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "sno": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      }
+    },
+    "vehicle_inspection_parameter_tbl": {
+      "description": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "inspection_parameter_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      },
+      "inspection_parameter_name": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "is_active": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "is_mandatory": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "parameter_parent_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      }
+    },
+    "vehicle_inspection_tbl": {
+      "effective_date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "inspection_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      },
+      "inspection_master_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "is_active": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "not_applicable": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "obtained": {
+        "data_type": "decimal",
+        "column_type": "decimal(12,2)",
+        "pk": false
+      },
+      "period": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "remarks": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "root_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "vehiclereg_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "year": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      }
+    },
+    "vehicle_insurance_tbl": {
+      "basic_premium": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "create_date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "insurance_company_name": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "insurance_valid_upto": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "is_active": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "is_insurance_submitted": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "is_insurance_valid": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "remarks": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "taxes": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "total_amount": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "unit_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "vehicle_insurance_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      },
+      "vehicle_number": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "vehiclereg_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "vendor_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "vendor_name": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      }
+    },
+    "vehicle_others_tbl": {
+      "driver_identity_type": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "driver_name": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "opting_driver_identity_type": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "opting_driver_name": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "registration_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "remarks": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "status": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "unit_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "vehicle_for": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "vehicle_others_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      },
+      "vendor_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      }
+    },
+    "vehicle_parameters_tbl": {
+      "create_date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "description": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "inspection_master_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "is_active": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "parameter_parent_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      },
+      "parameter_parent_name": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      }
+    },
+    "vehicle_permit_tbl": {
+      "create_date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "description": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "is_active": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "is_permit_submitted": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "is_permit_valid": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "permit_validity": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "unit_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "vehicle_permit_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      },
+      "vehiclereg_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "vendor_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      }
+    },
+    "vehicle_pollution_tbl": {
+      "create_date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "description": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "is_active": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "is_pollution_submitted": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "is_pollution_valid": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "pollution_validity": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "unit_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "vehicle_pollution_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      },
+      "vehiclereg_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "vendor_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      }
+    },
+    "vehicle_roadtax_tbl": {
+      "create_date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "description": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "is_active": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "is_roadtax_submitted": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "is_roadtax_valid": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "roadtax_validity": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "unit_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "vehicle_roadtax_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      },
+      "vehiclereg_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "vendor_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      }
+    },
+    "vehicle_tbl": {
+      "checkin_from_date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "checkin_time": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "checkin_to_date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "checkout_time": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "cleaner_name": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "container_no": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "create_date": {
+        "data_type": "datetime",
+        "column_type": "datetime",
+        "pk": false
+      },
+      "create_user": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "driver_name": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "from_date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "gatepass_type": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "gender": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "multiple_days": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "multiple_times": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "purpose_of_visit": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "status": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "to_date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "type_of_vehicle": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "unit": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "vehicle_gatepass_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      },
+      "vehicle_number": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      }
+    },
+    "vehicle_type_master_tbl": {
+      "is_fitness": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "is_insurance": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "is_permit": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "is_pollution": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "is_registration": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "is_roadtax": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "status": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "unit_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "vehicle_type": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "vehicle_type_id": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": true
+      }
+    },
+    "vehiclereg_tbl": {
+      "description": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "effective_date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "is_active": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "manufacture": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "manufacture_date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "seating_capacity": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "unit_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "vehicle_reg_no": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "vehicle_type": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "vehiclereg_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      },
+      "vendor_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      }
+    },
+    "vendor_buses_tbl": {
+      "create_date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "description": {
+        "data_type": "varchar",
+        "column_type": "varchar(45)",
+        "pk": false
+      },
+      "is_active": {
+        "data_type": "tinyint",
+        "column_type": "tinyint",
+        "pk": false
+      },
+      "status": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "vendor_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      },
+      "vendor_name": {
+        "data_type": "varchar",
+        "column_type": "varchar(45)",
+        "pk": false
+      }
+    },
+    "vendor_type_master_tbl": {
+      "description": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "status": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "unit_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "vendor_type": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "vendor_typemaster_id": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": true
+      }
+    },
+    "visiting_details": {
+      "additional_visitor_additional_visitor_id": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": false
+      },
+      "block_status": {
+        "data_type": "char",
+        "column_type": "char(1)",
+        "pk": false
+      },
+      "is_active": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "is_material": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "is_multi_person_visiting": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "list_of_visitors": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "material_description": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "no_of_visitors": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "reason": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "request_registered_empcode": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": false
+      },
+      "type_of_vech": {
+        "data_type": "varchar",
+        "column_type": "varchar(50)",
+        "pk": false
+      },
+      "unq_visiting_code": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "vech_no": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "visiting_details_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      },
+      "visiting_purpose": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "visitor_id": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": false
+      },
+      "visitor_type": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "visting_company_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "visting_person_id": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "visting_person_id_name": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "whom_to_meet": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      }
+    },
+    "visiting_schedule_tbl": {
+      "between_days": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": false
+      },
+      "end_date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "end_time_of_day": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "from_time": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "is_active": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "is_approved": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "is_multiple_days": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "is_multiple_times": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "maingate_status": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "reason": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "remarks": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "start_date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "start_time_of_day": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "to_time": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "unit_checkin": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "unit_checkout": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "unit_status": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "visiting_details_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "visiting_schedule_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      }
+    },
+    "visitor_gate_transaction_tbl": {
+      "date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "gate_checkin_and_checkout": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "gate_status": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "unit_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "visiting_schedule_id": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": false
+      },
+      "visitor_gate_transaction_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      },
+      "visitor_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      }
+    },
+    "visitor_tbl": {
+      "approve_status": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "city": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "cleaner_name": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "coming_from": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "company_name": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "container_no": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "country": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "create_by": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "create_date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "gender": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "identity_type_name": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "idproof_type": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "is_vip": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "multiple_entry": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "nationality": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "night_permission": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "rejected_remarks": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "single_entry": {
+        "data_type": "bit",
+        "column_type": "bit(1)",
+        "pk": false
+      },
+      "state": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "status": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "update_by": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "update_date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "visa_expiry_date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "visa_type": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "visitor_enum": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "visitor_full_name": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "visitor_id": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": true
+      }
+    },
+    "visitor_unit_transaction_tbl": {
+      "date": {
+        "data_type": "date",
+        "column_type": "date",
+        "pk": false
+      },
+      "unit_checkin_and_checkout": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "unit_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "units_status": {
+        "data_type": "varchar",
+        "column_type": "varchar(255)",
+        "pk": false
+      },
+      "visiting_schedule_id": {
+        "data_type": "bigint",
+        "column_type": "bigint",
+        "pk": false
+      },
+      "visitor_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": false
+      },
+      "visitor_unit_transaction_id": {
+        "data_type": "int",
+        "column_type": "int",
+        "pk": true
+      }
+    }
+  },
+  "auth_lookup_tables": {
+    "employee_tbl": [
+      "employee_id",
+      "unit_id",
+      "role_id",
+      "active_status",
+      "first_name",
+      "last_name"
+    ]
+  },
+  "reviewed_exclusions": {
+    "contractor_driver_tbl": [
+      "village"
+    ],
+    "contractor_supervisory_tbl": [
+      "village"
+    ],
+    "contractor_worker_tbl": [
+      "village"
+    ],
+    "tbl_employees": [
+      "t_email_msg",
+      "t_email_subject",
+      "t_email_to",
+      "t_tel",
+      "t_visitor_specialid"
+    ],
+    "visiting_details": [
+      "patient_employee_code",
+      "patient_name",
+      "patient_unit_id"
+    ],
+    "visitor_tbl": [
+      "company_address"
+    ]
+  }
+}

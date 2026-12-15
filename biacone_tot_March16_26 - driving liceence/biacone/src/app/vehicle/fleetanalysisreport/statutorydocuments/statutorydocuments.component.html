@@ -1,0 +1,144 @@
+<!-- BEGIN EXAMPLE TABLE PORTLET-->
+<div class="container-fluid">
+
+    <div class="page-content" id="pcontent visitor_grey">
+        <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+
+        <div class="page-content-container" id="page-content-container">
+            <div class="page-content-row">
+                <div class="page-content-col">
+                    <div class="">
+                        <!-- BEGIN Row -->
+                        <div class=" "><br><br>
+                            <h3 class="sub-heading" style="text-transform: uppercase;"><b>{{vendorname}} Report</b></h3>
+                            <div class="pull-right" style="margin-top: -25px;">
+                                <a class="btn btn-primary1" (click)="Back()">Back</a>
+                            </div>
+                        </div>
+                        <br>
+                        <div class="portlet light bordered" id="vlist">
+                           
+                            <div class="portlet-title">
+                                <!-- <h1 style="margin:15px 0 30px; ">List of Visitors</h1>  -->
+
+                                <div class="portlet-body">
+
+                                    <div class="row" style="padding:0px 0px 0px 0px;">
+
+
+
+                                        <!-- <div class="col-md-4 text-right">
+                    <button type="button" class="dt-button buttons-print btn dark btn-outline" >Print</button>
+                    <button type="button" class="dt-button buttons-pdf buttons-html5 btn green btn-outline" style="margin:5px;">PDF</button>
+                    <button type="button" class="dt-button buttons-csv buttons-html5 btn purple btn-outline" style="margin:5px;">CSV</button>
+
+                </div> -->
+
+                                    </div>
+
+                                    <table class="table table-bordered">
+                                    
+                                        <tr>
+                                            <td>
+                                                <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger" class="table table-condensed">
+                                                <thead class="thead-light border-radious">
+                                                    <tr id="visitfont">
+                                                        <th >S.No</th>
+                                                        <th  class="text-center"  >Unit&nbsp;&nbsp;&nbsp;</th>
+                                                        <th  class="text-center"  >Route&nbsp;No</th>
+                                                        <th  class="text-center"  >Seating&nbsp;Capacity</th>
+                                                        <!-- <th  class="text-center"  >Vendor</th> -->
+                                                        <th  class="text-center"   >Registration&nbsp;Number</th>
+                                                        <th  class="text-center"  >Manufacturer</th>
+                                                        <th  class="text-center"   >Vehicle&nbsp;Model</th>
+                                                        <th  class="text-center"  >Date&nbsp;Of&nbsp;Mfg</th>
+                                                        <th  class="text-center"  >Date&nbsp;Of&nbsp;Reg</th>
+                                                        <th  class="text-center"  > Insurance&nbsp;Company</th>
+                                                        <th  class="text-center"  >Basic&nbsp;Premium</th>
+                                                        <th  class="text-center"  >Taxes</th>
+                                                        <th  class="text-center"  >Total&nbsp;Amount</th>
+
+                                                        <th  class="text-center"  >Insurance&nbsp;Valid</th>
+                                                        <!-- <th  class="text-center"  >Insurance&nbsp;Submitted </th> -->
+                                                        <th  class="text-center"  >Insurance&nbsp;Valid</th>
+
+                                                        <th  class="text-center"  >Road&nbsp;Tax&nbsp;Validity</th>
+                                                        <!-- <th  class="text-center"  >Road&nbsp;Tax&nbsp;Submitted</th> -->
+                                                        <th  class="text-center"  >Road&nbsp;Tax&nbsp;Valid</th>
+                
+                                                        <th  class="text-center"  >Pollution&nbsp;Validity</th>
+                                                        <!-- <th  class="text-center"  >Pollution&nbsp;Submitted </th> -->
+                                                        <th  class="text-center"  >Pollution&nbsp;Valid</th>
+
+                                                        <th  class="text-center"  >Vehicle&nbsp;Fitness&nbsp;Validity</th>
+                                                        <!-- <th  class="text-center"  >Vehicle&nbsp;Fitness&nbsp;Submitted</th> -->
+                                                        <th  class="text-center"  >Vehicle&nbsp;Fitness&nbsp;Valid</th>
+
+                                                        <th  class="text-center"  >Vehicle&nbsp;Permit&nbsp;Validity</th>
+                                                        <!-- <th  class="text-center"  >Vehicle&nbsp;Permit&nbsp;Submitted< </th> -->
+                                                        <th  class="text-center"  >Vehicle&nbsp;Permit&nbsp;Valid</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr *ngFor="let details of vehicledetailsreportlst;let i=index">
+                                                        <td  class="text-center text-bold" > {{i+1}} </td>
+                                                        
+                                                        <td>{{details.unitName}} </td>
+                                                        <td>  {{details.routeName}}</td>
+                                                        <!-- <td>  AMARAVATHI 
+                                                        </td> -->
+                                                        <td>  {{details.seatingCapacity}}
+                                                        </td>
+                                                        <td>  {{details.registrationNumber}}
+                                                        </td>
+                                                        <td>  {{details.manfacture}}
+                                                        </td>
+                                                        <td>  {{details.vehicleModel}}
+                                                        </td>
+                                                        <td>  {{details.dateOfMfg|  date: 'dd-MM-yyyy'}}
+                                                        </td>
+                                                        <td>  {{details.dateOfReg|  date: 'dd-MM-yyyy'}}
+                                                        </td>
+                                                        <td>  {{details.insureanceCompany}}
+                                                        </td>
+                                                        <td>  {{details.basicPremium}}
+                                                        </td>
+                                                        <td>  {{details.taxes}}
+                                                        </td>
+                                                        <td>  {{details.totalAmount}}
+                                                        </td>
+                                                        <td>  {{details.insureanceValidity|  date: 'dd-MM-yyyy'}}</td>
+                                                        <!-- <td>  {{details.insureanceSunmitted==49?'Yes':'No'}}</td> -->
+                                                        <td>  {{details.insureanceIsvalid ==49?'Yes':'No'}}
+                                                        </td>
+                                                        <td>  {{details.raodTaxValidity |  date: 'dd-MM-yyyy'}}</td>
+                                                        <!-- <td>  {{details.roadTaxSubmitted ==49?'Yes':'No'}}</td> -->
+                                                        <td>  {{details.roadTaxIsvalid ==49?'Yes':'No'}}
+                                                        </td>
+                                                        <td>  {{details.pollutionValidity |  date: 'dd-MM-yyyy'}}</td>
+                                                        <!-- <td>  {{details.pollutionSumbitted ==49?'Yes':'No'}}</td> -->
+                                                        <td>  {{details.pollutionIsvalid ==49?'Yes':'No'}}
+                                                        </td>
+                                                        <td>  {{details.fitnessValidity |  date: 'dd-MM-yyyy'}}</td>
+                                                        <!-- <td>  {{details.fitnessSubmitted ==49?'Yes':'No'}}</td> -->
+                                                        <td>  {{details.fitnessIsValid ==49?'Yes':'No'}}</td>
+                
+                                                        <td>  {{details.permitValidity |  date: 'dd-MM-yyyy'}}</td>
+                                                        <!-- <td>  {{details.permitSubmitted ==49?'Yes':'No'}}</td> -->
+                                                        <td> {{details.permitIsValid ==49?'Yes':'No'}}</td>
+                                                        <!-- <td> {{details.unitName}}</td> -->
+                                                        
+                                                        
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                            </td>
+                                        </tr>
+                                    </table>
+
+
+                                </div>
+                            </div>
+
+                        </div>
+                    

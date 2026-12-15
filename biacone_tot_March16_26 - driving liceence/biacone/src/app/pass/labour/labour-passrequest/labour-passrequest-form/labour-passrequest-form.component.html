@@ -1,0 +1,178 @@
+<div class="portlet light bordered" style="overflow-x: hidden !important; overflow-y: hidden !important; padding: 0px ;"  >
+                            
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                 <!-- <div class="col-md-1"></div> -->
+                 <form class="form-horizontal" action="#" id="form1" [formGroup]="labourPassForm">
+                <div class="col-md-12">
+
+                <div  style="margin: 10px 0;">
+
+                    
+                    <div class="col-md-3">
+                        <label> <b>Vendor Name<span class="red">*</span></b> </label>
+                        <select class="browser-default custom-select form-control" formControlName="contractorId">
+                            <option value="" class="drop">Select Vendor</option>
+                            <option *ngFor="let firm of firmregdetails" value="{{firm.contractorId}}">{{firm.firmName}}</option>
+                        </select>
+                    
+                    </div>
+                    <div  class="col-md-3">
+                        <label><b>Pass for<span class="red">*</span></b></label>
+                        <option value="" class="drop">Select Pass</option>   
+                        <option value="" class="drop">Labour</option>   
+                        <option value="" class="drop">Supervisor</option>   
+                        <option value="" class="drop">Driver</option>      
+                        <option value="" class="drop">Vehicle</option>                       
+                      
+                    </div> 
+
+                    <div class="col-md-3">
+                        <label><b>Pass validity<span class="red">*</span></b></label> From
+                        <input type="date" class="form-control" formControlName="purpose">
+                    </div>
+
+
+                </div>
+
+            </div>
+            <div class="col-md-12">
+                <div  style="margin: 10px 0;">
+
+                    
+                    <div  class="col-md-3">
+                        <label><b>Letter No<span class="red">*</span></b></label>
+                        <input type="text" class="form-control" formControlName="letterNo">
+                    </div> 
+                     
+                    <div  class="col-md-3">
+                        <label><b>Pass for<span class="red">*</span></b></label>
+                        <select class="form-control" formControlName="passFor">
+                            <option value="">Select</option>
+                            <option value="Khalasi">Khalasi</option>
+                            <option value="Labour">Labour</option>
+                           
+                        </select>
+                    </div> 
+
+                    <div class="col-md-3">
+                        <label><b>Type of Pass<span class="red">*</span></b></label>
+                        <input type="text" class="form-control" formControlName="typeOfPass">
+                    </div>
+
+                    <div class="col-md-3">
+                        <label> <b>Pass Validity<span class="red">*</span></b></label>
+                        <select class="form-control" formControlName="passValidityMonths">
+                            <option value="">Select</option>
+                            <option value="1">One Month</option>
+                            <option value="2">Two Months</option>
+                            <option value="3">Three Months</option>
+                           
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label><b>Full Name<span class="red">*</span></b></label>
+                        <input type="text" class="form-control" formControlName="name">
+                    </div>
+                    <div class="col-md-3">
+                        <label><b>Village<span class="red">*</span></b></label>
+                        <input type="text" class="form-control" formControlName="village">
+                    </div>
+                    <div  class="col-md-3">
+                        <label><b>Vehicle&nbsp;No<span class="red">*</span></b></label>
+                        <select class="form-control" name="delivery" formControlName="vehicleNo">
+                            <option value="">-- Select --</option>
+                            <option *ngFor="let reg of vehiclereglst" [value]="reg.vehicleRegId">{{reg.vehicleRegNo}}</option>
+                        </select>
+                    </div> 
+                    <div class="col-md-3">
+                        <label><b>ID&nbsp;Proof<span class="red">*</span></b></label>
+                        <input type="text" class="form-control" formControlName="aadharNumber">
+                    </div>
+                    <div class="col-md-3">
+                        <label><b>Mobile&nbsp;No<span class="red">*</span></b></label>
+                        <input type="text" class="form-control" formControlName="mobileNo">
+                    </div>
+                    <div class="col-md-3">
+                        <label><b>Photo<span class="red">*</span></b></label>
+                        <input  type="file"    (change)="onselectedPhoto($event)">
+                    </div>
+                    <div class="col-md-3">
+                        <label><b>Remarks<span class="red">*</span></b></label>
+                        <input type="text" class="form-control" formControlName="remarks">
+                    </div>
+                </div>
+            </div>
+            </form>
+              
+        </div>
+        <!-- <div style="margin: 10px 0; float: right;">
+            <a class="btn btn-primary" (click)="Addlabourpass()"> Add</a> &nbsp;&nbsp;
+           </div> 
+        <table class="table table-bordered table-hover text-center dt-responsive " style="margin-top: 10px;">
+            <thead >
+                <tr class="bg-primary" id="row">
+                        
+                    <th  id="sn">S.No</th>
+                    <th  class="text-center" >Full&nbsp;Name</th>
+                    <th  class="text-center" >Village</th>
+                
+                        <th  class="text-center" >Vehicle&nbsp;No</th>
+                    <th  class="text-center" >ID&nbsp;Proof</th>
+                    <th  class="text-center" >Mobile&nbsp;No</th>
+                        
+                    <th  class="text-center" > Photo</th>
+                        
+                    <th  class="text-center"  >Remarks</th>
+                  
+                </tr>
+
+                 
+
+
+            </thead>
+            <tbody *ngFor="let item of labourlst">
+                
+                 
+
+                <tr>
+                        
+                   
+                    <td> {{item.sno}}</td>
+                    <td> <input type="text" class="form-control" [(ngModel)]="item.name"></td>
+                    <td> <input type="text" class="form-control" [(ngModel)]="item.village"></td>
+                    <td>  <select class="form-control" name="delivery" [(ngModel)]="item.vehicleNo">
+                        <option value="">-- Select --</option>
+                        <option *ngFor="let reg of vehiclereglst" [value]="reg.vehicleRegId">{{reg.vehicleRegNo}}</option>
+                    </select></td>
+                    <td> <input type="text" class="form-control" [(ngModel)]="item.aadharNumber"></td>
+                    <td> <input type="text" class="form-control" [(ngModel)]="item.mobileNo"></td>
+                    <td> <input type="text" class="form-control" [(ngModel)]="item.photo"></td>
+                    <td> <input type="text" class="form-control" [(ngModel)]="item.remarks"></td>
+                   
+                </tr>
+
+               
+
+              
+</tbody>
+
+            
+        
+        </table> -->
+        <div class="form-inline text-center" >
+
+            <a class="btn btn-primary" (click)="SavePassRequest()"><i class="fa fa-save"></i> Save</a>
+            <a class="btn btn-info" style="margin-left: 20px;" (click)="ApplyPassRequest()"><i class="fa fa-pencil"></i> Apply</a>
+            <a class="btn btn-danger" style="margin-left: 20px;" (click)="ClearPassRequest()"><i class="bi bi-arrow-counterclockwise"></i> Clear </a>
+
+            
+            <br><br> 
+        </div>
+
+   
+    </div>
+    </div>
+
+</div>

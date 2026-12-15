@@ -1,0 +1,15 @@
+ui-calendar .ui-calendar-button {
+    height: 50%;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    width: 2em;
+    border-left: 0 none;
+}
+#vehiclegatepass {
+    height: 520px !important;
+    overflow-y: scroll !important;
+}
+.page-content {
+    padding-top: 70px !important;
+    height: 660px !important;
+  }

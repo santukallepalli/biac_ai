@@ -1,0 +1,106 @@
+
+    #form-body {
+    margin: 0px 30px;
+    }
+    
+    .form .form-body, .portlet-form .form-body {
+    padding: 0px;
+    }
+     
+    th{
+        top: -5px !important;
+        width: 100px !important;
+    }
+        #portlet-body {
+         padding: 0px 5px !important;
+        }
+    
+        #col {
+        margin-top: 8px !important;
+    } 
+                .search {
+                top: 10px;
+                display: table;
+                position: relative;
+                
+            }
+                .search .form-control {
+                width: 250px;
+                border: none;
+                box-shadow: none;
+                border-radius: 0;
+                position: relative;
+                padding-right: 42px;
+                color: #000000;
+                
+                
+                border:  2px solid #337ab7 ;
+            }
+            .search .btn>i {
+                top: 2px;
+                right: 8px;
+                position: absolute;
+                color: #ffffff;
+                height: 30px;
+                width: 30px;
+                background-color: #337ab7;
+                padding-top:8px ;
+                left: 218px;
+            }
+            
+    
+        
+            .fa-print, 
+            .fa-file-pdf-o,
+            .fa-file-excel-o
+            {
+                font-size: 22px;
+                color: rgb(255, 255, 255);
+                padding-left:10px ;
+                margin-top: 10px;
+                background-color: #337ab7;
+                height: 40px;
+                width: 40px;
+                border-radius: 50%;
+                padding-top: 12px;
+                 cursor: pointer;
+            }
+thead { 
+    background-attachment:fixed;
+    background: linear-gradient(#3e779d, #65a9d7) !important;
+    color: white;
+  }
+  headbody { 
+    background-attachment:fixed;
+    background: linear-gradient(#3e779d, #65a9d7) !important;
+    color: white;
+  }
+  th{
+    color: white !important;
+    border: 1px solid #a6a6a6 !important;
+  }
+  #vendorlst{
+    height: 520px !important;
+    overflow-y: scroll !important;
+}
+
+::ng-deep .my-class .modal-dialog { 
+    margin-left: 340px;
+    margin-top: 150px; 
+}
+.modal-header-background{
+    background-color: #337ab7;
+  }
+  #vlist{
+    height: 600px !important;
+}
+::ng-deep .dataTables_filter{
+    float: left !important;
+  }
+  .page-content {
+    padding-top: 70px !important;
+  }
+  .btn-primary {
+    background-image: linear-gradient(#3e779d, #65a9d7) !important;
+    color:white;
+}

@@ -1,0 +1,309 @@
+<div class="container-fluid">
+
+    <form [formGroup]="empGeneralForm" novalidate>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-md-12">
+                        <label class="center-block">Unit <span class="red">*</span></label>
+                        <select class="form-control" name="unitId" formControlName="unitId">
+                            <option value="">-- Select --</option>
+                            <option *ngFor="let org of units" [value]="org.orgId">{{org.orgCode}}</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="validation1"
+                    *ngIf="empGeneralForm.controls['unitId'].invalid && (empGeneralForm.controls['unitId'].dirty || empGeneralForm.controls['unitId'].touched)"
+                    class="alert alert-danger">
+                    <div *ngIf="empGeneralForm.controls['unitId'].errors.required">
+                        <b>Unit is required.</b>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-md-12">
+                        <label class="center-block">Employee Code <span class="red">*</span></label>
+                        <input class="form-control" formControlName="employeeCode" autocomplete="off">
+                    </div>
+                </div>
+                <div id="validation1"
+                    *ngIf="empGeneralForm.controls['employeeCode'].invalid && (empGeneralForm.controls['employeeCode'].dirty || empGeneralForm.controls['employeeCode'].touched)"
+                    class="alert alert-danger">
+                    <div *ngIf="empGeneralForm.controls['employeeCode'].errors.required">
+                        <b>Employee Code is required.</b>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-md-12">
+                        <label class="center-block">First Name <span class="red">*</span></label>
+                        <input class="form-control" formControlName="firstName" autocomplete="off">
+                    </div>
+                </div>
+                <div id="validation1"
+                    *ngIf="empGeneralForm.controls['firstName'].invalid && (empGeneralForm.controls['firstName'].dirty || empGeneralForm.controls['firstName'].touched)"
+                    class="alert alert-danger">
+                    <div *ngIf="empGeneralForm.controls['firstName'].errors.required">
+                    </div>
+                    <div *ngIf="empGeneralForm.get('phoneNo').hasError('required')">
+
+                    </div> <b>
+                        First Name is required.</b>
+                    <div *ngIf="empGeneralForm.get('phoneNo').hasError('pattern')">
+                        <b> It is not a valid Name.</b>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-md-12"><label class="center-block">Middle Name </label>
+                        <input class="form-control" formControlName="middleName">
+                    </div>
+                </div>
+                <div id="validation1" *ngIf="empGeneralForm.get('middleName').hasError('pattern')">
+                    <b> It is not a valid Name.</b>
+                </div>
+                <!-- <div id="validation1" *ngIf="empGeneralForm.controls['middleName'].invalid && (empGeneralForm.controls['middleName'].dirty || empGeneralForm.controls['middleName'].touched)" class="alert alert-danger">
+                        <div *ngIf="empGeneralForm.controls['middleName'].errors.required">
+                            Middle Name is required.
+                        </div>
+                    </div>       -->
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-md-12">
+                        <label class="center-block">Last Name <span class="red">*</span></label>
+                        <input class="form-control" formControlName="lastName" autocomplete="off">
+                    </div>
+                </div>
+                <div id="validation1"
+                    *ngIf="empGeneralForm.controls['lastName'].invalid && (empGeneralForm.controls['lastName'].dirty || empGeneralForm.controls['lastName'].touched)"
+                    class="alert alert-danger">
+                    <div *ngIf="empGeneralForm.controls['lastName'].errors.required">
+
+                    </div>
+                    <div *ngIf="empGeneralForm.get('lastName').hasError('required')">
+
+                    </div> <b>
+                        Last Name is required.</b>
+                    <div *ngIf="empGeneralForm.get('lastName').hasError('pattern')">
+                        <b> It is not a valid Name.</b>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-md-12">
+                        <label class="center-block">User Name <span class="red">*</span></label>
+                        <input class="form-control" formControlName="userName" autocomplete="off">
+                    </div>
+                </div>
+                <div id="validation1"
+                    *ngIf="empGeneralForm.controls['userName'].invalid && (empGeneralForm.controls['userName'].dirty || empGeneralForm.controls['lastName'].touched)"
+                    class="alert alert-danger">
+                    <div *ngIf="empGeneralForm.controls['userName'].errors.required">
+
+                    </div>
+                    <div *ngIf="empGeneralForm.get('userName').hasError('required')">
+
+                    </div> <b>
+                        User Name is required.</b>
+                    <div *ngIf="empGeneralForm.get('userName').hasError('pattern')">
+                        <b> It is not a valid Name.</b>
+                    </div>
+                </div>
+                <!-- <div *ngIf="empGeneralForm.controls['empGender'].invalid && (empGeneralForm.controls['orgLocation'].dirty || empGeneralForm.controls['orgLocation'].touched)" class="alert alert-danger">
+                        <div *ngIf="empGeneralForm.controls['orgLocation'].errors.required">
+                            Role Description is required.
+                        </div>
+                    </div>       -->
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-md-12 ">
+                        <label class="center-block">Gender<span class="red">*</span> </label>
+                        <div class="form-check-inline">
+                            <label class="form-check-label">
+                                <input type="radio" value="male" name="gender" formControlName="gender">
+                                Male</label>
+                        </div>
+
+                        <div class="form-check-inline">
+                            <label class="form-check-label">
+                                <input type="radio" value="female" name="gender" formControlName="gender">
+                                Female</label>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-12">
+                        <label class="center-block">Date of birth <span class="red">*</span></label>
+                    </div>
+                    <div class="col-12">
+                        <input type="date" class="form-control" [value]="maximumDate | date:'yyyy-MM-dd'"
+                            [max]="maximumDate | date:'yyyy-MM-dd'" formControlName="dob">
+                        <!-- <p-calendar formControlName="dob" placeholder="  Select birth date" dateFormat="dd-mm-yy"  [inputStyle]="{'padding':'0 0 0 10.5px'}"  [showIcon]="true"></p-calendar> -->
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-12">
+                        <label class="center-block">Department<span class="red">*</span></label>
+                    </div>
+                    <div class="col-12">
+                        <select class="form-control" name="departmentId" formControlName="departmentId">
+                            <option value="">-- Select --</option>
+                            <option *ngFor="let department of departments" [value]="department.configId">
+                                {{department.configVal}}</option>
+
+                        </select>
+                    </div>
+                </div>
+
+                <div id="validation1"
+                    *ngIf="empGeneralForm.controls['departmentId'].invalid && (empGeneralForm.controls['departmentId'].dirty || empGeneralForm.controls['departmentId'].touched)"
+                    class="alert alert-danger">
+                    <div *ngIf="empGeneralForm.controls['departmentId'].errors.required">
+
+                    </div><b>Department is required.</b>
+                </div>
+
+
+            </div>
+
+            <div class="col-md-6">
+
+                <div class="form-group row">
+                    <div class="col-md-12"><label class="center-block">Designation<span class="red">*</span></label>
+                        <select class="form-control" name="designationId" formControlName="designationId">
+                            <option value="">-- Select --</option>
+                            <option *ngFor="let designation of designations" [value]="designation.configId">
+                                {{designation.configVal}}</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="validation1"
+                    *ngIf="empGeneralForm.controls['designationId'].invalid && (empGeneralForm.controls['designationId'].dirty || empGeneralForm.controls['designationId'].touched)"
+                    class="alert alert-danger">
+                    <div *ngIf="empGeneralForm.controls['designationId'].errors.required">
+
+                    </div><b> Designation is required.</b>
+                </div>
+
+
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+
+                <label class="center-block">Assign Role<span class="red">*</span></label>
+                <select class="form-control" name="roleId" formControlName="roleId">
+                    <option value="">-- Select --</option>
+                    <option *ngFor="let role of roles" [value]="role.roleId">{{role.roleName}}</option>
+                </select>
+
+                <div id="validation1"
+                    *ngIf="empGeneralForm.controls['roleId'].invalid && (empGeneralForm.controls['roleId'].dirty || empGeneralForm.controls['roleId'].touched)"
+                    class="alert alert-danger">
+                    <div *ngIf="empGeneralForm.controls['roleId'].errors.required">
+
+                    </div><b>Role name is required.</b>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-md-12"><label class="center-block">Mobile<span class="red">*</span></label>
+                        <input class="form-control" formControlName="mobile">
+                    </div>
+                </div>
+                <div id="validation1"
+                    *ngIf="empGeneralForm.controls['mobile'].invalid && (empGeneralForm.controls['mobile'].dirty || empGeneralForm.controls['mobile'].touched)"
+                    class="alert alert-danger">
+                    <div *ngIf="empGeneralForm.get('mobile').hasError('required')">
+
+                    </div><b>
+                        Mobile Number is required.</b>
+                    <div *ngIf="empGeneralForm.get('mobile').hasError('pattern')">
+                        <b>It is not a valid mobile number.</b>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-md-12"><label class="center-block">Email<span class="red">*</span></label>
+                        <input class="form-control" formControlName="email">
+                    </div>
+                </div>
+                <div id="validation1"
+                    *ngIf="empGeneralForm.controls['email'].invalid && (empGeneralForm.controls['email'].dirty || empGeneralForm.controls['email'].touched)"
+                    class="alert alert-danger">
+                    <div *ngIf="empGeneralForm.controls['email'].hasError('required')">
+
+                    </div><b>
+                        Email is required.</b>
+                    <div *ngIf="empGeneralForm.controls['email'].hasError('pattern')">
+                        <b> Invalid Email.</b>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-md-12"><label class="center-block">Aadhar Number<span class="red">*</span></label>
+                        <input class="form-control" formControlName="aadharNumber" minlength="12" maxlength="12"
+                            (keypress)="numberOnly($event)">
+                    </div>
+                </div>
+                <div id="validation1"
+                    *ngIf="empGeneralForm.controls['aadharNumber'].invalid && (empGeneralForm.controls['aadharNumber'].dirty || empGeneralForm.controls['aadharNumber'].touched)"
+                    class="alert alert-danger">
+                    <div *ngIf="empGeneralForm.controls['aadharNumber'].hasError('required')">
+
+                    </div><b>
+                        Aadhar Number is required.</b>
+                    <div *ngIf="empGeneralForm.controls['aadharNumber'].hasError('pattern')">
+                        <b> Invalid Aadhar Number.</b>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <div class="row">
+            <div class="col-md-12 text-center red" *ngIf="requiredmsg"><br />
+                <b>Please enter mandatory fields</b>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12 text-center btncmn">
+                <button class="btn btn-success btn-space-right allbutton btn-wide "
+                    (click)="addEmpGeneralData()">&nbsp;<b>Next <i class="bi bi-arrow-right-short"></i></b></button>
+                <button class="btn btn-success btn-space-left allbutton1 btn-wide "
+                    (click)="empGeneralFormReset()">&nbsp;<b><i class="bi bi-arrow-counterclockwise"></i> Reset</b></button>
+            </div>
+        </div>
+    </form>
+
+</div>

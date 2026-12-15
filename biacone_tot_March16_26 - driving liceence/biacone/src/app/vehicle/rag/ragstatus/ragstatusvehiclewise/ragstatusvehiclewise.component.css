@@ -1,0 +1,46 @@
+thead { 
+    background-attachment:fixed;
+    background: linear-gradient(#3e779d, #65a9d7) !important;
+    
+  }
+  th{
+    color: white !important;
+    border: 1px solid #a6a6a6 !important;
+  }
+  progress {
+    display: flex;
+     height: 27px; 
+    overflow: hidden;
+    font-size: .75rem;
+    background-color: #e9ecef;
+    border-radius: .25rem;
+}
+
+
+
+    #portlet-body {
+     padding: 0px 5px !important;
+    }
+    h5{
+        padding: 5px;
+    }
+        .progress-bar-success {
+            background-color: #00630c !important;
+            }
+
+            .progress-bar-info {
+                background-color: #abb800 !important;
+            }
+            .progress-bar-danger {
+    background-color: #ed6b75;
+    }
+    .progress-bar-warning {
+    background-color: #F1C40F;
+    }
+    .btn-primary1 {
+        background-image: linear-gradient(#3e779d, #65a9d7) !important;
+        color: white;
+    }
+    .page-content {
+        padding-top: 69px !important;
+    }

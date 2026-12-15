@@ -1,0 +1,161 @@
+<div class="portlet light portlet-fit portlet-form bordered">
+
+    <div class="portlet-body">
+        <form class="form-horizontal" action="#" id="form1" [formGroup]="vendorForm">
+
+
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                    <div class="col-lg-6">
+                        <label class="control-label">
+                            <b>Name of the worker<span class="red">*</span></b>
+                        </label>    
+                     </div>
+                    <div class="col-lg-6">
+                        <input type="text" class="form-control" name="text" formControlName="nameOfWorker" maxlength="50">
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                    <div class="col-lg-6">
+                        <label class="control-label">
+                            <b>Village<span class="red">*</span></b>
+                        </label>    
+                     </div>
+                    <div class="col-lg-6">
+                        <input type="text" class="form-control" name="text" formControlName="village">
+                    </div>
+                </div>
+            </div>
+          
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                    <div class="col-lg-6">
+                        <label class="control-label">
+                            <b>ID Proof Type<span class="red">*</span></b>
+                        </label>    
+                     </div>
+                    <div class="col-lg-6">
+                        <select class="form-control" name="idproof" formControlName="iDProofType">
+                            <option value="">-- Select --</option>
+                            <option value="Aadhar Card"> Aadhar Card</option>
+                            <option value="Pan No"> Pan No</option>
+                            <option value="Passport">Passport</option>
+                            <option value="Driving License">Driving License</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                    <div class="col-lg-6">
+                        <label class="control-label">
+                            <b>ID Proof No<span class="red">*</span></b>
+                        </label>    
+                     </div>
+                    <div class="col-lg-6">
+                        <input type="text" class="form-control" name="text" formControlName="iDProofNo" maxlength="20">
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                    <div class="col-lg-6">
+                        <label class="control-label">
+                            <b>Vehicle No</b>
+                        </label>    
+                     </div>
+                    <div class="col-lg-6">
+                        <select class="form-control" name="delivery" formControlName="vehicleNo">
+                            <option value="">-- Select --</option>
+                            <option *ngFor="let reg of vehiclereglst" [value]="reg.vehicleRegNo">{{reg.vehicleRegNo}}</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                    <div class="col-lg-6">
+                        <label class="control-label">
+                            <b>Phone No</b>
+                        </label>    
+                     </div>
+                    <div class="col-lg-6">
+                        <input type="text" class="form-control" name="text" formControlName="contactNo">
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                    <div class="col-lg-6">
+                        <label class="control-label">
+                            <b>Designation</b>
+                        </label>    
+                     </div>
+                    <div class="col-lg-6">
+                        <input type="text" class="form-control" name="text" formControlName="designation">
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                    <div class="col-lg-6">
+                        <label class="control-label">
+                            <b>Gender<span class="red">*</span></b>
+                        </label>    
+                     </div>
+                    <div class="col-lg-6">
+                        <input type="radio" class="" name="gender" style="margin-left: 10px;" formControlName="gender" value="Male">Male
+                        <input type="radio" class="" name="gender" style="margin-left: 10px;" formControlName="gender" value="Female">Female
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                    <div class="col-lg-6">
+                        <label class="control-label">
+                            <b>Photo<span class="red">*</span></b>
+                        </label>    
+                     </div>
+                    <div class="col-lg-6">
+                        <input type="file" class="form-control" accept="image/*" name="text" (change)="onSelectedDocChange($event)">
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                    <div class="col-lg-6">
+                        <label class="control-label">
+                            <b>Remarks</b>
+                        </label>    
+                     </div>
+                    <div class="col-lg-6">
+                        <input type="text" class="form-control" name="text" formControlName="remarks">
+                    </div>
+                </div>
+            </div>
+        <div class="row">
+            <div class="col-md-12 text-center red" *ngIf="requiredmsg"><br />
+                <b>Please enter mandatory fields</b>
+            </div>
+        </div>
+        <div class="form-actions">
+            <div class="row">
+                <div class="col-md-12 text-center">
+                    <button class="btn btn-info gap btn-wide allbutton" type="submit" (click)="registerVendor()">
+                        <i class="fa fa-floppy-o" allbutton></i>&nbsp;
+                        <b *ngIf="selectedWorkerId==0">Submit</b>
+                        <b *ngIf="selectedWorkerId!=0">Update</b>
+                    </button>
+                    <button class="btn btn-primary gap btn-wide allbutton1 bi bi-arrow-counterclockwise" type="button" (click)="formreset()" icon="pi pi-times">&nbsp;<b>Clear</b></button>
+                    <!-- <button type="button" (click)="showDialog()" pButton icon="pi pi-info-circle" label="">Show</button> -->
+                </div>
+            </div>
+        </div>
+
+
+        </form>
+    </div>
+
+</div>

@@ -1,0 +1,271 @@
+<form action="#" id="form1" [formGroup]="importForm">
+    <p-message class="ui-messages"></p-message>
+
+    <ng4-loading-spinner> </ng4-loading-spinner>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group ">
+                <label>Driver Name <span class="red">*</span></label>
+                <input type="text" class="form-control" formControlName="driverName" name="name">
+            </div>
+            <div id="validation1"
+                *ngIf="importForm.controls['driverName'].invalid && (importForm.controls['driverName'].dirty || importForm.controls['driverName'].touched)"
+                class="alert alert-danger">
+                <div *ngIf="importForm.controls['driverName'].hasError('required')">
+
+                </div>Driver Name is required.
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group ">
+                <label>Cleaner Name <span class="red">*</span></label>
+                <input type="text" class="form-control" formControlName="cleanerName" name="name">
+            </div>
+            <div id="validation1"
+                *ngIf="importForm.controls['cleanerName'].invalid && (importForm.controls['cleanerName'].dirty || importForm.controls['cleanerName'].touched)"
+                class="alert alert-danger">
+                <div *ngIf="importForm.controls['cleanerName'].hasError('required')">
+
+                </div>Cleaner Name is required.
+            </div>
+        </div>
+
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group  ">
+                <label>Driver Mobile <span class="red">*</span></label>
+                <input type="text" minlength="10" maxlength="10" class="form-control" formControlName="driverMobile"
+                    (keypress)="numberOnly($event)">
+            </div>
+            <div id="validation1"
+                *ngIf="importForm.controls['driverMobile'].invalid && (importForm.controls['driverMobile'].dirty || importForm.controls['driverMobile'].touched)"
+                class="alert alert-danger">
+                <div *ngIf="importForm.get('driverMobile').hasError('required')">
+                    Mobile Number is required.
+                </div>
+                <div *ngIf="importForm.get('driverMobile').hasError('pattern')">
+                    It is not a valid mobile number.
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group ">
+                <label>Vehicle Number <span class="red">*</span></label>
+                <input type="text" class="form-control" formControlName="vehicleNumber" maxlength="13">
+            </div>
+            <div id="validation1"
+                *ngIf="importForm.controls['vehicleNumber'].invalid && (importForm.controls['vehicleNumber'].dirty || importForm.controls['vehicleNumber'].touched)"
+                class="alert alert-danger">
+                <div *ngIf="importForm.controls['vehicleNumber'].hasError('required')">
+                    Vehicle Number is required.
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group  ">
+                <label>Unit <span class="red">*</span></label>
+                <select class="form-control" formControlName="unit">
+                    <option value="">-- Select --</option>
+                    <option *ngFor="let org of units" [value]="org.orgId">{{org.orgName}}</option>
+                </select>
+
+            </div>
+            <div id="validation1"
+                *ngIf="importForm.controls['unit'].invalid && (importForm.controls['unit'].dirty || importForm.controls['unit'].touched)"
+                class="alert alert-danger">
+                <div *ngIf="importForm.controls['unit'].hasError('required')">
+                    Select Unit.
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="form-group ">
+                <label>Type of Vehicle<span class="red">*</span></label>
+                <input type="text" class="form-control" formControlName="typeOfVehicle">
+            </div>
+            <div id="validation1"
+                *ngIf="importForm.controls['typeOfVehicle'].invalid && (importForm.controls['typeOfVehicle'].dirty || importForm.controls['typeOfVehicle'].touched)"
+                class="alert alert-danger">
+                <div *ngIf="importForm.controls['typeOfVehicle'].hasError('required')">
+                    Select Type of Vehicle
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group ">
+                <label>Container No <span class="red">*</span></label>
+                <input type="text" class="form-control" formControlName="containerNo">
+            </div>
+            <div id="validation1"
+                *ngIf="importForm.controls['containerNo'].invalid && (importForm.controls['containerNo'].dirty || importForm.controls['containerNo'].touched)"
+                class="alert alert-danger">
+                <div *ngIf="importForm.controls['containerNo'].hasError('required')">
+                    Enter Container no.
+                </div>
+
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group ">
+                <label>Aadhar Number <span class="red">*</span></label>
+                <input type="text" class="form-control" formControlName="aadharNo" minlength="12" maxlength="12"
+                    (keypress)="numberOnly($event)">
+            </div>
+            <div id="validation1"
+                *ngIf="importForm.controls['aadharNo'].invalid && (importForm.controls['aadharNo'].dirty || importForm.controls['aadharNo'].touched)"
+                class="alert alert-danger">
+                <div *ngIf="importForm.get('aadharNo').hasError('required')">
+
+                </div> Aadhar Number is required.
+                <div *ngIf="importForm.controls['aadharNo'].hasError('pattern')">
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group ">
+                <label>Purpose of Visit <span class="red">*</span></label>
+                <input type="text" class="form-control" formControlName="purposeOfVisit">
+            </div>
+            <div id="validation1"
+                *ngIf="importForm.controls['purposeOfVisit'].invalid && (importForm.controls['purposeOfVisit'].dirty || importForm.controls['purposeOfVisit'].touched)"
+                class="alert alert-danger">
+                <div *ngIf="importForm.controls['purposeOfVisit'].hasError('required')">
+
+                </div> Purpose Of Visit is required.
+            </div>
+        </div>
+        <div class="col-md-6">
+
+            <div class="form-group row">
+                <div class="col-md-12">
+                    <label class="center-block">Gender </label>
+                    <div class="form-check-inline">
+                        <label class="form-check-label">
+                            <input type="radio" value="male" name="gender" formControlName="gender">
+                            Male
+                        </label>
+                    </div>
+
+                    <div class="form-check-inline">
+                        <label class="form-check-label">
+                            <input type="radio" value="female" name="gender" formControlName="gender">
+                            Female
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <div class="row">
+        <div class="col-6 form-group">
+            <div>
+                <label>From Date</label>
+            </div>
+            <input type="date" class="form-control" [min]="minimumDate | date:'yyyy-MM-dd'" [value]="minimumDate | date:'yyyy-MM-dd'" formControlName="fromDate">
+            <!-- <div>
+                <p-calendar placeholder="From Date" formControlName="fromDate" dateFormat="dd-mm-yy" [showIcon]="true"
+                [inputStyle]="{'padding':'0 0 0 10.5px'}" [minDate]="minimumDate" tabindex="0"></p-calendar>
+            </div> -->
+        </div>
+        <div class="col-6 form-group">
+            <div>
+                <label>To Date</label>
+            </div>
+            <input type="date" class="form-control" [min]="importForm.controls['fromDate'].value | date:'yyyy-MM-dd'" [value]="minimumDate | date:'yyyy-MM-dd'" formControlName="toDate">
+            <!-- <div>
+                <p-calendar placeholder="To Date" formControlName="toDate" dateFormat="dd-mm-yy" [showIcon]="true"
+                [inputStyle]="{'padding':'0 0 0 10.5px'}" [minDate]="importForm.controls['fromDate'].value"
+                    tabindex="0"></p-calendar>
+            </div> -->
+        </div>
+    </div>
+
+    <div class="row form-group">
+        <div class="col-6">
+            <div>
+                <label>Check-in Time</label>
+            </div>
+            <div>
+                <input type="time" step="1" class="form-control"   formControlName="checkInTime">
+                <!-- <p-calendar placeholder="Check-in Time" formControlName="starttimeofday" (onSelect)="onChangeStartTime($event)" timeOnly="true" hourFormat="24"  [showIcon]="true" [inputStyle]="{'padding':'0px'}"></p-calendar>
+                                        -->
+                <!-- <p-calendar placeholder="Check-in Time" formControlName="checkInTime" timeOnly="true" hourFormat="24"
+                    [showIcon]="true" [inputStyle]="{'padding':'0 0 0 10.5px'}"></p-calendar> -->
+            </div>
+        </div>
+        <div class="col-6">
+            <div>
+                <label>Check-out Time</label>
+            </div>
+            <div>
+                <input type="time" step="1"  class="form-control"  formControlName="checkOutTime">
+                <!--<p-calendar placeholder="Check-out Time" formControlName="endtimeofday" (onSelect)="onChangeEndTime($event)" timeOnly="true" hourFormat="24" [showIcon]="true" [inputStyle]="{'padding':'0px'}"></p-calendar> -->
+                <!-- <p-calendar placeholder="Check-out Time" formControlName="checkOutTime" timeOnly="true" hourFormat="24"
+                    [showIcon]="true" [inputStyle]="{'padding':'0 0 0 10.5px'}"></p-calendar> -->
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group form-check form-group form-md-line-input">
+                <input class="form-check-input" type="checkbox" id="multipleDays" formControlName="multipleDays">
+                <label class="col-md control-label" for="multipleDays">
+                    Multiple Days
+                </label>
+
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group form-check form-group form-md-line-input">
+                <input class="form-check-input" type="checkbox" id="multipleTimes" formControlName="multipleTimes">
+                <label class="col-md control-label" for="multipleTimes">
+                    Multiple Times
+                </label>
+
+            </div>
+        </div>
+
+
+    </div>
+
+    <div class="form-actions">
+        <div class="row">
+            <div class="col-md-12 text-center">
+                <button class="btn btn-info gap btn-wide allbutton" type="submit" (click)="registerGatePass()">
+                    <i class="fa fa-floppy-o" allbutton></i>&nbsp;
+                    <b *ngIf="selectedvehicleId==0">Submit</b>
+                    <b *ngIf="selectedvehicleId!=0">Update</b>
+                </button>
+                <button class="btn btn-primary gap btn-wide allbutton1 bi bi-arrow-counterclockwise" type="button"
+                    (click)="GatepassFormreset()" icon="pi pi-times">&nbsp;<b>Clear</b></button>
+                <!-- <button type="button" (click)="showDialog()" pButton icon="pi pi-info-circle" label="">Show</button> -->
+            </div>
+        </div>
+    </div>
+
+</form>
+
+<!-- <p-dialog header="Title" [(visible)]="display" [style]="{width: '50vw'}"  [baseZIndex]="10000">
+      Content
+
+    </p-dialog> -->

@@ -1,0 +1,249 @@
+<div class="container-fluid">
+<div class="page-content" id="pcontent" style=" height: 680px !important;">
+    <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+    <div class="page-content-container">
+        <h3 class="sub-heading"><b>Pass Register</b></h3>
+        <div class="portlet light bordered" id="vendorlst">
+            <p-toast position="center"></p-toast>
+            <div class="portlet-title">
+                <!-- <h1 style="margin:15px 0 30px; ">List of Visitors</h1>  -->
+                <div class="caption font-dark">
+                </div>
+                <div class="portlet-body">
+
+                    <table class="table table-bordered">
+                        <tr>
+                            <td>
+                                <div class="row">
+                                    <div class="col-md-3">
+
+                                        <label><b>Pass For</b></label>
+                                        <select class="form-control" [(ngModel)]="passFor" (change)="vendorlst()">
+                                            <option value="0" class="drop">Select Pass</option>
+                                            <option value="1" class="drop">Worker</option>
+                                            <option value="2" class="drop">Supervisor</option>
+                                            <option value="3" class="drop">Driver</option>
+                                            <option value="4" class="drop">Vehicle</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label><b>Vendor</b></label>
+                                        <select class="form-control" [(ngModel)]="vendorId" (change)="vendorlst()">
+                                            <option value="" class="drop">Select Vendor</option>
+                                            <option *ngFor="let firm of firmregdetails | orderBy:'firmName'" value="{{firm.contractorId}}">
+                                                {{firm.firmName}}</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label><b>Unit</b></label>
+                                        <select class="form-control" [(ngModel)]="unitId" (change)="vendorlst()">
+                                            <option value="" class="drop">Select Unit</option>
+                                            <option *ngFor="let unit of organizationUnits" value="{{unit.orgId}}">
+                                                {{unit.orgCode}}</option>
+                                        </select>
+
+                                    </div>
+
+
+
+                                    <div class="col-md-12" style="margin-top: 20px; ">
+
+                                        <div style="border:0.5px solid grey; height: 34px; ">
+
+                                            <div class="form-check-inline action ">
+                                                <label class="form-check-label" for="check1">Status: </label>
+                                            </div>
+
+                                            <div class="form-check-inline action">
+                                                <label class="form-check-label" for="check1">
+                                                    <input type="radio" class="form-check-input statusFilter"
+                                                        (click)="changeStatusFilter($event)" name="status"
+                                                        [(ngModel)]="status" value="All">All
+                                                </label>
+                                            </div>
+                                            <div class="form-check-inline action">
+                                                <label class="form-check-label" for="check1">
+                                                    <input type="radio" class="form-check-input statusFilter"
+                                                        (click)="changeStatusFilter($event)" name="status"
+                                                        [(ngModel)]="status" value="Pending" checked>Pending
+                                                </label>
+                                            </div>
+                                            <div class="form-check-inline action">
+                                                <label class="form-check-label" for="check2">
+                                                    <input type="radio" class="form-check-input statusFilter"
+                                                        (click)="changeStatusFilter($event)" [(ngModel)]="status"
+                                                        name="status" value="Approve">Apporoved
+                                                </label>
+                                            </div>
+                                            <div class="form-check-inline action">
+                                                <label class="form-check-label" for="check2">
+                                                    <input type="radio" class="form-check-input statusFilter"
+                                                        (click)="changeStatusFilter($event)" [(ngModel)]="status"
+                                                        name="status" value="Reject">Rejected
+                                                </label>
+                                            </div>
+                                            <!--<div class="form-check-inline action">
+                                                    <label class="form-check-label" for="check2">
+                                                        <input type="radio" class="form-check-input statusFilter" (click)="changeStatusFilter($event)" [(ngModel)]="status" name="status" value="ACTIVE">Active
+                                                    </label>
+                                                </div>
+                                                <div class="form-check-inline action">
+                                                    <label class="form-check-label">
+                                                        <input type="radio" class="form-check-input statusFilter" name="status" [(ngModel)]="status" value="INACTIVE">Inactive
+                                                    </label>
+                                                </div>-->
+
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger"
+                                    class="table table-bordered table-hover text-center dt-responsive dataTable no-footer dtr-inline">
+                                    <thead>
+                                        <tr>
+
+                                            <th id="sn">S.No</th>
+                                            <th> <b>Pass&nbsp;No</b></th>
+                                            <th class="text-center"><span *ngIf="passFor!=4">Full&nbsp;Name</span> <span
+                                                    *ngIf="passFor==4">Vehicle&nbsp;No</span> </th>
+                                                    <th class="text-center">Vendor&nbsp;Name</th>
+                                            <th class="text-center">Unit</th>
+                                            <th class="text-center">Department</th>
+                                            <!-- <th class="text-center">Letter&nbsp;No</th> -->
+                                            <th class="text-center">Work&nbsp;Location</th>
+                                            <th class="text-center">Type&nbsp;of&nbsp;Pass</th>
+                                            <th class="text-center">Validity&nbsp;From</th>
+                                            <th class="text-center">Validity&nbsp;To</th>
+                                            <th class="text-center">Status</th>
+                                            <th class="text-center">Remarks</th>
+                                            <th class="text-center">Submission</th>
+                                            <th class="text-center">Approval</th>
+                                        </tr>
+
+
+
+
+                                    </thead>
+                                    <tbody>
+
+                                        <tr *ngFor="let pdata of passgenlist;let i=index">
+                                            <td>{{i+1}}</td>
+                                            <td> BIAC-{{pdata.passGenerationId}}</td>
+                                            <td>{{GetpassUsername(pdata.passId)}}</td>
+                                            <td>{{getfirmName()}}</td>
+                                            <td>{{GetUnitCode(pdata.unitID)}}</td>
+                                            <td>{{getDepartmentName(pdata.department)}}</td>
+                                            <!-- <td>{{pdata.letterNo}}</td> -->
+                                            <td>{{pdata.workLocation}}</td>
+                                            <td>{{pdata.typeOfPass}}</td>
+                                            <td>
+                                                {{pdata.passValidFromDate| date: 'dd-MM-yyyy'}}
+
+                                            </td>
+                                            <td>
+                                                {{pdata.passValidToDate| date: 'dd-MM-yyyy'}}
+                                            </td>
+
+
+                                            <td>
+                                                {{PassValidStatus(pdata)}}
+                                            </td>
+                                            <td>
+                                                {{GetpassRemarks(pdata.passId)}}
+                                             </td>
+                                            <td>
+                                                {{pdata.submission=='Unit Pending'||pdata.submission=='Security
+                                                Pending'?'Pending':pdata.submission}}
+
+                                            </td>
+                                            <td>
+                                                {{pdata.approvedStatus}}
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+
+
+                    <!-- </div> -->
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<ng-template #modal let-modal style="height: auto; width: 100%;">
+    <div class="modal-content" style="border: 3px solid #8cb9f8 !important; width: 850px;">
+        <div>
+            <div class="modal-header modal-header-background text-center">
+                <h4 class="modal-title" style="color: white;"><b>Reason for Rejection</b></h4>
+                <label class="close" data-dismiss="modal" aria-label="Close" (click)="modal.close('Save click')">
+                    <span aria-hidden="true"><b style="color: white;">&times;</b></span>
+                </label>
+
+            </div>
+            <div class="modal-body">
+                <table
+                    class="table table-bordered table-hover text-center dt-responsive dataTable no-footer dtr-inline">
+                    <thead>
+                        <tr>
+
+                            <th id="sn">S.No</th>
+                            <th class="text-center">Full&nbsp;Name</th>
+
+                            <th class="text-center">Department</th>
+                            <!-- <th class="text-center">Letter&nbsp;No</th> -->
+                            <th class="text-center">Work&nbsp;Location</th>
+                            <th class="text-center">Type&nbsp;of&nbsp;Pass</th>
+                            <th class="text-center">Submission</th>
+                            <th class="text-center">Approval</th>
+
+
+                        </tr>
+
+
+
+
+                    </thead>
+                    <tbody>
+
+                        <tr *ngFor="let pdata of passgenlist;let i=index">
+                            <td>{{i+1}}</td>
+                            <td>{{GetpassUsername(pdata.passId)}}</td>
+                            <td>{{getDepartmentName(pdata.department)}}</td>
+                            <!-- <td>{{pdata.letterNo}}</td> -->
+                            <td>{{pdata.workLocation}}</td>
+                            <td>{{pdata.typeOfPass}}</td>
+
+
+                            <td>
+                                {{pdata.submission}}
+
+                            </td>
+                            <td>
+                                {{pdata.approvedStatus}}
+                            </td>
+
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" (click)="RejectReason()">Submit</button>
+            </div>
+        </div>
+
+    </div>
+</ng-template>

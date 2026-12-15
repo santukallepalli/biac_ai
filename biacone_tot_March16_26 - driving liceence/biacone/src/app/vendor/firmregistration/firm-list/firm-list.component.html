@@ -1,0 +1,140 @@
+<div class="row">
+    <!-- BEGIN Row -->
+    <!-- <h3> Statutory Documents Reports </h3>   -->
+    <!----GRID-->
+
+    <div class="col-md-12">
+        <!-- BEGIN EXAMPLE TABLE PORTLET-->
+        <div class="portlet light bordered" style="overflow-y: scroll; padding: 0px ;">
+
+            <div>
+                <br>
+                <div >
+                    <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger"
+                        class="table table-bordered table-hover text-center dt-responsive dataTable no-footer dtr-inline">
+                        <thead>
+                            <tr>
+
+                                <th id="sn">S.No</th>
+                                <th class="text-center">Firm&nbsp;Name</th>
+                                <th class="text-center">Firm&nbsp;Short&nbsp;Name</th>
+                                <th class="text-center">Person&nbsp;Name</th>
+                                <th class="text-center">Registered&nbsp;By</th>
+                                <th class="text-center">Contact&nbsp;No</th>
+                                <th class="text-center">Firm&nbsp;OF</th>
+                                <th class="text-center">Licence&nbsp;No</th>
+                                <th class="text-center">Licence&nbsp;Expiry</th>
+                                <!-- <th class="text-center">Shift</th> -->
+                                <th class="text-center">Vendor&nbsp;Type</th>
+                                <th class="text-center">Submission</th>
+                                <th class="text-center" style="display: none;">Date Of Establishment</th>
+                                <th class="text-center" style="display: none;">Email</th>
+                                <th class="text-center" style="display: none;">Pan Number</th>   
+                                <th class="text-center" style="display: none;">Period Of Work</th>   
+
+                                <th style="display: none;">Permanent Address</th>
+                                <th style="display: none;">Present Address</th>
+                                <th style="display: none;">To Date</th>
+
+                                <th style="display: none;">Security&nbsp;Approval</th>
+                                <th style="display: none;">Safety&nbsp;Approval</th>
+                                <th style="display: none;">Admin&nbsp;HOD&nbsp;Approval</th>   
+
+                                <th class="text-center">Approval</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+
+                           
+
+
+                        </thead>
+                        <tbody>
+
+                            <tr *ngFor="let firmdata of firmregdetails;let i=index">
+                                <td>{{i+1}}</td>
+                                <td>{{firmdata.firmName}}</td>
+                                <td>{{firmdata.shortName}}</td>
+                                <td>{{firmdata.nameOfOwner}}</td>
+                                <td>{{getOrganization(firmdata.unitID) }} </td>
+                                <td>{{firmdata.contactNo}}</td>
+                                <td>{{firmdata.whetherFirmIs}}</td>
+                                <td>{{firmdata.contractLicenseNo}}</td>
+                                <td>{{firmdata.contractLicenseExpiryDate|  date: 'dd-MM-yyyy' }}</td>
+                                <!-- <td>{{firmdata.shiftTimings}}</td> -->
+                                <td>{{GetVendorType(firmdata.vendorTypeMasterId)}}</td>
+                                
+                                <td>
+                                    
+                                    <span *ngIf="firmdata.submission=='Not Applied'">
+                                        <a style="color: blue;" (click)="GotoSecurityClearence(firmdata.contractorId)">{{firmdata.submission}}</a>
+                                    </span>
+                                    <span *ngIf="firmdata.submission!='Not Applied'">
+                                        {{firmdata.submission}}
+                                    </span>
+                                  
+
+                                </td>
+                                <td style="display: none;">{{firmdata.dateOfEstablishment}}</td>
+                                <td style="display: none;">{{firmdata.email}}</td>
+                                <td style="display: none;">{{firmdata.panNumber}}</td>
+                                <td style="display: none;">{{firmdata.periodOfWork}}</td>
+                                <td style="display: none;">{{firmdata.permanentAddress}}</td>
+                                <td style="display: none;">{{firmdata.presentAddress}}</td>
+                                <td style="display: none;">{{firmdata.toDate |  date: 'dd-MM-yyyy'}}</td>
+                                <td style="display: none;">{{firmdata.securitySubmission}}</td>
+                                <td style="display: none;">{{firmdata.clearanceSubmission}}</td>
+                                <td style="display: none;">{{firmdata.hodAdminApprovalSubmission}}</td>                                           
+                                <td>
+                                    <span *ngIf="firmdata.status=='Reject'">
+                                        <a style="color: blue;" (click)="showRemarks(modal,firmdata)">{{firmdata.status}}</a>
+                                    </span>
+                                    <span *ngIf="firmdata.status!='Reject'">
+                                        {{firmdata.status}}
+                                    </span>
+                                    </td>
+                                <td>
+                                    <span *ngIf="ShowEdit(firmdata)">
+                                        <button class="btn btn-success allbutton fa fa-edit btn-wide"
+                                            (click)="editfirm(firmdata.contractorId)"
+                                            style="height: 30px !important;border-radius: 3px !important;">
+                                            &nbsp;Edit
+                                        </button>
+                                    </span>
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+                </div>
+
+                <!-- </div> -->
+            </div>
+
+        </div>
+    </div>
+
+</div>
+<ng-template #modal let-modal style="height: auto; width: 100%;">
+    <div class="modal-content" style="border: 3px solid #8cb9f8 !important; width: 850px;">
+        <div>
+            <div class="modal-header modal-header-background text-center">
+                <h4 class="modal-title" style="color: white;"><b>Reason for Rejection</b></h4>
+                <label class="close" data-dismiss="modal" aria-label="Close" (click)="modal.close('Save click')">
+                    <span aria-hidden="true"><b style="color: white;">&times;</b></span>
+                </label>
+
+            </div>
+            <div class="modal-body">
+                <div>
+                    {{firmremark}}
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" (click)="modal.close('Save click')">Close</button>
+            </div>
+        </div>
+
+    </div>
+</ng-template>

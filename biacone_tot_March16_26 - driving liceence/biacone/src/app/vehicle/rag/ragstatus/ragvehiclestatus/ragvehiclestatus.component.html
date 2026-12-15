@@ -1,0 +1,135 @@
+<div class="container-fluid">
+    <div class="page-content" id="pcontent" style=" height: 680px !important;">
+        <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+        <div class="page-content-container">
+          
+        <div>
+            <div class="" style="padding-left: 20px!important;" >
+                <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+                <div class="page-content-container">
+                    <div class=" ">
+                        <h3 class="sub-heading" style="text-transform: uppercase;"><b>Rag Vehicle Status</b></h3>
+                        <div class="pull-right" style="margin-top: -25px;">
+                            <a class="btn btn-primary1" (click)="Back()">Back</a>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <!-- BEGIN Row -->
+                        <!-- <h3 >
+                            <b>Statutory Documents</b>
+                            </h3>   -->
+                        <!----GRID-->
+
+                       
+                        <div class="col-md-8" >
+                            <div class="portlet light portlet-fit portlet-form bordered" style="overflow: none !important;"  id="ragstatus">
+                                <!-- <h3 > <b>Statutory Documents Status</b></h3>  -->
+                                <div class="portlet-body" >
+                                    <div class="form-body" id="form-body" >
+                                        <div class="row" style="padding: 10px 0px;">
+                                                
+                                            <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger" class="table table-bordered table-striped" >
+                                                <thead>
+                                                    <tr class="text-center" style="color: #fff !important;">
+                                                        
+                                                        <th colspan="5" class="text-center">Vendor Name:&nbsp;&nbsp;{{vendorName}} </th>
+                                                    </tr>
+                                                    <tr   id="row" style="padding: 10px 0px;height: 30px;">
+                                                        <th style="width: 50px;"  id="sn" >S.No</th>
+                                                        <th  class="text-center" style="width:200px;">Route&nbsp;No </th>
+                                                        <th  class="text-center" style="width:200px;">Unit</th>
+                                                        <th  class="text-center" style="width:200px;">Registration&nbsp;No </th>
+                                                        <th  class="text-center" style="width:200px;">Model</th>                                                       
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr *ngFor="let vstatus of ragvehiclestatuslst;let i=index">
+                                                        <td  class="text-center text-bold" > {{i+1}} </td>
+                                                        <td> {{vstatus.routeNo}}</td>
+                                                        <td>  {{vstatus.unitName}}</td>
+                                                        <td> 
+                                                            <a style="color: blue; text-decoration-line: underline;"  (click)="GotoVehiclewiseStatus(vstatus)">{{vstatus.registrationNumber}}</a>
+                                                             </td>
+                                                        <td>  {{vstatus.model}} </td>
+                                                        
+                                                    </tr>
+                                                    
+
+                                                    
+
+                                                
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <!-- BEGIN EXAMPLE TABLE PORTLET-->
+                            <div class="portlet light bordered" id="bordered" style="padding: 10px 0px 10px 0px !important;">
+                                <div class="portlet-title">
+                                        <h5><b>Rag Status of : <span style="margin-left: 20px; color: #3e779d;">{{vendorName}}</span></b></h5> 
+                                    
+                                    <div class="portlet-body" id="portlet-body">
+
+                                        
+                                        <div class="row" style="padding: 10px 0px;">
+                                                
+                                            <div class="col-md-12" id="col">
+                                               
+                                             
+                                                <div *ngIf="ragVehiclepersent>=80">
+                                                           
+                                                    <div class="progress" style="height: 27px !important;margin: 10px;">
+                                                        <div class="progress-bar progress-bar-success progress-bar-striped" role="progressbar" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100" [ngStyle]="{'width.%': ragVehiclepersent==null?0:ragVehiclepersent}">
+                                                            <!-- {{ragVehiclepersent}}% Good -->
+                                                        </div>
+                                                      </div>
+                                                   
+                                                      </div>
+                                                     
+                                                      <div *ngIf="80>ragVehiclepersent && ragVehiclepersent>=60">
+                                                        <div class="progress" style="height: 27px !important;margin: 10px;">
+                                                            <div class="progress-bar progress-bar-info progress-bar-striped" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" [ngStyle]="{'width.%': ragVehiclepersent==null?0:ragVehiclepersent}">
+                                                                <!-- {{ragVehiclepersent}}% Fair -->
+                                                              </div>
+                                                         
+                                                        </div>
+                                                      </div>
+                                                      <div *ngIf="60>ragVehiclepersent && ragVehiclepersent>=40">
+                                                        <div class="progress" style="height: 27px !important;margin: 10px;">
+                                                            <div class="progress-bar progress-bar-warning progress-bar-striped" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" [ngStyle]="{'width.%': ragVehiclepersent==null?0:ragVehiclepersent}">
+                                                                <!-- {{ragVehiclepersent}}% To be Upgraded -->
+                                                            </div>
+                                                          </div>
+                                                      </div>
+                                                      <div *ngIf="39>=ragVehiclepersent">
+                                                        <div class="progress" style="height: 27px !important;margin: 10px;">
+                                                            <div class="progress-bar progress-bar-danger progress-bar-striped" role="progressbar" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100" [ngStyle]="{'width.%': ragVehiclepersent==null?0:ragVehiclepersent}">
+                                                                <!-- {{ragVehiclepersent}}% Reject -->
+                                                            </div>
+                                                          </div>
+                                                      </div>
+                                                
+                                            </div>
+                                            
+                                            
+                                            
+        
+                                        </div>
+                                    
+                                    </div>
+                                                
+                                        
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+</div>
+</div>

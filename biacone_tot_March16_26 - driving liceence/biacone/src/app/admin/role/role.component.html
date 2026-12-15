@@ -1,0 +1,152 @@
+<div class="container-fluid">
+    <div class="page-content" id="pcontent" style="padding-bottom: 0px; margin-bottom: 0px; height: 680px !important;">
+        <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+        <div class="page-content-container" id="page-content-container">
+            <p-toast position="center"></p-toast>
+            <div class="page-content-row">
+                <div class="page-content-col">
+                    <div class=" "><br><br>
+                        <h3 class="sub-heading"><b>Manage Roles<span class="red">*</span> </b></h3>
+                    </div>
+                    <div class="row">
+
+                        <div class="col-md-4">
+                            <div class="portlet light bordered" id="rolename">
+                                <div class="portlet-title">
+
+                                    <div class="card-body" id="formalign">
+                                        <form [formGroup]="roleForm" novalidate>
+
+                                            <div>
+                                                <div class="form-group row">
+                                                    <div class="col-md-4">
+                                                        <label class="center-block">Role Name<span class="red">*</span>
+                                                        </label>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <input class="form-control" formControlName="roleName">
+                                                    </div>
+                                                </div>
+                                                <div id="validation1"
+                                                    *ngIf="roleForm.controls['roleName'].invalid && (roleForm.controls['roleName'].dirty || roleForm.controls['roleName'].touched)"
+                                                    class="alert alert-danger">
+                                                    <div *ngIf="roleForm.controls['roleName'].errors.required">
+                                                        Role Name is required.
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <div class="form-group row">
+                                                    <div class="col-md-4"><label
+                                                            class="center-block">Role&nbsp;Description<span
+                                                                class="red">*</span> </label></div>
+                                                    <div class="col-md-6"><input class="form-control"
+                                                            formControlName="roleDesc"></div>
+                                                </div>
+                                                <div id="validation1"
+                                                    *ngIf="roleForm.controls['roleDesc'].invalid && (roleForm.controls['roleDesc'].dirty || roleForm.controls['roleDesc'].touched)"
+                                                    class="alert alert-danger">
+                                                    <div *ngIf="roleForm.controls['roleDesc'].errors.required">
+
+                                                    </div> Role Description is required.
+                                                </div>
+                                            </div>
+                                            <!-- <div >
+                                                <div class="form-group row">
+                                                    <div class="col-md-4"><label class="center-block"><b>Status: </b></label></div>
+                                                    <div class="col-md-6"><input class="form-control" formControlName="status"></div>
+                                                </div>
+                                                    
+                                            </div> -->
+                                            <div class="row btncmn">
+                                                <div class="col-md-4 "></div>
+                                                <div class="col-md-2">
+                                                    <button class="btn btn-wide allbutton "
+                                                        (click)="addRole()">&nbsp;<b><i class="bi bi-floppy-fill"></i>
+                                                            Save</b></button>
+                                                </div>
+                                                <div class="col-md-2 ml-2">
+                                                    <button class="btn btn-wide allbutton1  btn-space-left"
+                                                        (click)="resetRoles()">&nbsp;<b><i
+                                                                class="bi bi-arrow-counterclockwise"></i>
+                                                            Reset</b></button>
+                                                </div>
+                                                <div class="col-md-4"></div>
+                                            </div>
+                                        </form>
+                                    </div>
+
+
+
+
+
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-8">
+                            <div class="portlet light bordered" id="role">
+                                <div class="portlet-title">
+
+                                    <div class="card">
+                                        <div class="card-body">
+
+
+                                            <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger"
+                                                class="table table-condensed">
+                                                <thead>
+                                                    <tr>
+                                                        <th
+                                                            style="width: 37px !important;text-align: center !important;">
+                                                            SI No</th>
+                                                        <th>Role Name</th>
+                                                        <th>Description</th>
+                                                        <th>Status</th>
+                                                        <th class="text-center" style="width: 50px !important;">Action
+                                                        </th>
+
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr *ngFor="let role of roles; let i=index">
+                                                        <td style="text-align: center !important;">{{i+1}}</td>
+                                                        <td>{{ role.roleName }}</td>
+                                                        <td>{{ role.roleDesc }}</td>
+                                                        <td>
+                                                            <div class="row">
+                                                                <div class="col"> <p-inputSwitch onLabel="Y"
+                                                                        offLabel="N" [(ngModel)]="role.status"
+                                                                        (click)="deleteRole(role.roleId)"></p-inputSwitch>
+                                                                </div>
+                                                            </div>
+                                                        </td>
+                                                        <td style="width: 50px !important;">
+                                                            <div class="row">
+                                                                <div class="col"><button
+                                                                        class="btn btn-primary bi bi-pencil-square"
+                                                                        style="width: 62px !important;height: 30px !important;border-radius: 3px !important;"
+                                                                        (click)="editRole(role.roleId)">&nbsp;Edit</button>
+                                                                </div>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+
+
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

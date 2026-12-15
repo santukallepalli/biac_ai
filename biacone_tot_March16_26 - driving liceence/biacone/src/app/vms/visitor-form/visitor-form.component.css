@@ -1,0 +1,41 @@
+select {
+  color: #fff !important;
+}
+
+#form-div{
+height:525px !important;
+overflow: overlay !important; 
+}
+
+#page-content-container
+{
+  margin-top:-37px !important;
+}
+.form-control1{
+font-size: 1.4em !important;
+
+}
+.page-content {
+
+padding-top: 82px !important;
+height: 693px !important;
+}
+
+
+@media only screen and (max-width: 1400px) {
+  .page-content {
+
+    /* height: 530px !important; */
+    height: 530px !important;
+
+  }
+
+  #form-div{
+    height:405px !important;
+  }
+  #border-embose{
+    height:418px !important;
+  }
+
+}
+

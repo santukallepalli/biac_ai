@@ -1,0 +1,96 @@
+<div class="container-fluid">
+    <div class="page-content" id="pcontent" style="padding-bottom: 0px; margin-bottom: 0px; height: 680px !important;">
+        <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+        <div class="page-content-container" id="page-content-container">
+            <div class="page-content-row">
+                <div class="page-content-col" id="page-col"><br><br>
+                    <h3 class="sub-heading"><b>Gate Pass Request</b></h3>
+
+                    <div class="row">
+                        <!-- BEGIN Row -->
+                        <!----GRID-->
+                        <div class="col-md-5">
+                            <div class="portlet light portlet-fit portlet-form bordered" id="border-embose">
+                                <div class="portlet-body">
+                                    <div class="form-body" id="form-div">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <select id="purpose" class="typevisit form-control1"
+                                                    [(ngModel)]="visitorType">
+                                                    <option *ngFor="let type of visitorTypes" [value]="type.code">
+                                                        {{type.name}}</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label style="color: #e80a0a !important;">* Fields are mandatory</label>
+                                            </div>
+                                        </div>
+
+                                        <div [ngSwitch]="visitorType">
+                                            <p-toast position="center"></p-toast>
+
+                                            <!-- official-->
+                                            <div *ngSwitchCase="1">
+                                                <app-official (visitorType)="visitorTypeChanged($event)"
+                                                    [details]="officialVisitorDetails" [action]="action"></app-official>
+                                            </div>
+                                            <!-- official-->
+
+
+                                            <!---personal-->
+                                            <div style="margin-top: 20px;" *ngSwitchCase="2">
+
+                                                <app-foreigner (visitorType)="visitorTypeChanged($event)"
+                                                    [details]="foreignerVisitorDetails"
+                                                    [action]="action"></app-foreigner>
+
+                                            </div>
+
+                                            <!---personal-->
+
+
+                                            <!----import-->
+
+                                            <div *ngSwitchCase="3">
+                                                <app-interview (visitorType)="visitorTypeChanged($event)"
+                                                    [details]="interviewVisitorDetails"
+                                                    [action]="action"></app-interview>
+                                            </div>
+
+                                            <!---import-->
+
+                                            <!---export-->
+                                            <div style="margin-top: 20px;" *ngSwitchCase="4">
+                                                <app-onedaywork (visitorType)="visitorTypeChanged($event)"
+                                                    [details]="oneDayVisitorDetails" [action]="action">
+                                                </app-onedaywork>
+                                            </div>
+                                            <!---export-->
+                                            <!---getepass-->
+                                            <div style="margin-top: 20px;" *ngSwitchCase="5">
+                                                <app-vehiclegatepass (visitorType)="visitorTypeChanged($event)"
+                                                    [details]="oneDayVisitorDetails" [action]="action">
+                                                </app-vehiclegatepass>
+                                            </div>
+                                            <!---getepass-->
+                                        </div>
+
+
+                                    </div>
+                                </div>
+                            </div>
+                            <!--grid-->
+                        </div>
+
+                        <div class="col-md-7">
+
+                            <app-visitor-list></app-visitor-list>
+
+                        </div>
+                        <!--grid closed-->
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>

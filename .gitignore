@@ -1,0 +1,39 @@
+# --- Secrets & Config (NEVER push live passwords) ---
+.env
+.env.*
+!.env.example
+**/application.properties
+**/application-*.properties
+scripts/allowed_schema_review.txt
+
+# --- Angular / Node ---
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+
+# --- Python (biac-ai) ---
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+logs/
+*.log
+
+# --- Java Spring Boot (biac-admin, biac-vms, biac-vehicle) ---
+target/
+biac-admin/bin/
+*.jar
+*.war
+*.class
+
+# --- OS & IDE ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# --- Backup Archives ---
+*.zip
+*.rar
+*.7z

@@ -1,0 +1,190 @@
+<div class="container-fluid">
+    <div class="page-content" id="pcontent" style=" height: 650px !important;">
+        <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+        <div class="page-content-container">
+            <div class=" ">
+                <h3 class="sub-heading" style="text-transform: uppercase;"><b>Rag Vehicle Wise Status</b></h3>
+                <div class="pull-right" style="margin-top: -25px;">
+                    <a class="btn btn-primary1" (click)="Back()">Back</a>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="portlet light portlet-fit portlet-form bordered" style=" margin-top: 10px !important;">
+                        <div class="portlet-body">
+                            <div class="form-body">
+                                <div class="row" style="padding:  0px;">
+
+                                    <table class="table table-bordered table-striped">
+                                        <thead>
+                                            <tr class="text-center" style="color: #fff !important;">
+
+                                                <th colspan="5" class="text-center">{{vendorName}} Details</th>
+
+                                            </tr>
+
+                                            <tr id="row" style="padding: 5px 0px;">
+                                                <th class="text-center" rowspan="2">Vendor</th>
+                                                <!-- <th  class="text-center">Route No</th> -->
+                                                <th class="text-center">Unit</th>
+                                                <th class="text-center">Registration No</th>
+                                                <th class="text-center">Model</th>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>{{vendorName}} </td>
+                                                <!-- <td> {{routeNo}}</td> -->
+                                                <td> {{unitName}}</td>
+                                                <td> {{RegNo}} </td>
+                                                <td> {{Model}} </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+
+        <div class="page-content-container" *ngIf="ragvehicleshow">
+            <div class="portlet-body"
+            style="overflow-y: scroll !important; height: 300px; overflow-x: hidden !important;">
+            <div class="row"> 
+                <div class="col-md-12 form-body">
+                    <div *ngFor="let headerlst of ragvehstatuslst">
+<div class="col-md-4" >
+                        <div style="padding: 30px 0px 10px 72px !important;">
+                            <div class="portlet-title">
+                                {{CheckRagPresentage(headerlst)}}
+
+                                <a href="#{{headerlst.parameterName}}" >  <h3 class="text-left" style="margin-left: 3px !important;font-weight: bold;">
+                                    {{headerlst.parameterName}}</h3> </a>
+                              
+
+                                <h5 style="text-align: left !important;"><b>Total Points-{{headerlst.totalPoints}} :
+                                        <span style="margin-left: 10px; color: #3e779d;">
+                                            Points-{{headerlst.obtainedPoints}}
+                                        </span></b> <br>(Obtained/(Max Score-Not Applicable)*100)</h5>
+                                <div class="portlet-body" id="portlet-body">
+
+                                    <div *ngIf="headerlst.ragPresentage>=80">
+
+                                        <div class="progress" style="height: 27px !important;margin: 10px;">
+                                            <div class="progress-bar progress-bar-success progress-bar-striped"
+                                                role="progressbar" aria-valuenow="40" aria-valuemin="0"
+                                                aria-valuemax="100"
+                                                [ngStyle]="{'width.%': headerlst.ragPresentage==null?0:headerlst.ragPresentage}">
+                                                <!-- {{headerlst.ragPresentage}}% Good -->
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                    <div *ngIf="80>headerlst.ragPresentage && headerlst.ragPresentage>=60">
+                                        <div class="progress" style="height: 27px !important;margin: 10px;">
+                                            <div class="progress-bar progress-bar-info progress-bar-striped"
+                                                role="progressbar" aria-valuenow="50" aria-valuemin="0"
+                                                aria-valuemax="100"
+                                                [ngStyle]="{'width.%': headerlst.ragPresentage==null?0:headerlst.ragPresentage}">
+                                                <!-- {{headerlst.ragPresentage}}% Fair -->
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                    <div *ngIf="60>headerlst.ragPresentage && headerlst.ragPresentage>=40">
+                                        <div class="progress" style="height: 27px !important;margin: 10px;">
+                                            <div class="progress-bar progress-bar-warning progress-bar-striped"
+                                                role="progressbar" aria-valuenow="60" aria-valuemin="0"
+                                                aria-valuemax="100"
+                                                [ngStyle]="{'width.%': headerlst.ragPresentage==null?0:headerlst.ragPresentage}">
+                                                <!-- {{headerlst.ragPresentage}}% To be Upgraded -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div *ngIf="39>=headerlst.ragPresentage">
+                                        <div class="progress" style="height: 27px !important;margin: 10px;">
+                                            <div class="progress-bar progress-bar-danger progress-bar-striped"
+                                                role="progressbar" aria-valuenow="70" aria-valuemin="0"
+                                                aria-valuemax="100"
+                                                [ngStyle]="{'width.%': headerlst.ragPresentage==null?0:headerlst.ragPresentage}">
+                                                <!-- {{headerlst.ragPresentage}}% Reject -->
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+
+
+
+                            </div>
+
+                        </div>
+                    </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="portlet light portlet-fit portlet-form bordered">
+                      
+                            <div class="form-body">
+                                <div *ngFor="let vstatus of ragvehwisestatuslst| orderBy:'parameterId'">
+                                    <div class="row" style="padding:0px;" *ngIf="vstatus.ragstatusParameter.length>0">
+
+                                        <div class="col-md-7">
+                                            <div id="{{vstatus.parameterheadName}}">
+                                                <h3 class="text-left"
+                                                    style="padding-top: 1px !important;margin-left: 5px; font-weight: bold;">
+                                                    {{vstatus.parameterheadName}}</h3>
+                                                <table class="table table-bordered table-striped">
+
+                                                    <thead>
+                                                        <tr id="row" style="padding: 10px 0px; ">
+                                                            <th class="text-center">Parameters</th>
+                                                            <th class="text-center">Max Score</th>
+                                                            <th class="text-center">Obtained</th>
+                                                            <th class="text-center">Not Applicable</th>
+                                                            <th class="text-center">Remarks</th>
+                                                        </tr>
+                                                    </thead>
+
+                                                    <tbody>
+                                                        <tr
+                                                            *ngFor="let paramerer of vstatus.ragstatusParameter| orderBy:'parameterName'">
+                                                            <td class="text-left">{{paramerer.parameterName}}</td>
+                                                            <td>{{paramerer.maxScore}}</td>
+                                                            <td>{{paramerer.obtained}}</td>
+                                                            <td>{{paramerer.notApplicable==true?'Yes':'No'}}</td>
+                                                            <td>{{paramerer.remarks}}</td>
+
+                                                        </tr>
+
+
+                                                    </tbody>
+
+                                                </table>
+                                            </div>
+                                        </div>
+                                       
+                                    </div>
+                                    <div *ngIf="vstatus.ragstatusParameter.length>0"><br></div>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                    <!-- <a href="amt.html" class="btn btn-lg btn-primary pull-right" style="z-index: 10000; margin-top: -50px;padding: 10px;">Back</a> -->
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+</div>

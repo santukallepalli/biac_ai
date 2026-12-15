@@ -1,0 +1,56 @@
+<div class="portlet light bordered" style="padding: 40px 10px 70px 10px !important;">
+    <p-toast position="center"></p-toast>
+    <div class="portlet-title">
+        <!-- <h1 style="margin:15px 0 30px; ">List of Visitors</h1>  -->
+
+
+
+        <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger" class="table table-bordered table-striped">
+            <thead>
+                <tr>
+
+                    <th>S&nbsp;No </th>
+                    <th> Vendor&nbsp;Type</th>
+                    <th> Description</th>
+                    <th style="display: none;">Status</th>
+                    <th>Status</th>
+                    <th>Action</th>
+
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let masterData of vendormasterlst;let i=index">
+
+                    <td id="bgstyle"> {{i+1}} </td>
+
+                    <td>{{masterData.vendorType}}</td>
+                    <td>{{masterData.description}}</td>
+                    <td style="display: none;">{{masterData.status}}</td>
+                    <td class="text-center" id="adminth">
+
+                        <div class="col-3" style="margin-top: 3px !important;">
+                            <p-inputSwitch onLabel="Y" offLabel="N" ng-reflect-is-disabled="true"
+                                (ngModelChange)="updateStatus(masterData)"
+                                [ngModel]="masterData.status ==='Active'"></p-inputSwitch>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="row">
+                            <div class="col-3">
+                                <button class="bi bi-pencil-square allbutton btn-wide"
+                                    (click)="editMaster(masterData.vendorTypeMasterId)"
+                                    style="height: 30px !important;border-radius: 3px !important;">
+                                    &nbsp;Edit
+                                </button>
+                            </div>
+
+                        </div>
+                    </td>
+
+
+                </tr>
+
+            </tbody>
+        </table>
+    </div>
+</div>

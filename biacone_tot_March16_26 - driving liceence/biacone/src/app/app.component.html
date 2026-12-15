@@ -1,0 +1,274 @@
+<!-- BEGIN CONTAINER -->
+<div class="wrapper" style="z-index: 1000;">
+    <!-- BEGIN HEADER -->
+    <header class="page-header" *ngIf="(isUserLoggedIn()||pagePath == '/resetPassword') && pagePath!='screener'">
+        <nav class="navbar mega-menu" role="navigation">
+            <div class="container-fluid">
+                <div class="clearfix navbar-fixed-top">
+                    <!-- Brand and toggle get grouped for better mobile display -->
+                    <button type="button" class="navbar-toggle" data-toggle="collapse"
+                        data-target=".navbar-responsive-collapse">
+                        <span class="sr-only">Toggle navigation</span>
+                        <span class="toggle-icon">
+                            <span class="icon-bar"></span>
+                            <span class="icon-bar"></span>
+                            <span class="icon-bar"></span>
+                        </span>
+                    </button>
+                    <!-- End Toggle Button -->
+                    <!-- BEGIN LOGO -->
+                    <!-- <a id="index" class="page-logo" style="filter: brightness(100%) !important;">
+                        <img src="assets/logo_new.png" alt="Logo" width="200"> -->
+                        <a id="index" class="page-logo">
+                        <img src="assets/layouts/layout/img/logo.png" alt="Logo">
+                    </a>
+                    <!-- END LOGO -->
+                    <!-- <h3 class="hidden-xs hidden-sm" id="h31">Integrated Management System</h3> -->
+                     <h3 class="hidden-xs hidden-sm" id="h31">Integrated Management System</h3>
+
+                    <!-- END SEARCH -->
+                    <!-- BEGIN TOPBAR ACTIONS -->
+                    <div class="topbar-actions" *ngIf="isUserLoggedIn()">
+                        <ul class="nav pull-right"> </ul>
+                        <!-- <ul class="nav navbar-nav">
+                                <li>
+                                    <div id="navlogout"> <i class="icon-user"></i>{{username}}<br> <span style="font-size: 15px;"> {{ time | date: 'MMM dd yyyy hh:mm:ss a' }}</span> &nbsp;&nbsp;  </div>
+                                </li>
+                            </ul> -->
+                        <ul class="nav pull-right" style="margin-top: -10px !important;">
+                            <!-- <li class="dropdown ">
+                                    <a id="navlogout1" class="text-uppercase" (click)="logout()"><i class="icon-key" style="margin-top: 3px !important;"></i> Logout </a>
+                                </li> -->
+                            <li>
+                                <a style="background:none; display: none;" [routerLink]="['/main-scanner']" (click)="GotoScreener()">
+
+                                    <img alt="" style=" cursor: pointer;" src="../assets/images/d-scanner.png"
+                                        width="40">
+                                    <!-- <span style="color: #81a6d6;">
+                                        <p style="text-align: center;"><b>Scanner </b></p>
+                                    </span>  -->
+                                </a>
+
+                            </li>
+                            <li class="dropdown dropdown-user dropdown-light">
+                                <a class="dropdown-toggle" data-toggle="dropdown" data-hover="dropdown"
+                                    data-close-others="true" style="background:none;">
+                                    <img alt="" style="width: 100px;cursor: pointer;"
+                                        src="../assets/images/playstore.jpeg"> <span
+                                        style="color: white;"><b>&nbsp;</b></span> </a>
+                                <ul class="dropdown-menu" style="margin-top: -1px !important;line-height: 25px;">
+                                    <li>
+                                        <a target="_blank" style="font-size: 13px;"
+                                            href="https://drive.google.com/file/d/1PjkAxWoXjV4rNEZIvv3xEJYMgEbNvDvw/view?usp=sharing">
+
+                                            Mobile APK</a>
+                                    </li>
+                                    <li></li>
+                                    <!-- <li> 
+                                        <a target="_blank" style="font-size: 13px;" href="https://drive.google.com/file/d/1U5if_CQdAEKW3E9JHiaWevEcZPlXHqBO/view?usp=sharing">
+                                            
+                                            Tab APK </a>
+                                        </li> 
+                                    -->
+                                </ul>
+                            </li>
+                            <li class="dropdown dropdown-user dropdown-light" style="margin-top: -5px;">
+                                <a class="dropdown-toggle" data-toggle="dropdown" data-hover="dropdown"
+                                    data-close-others="true" style="background:none;">
+
+                                    <img alt="" style="height: 36px; width: 38px;" class="img-circle"
+                                        src="../assets/layouts/layout4/img/user.png"><span
+                                        style="color: rgb(22, 22, 40);">&nbsp;&nbsp;<b>Me</b></span> <i
+                                        class="fa fa-caret-down" aria-hidden="true"></i></a>
+                                <ul class="dropdown-menu" style="margin-top: -1px !important;line-height: 25px;">
+                                    <li>
+                                        <div style="width: 200px;font-size: 13px; margin-left: 15px;">
+                                            <i class="icon-user"></i> {{username}}
+                                        </div>
+                                    </li>
+                                    <li></li>
+                                    <li>
+                                        <a (click)="logout()">
+                                            <div style="width: 200px;font-size: 13px;">
+                                                <i class="icon-key"></i> Log Out
+                                            </div>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                        </ul>
+
+                    </div>
+                    <!-- END TOPBAR ACTIONS -->
+                </div>
+                <!-- BEGIN HEADER MENU -->
+                 <div class="nav-collapse collapse navbar-collapse navbar-responsive-collapse clearfix navbar-fixed-top"
+                    style="position: fixed !important; background: #79050f !important;padding:1px 1px !important;padding-top: 10px;z-index: 1;"
+                    *ngIf="isUserLoggedIn()">
+                    <ul class="nav navbar-nav " *ngFor="let menuItem of menu">
+                        <li class="dropdown more-dropdown">
+                            <a [routerLink]="menuItem.config1" class="text-uppercase" id="das"> <i
+                                    [ngClass]="Logoicon(menuItem.name)"></i>{{menuItem.name}} </a>
+                            <ul class="dropdown-menu drodownMenu " style="margin:1px !important;"
+                                *ngIf="(menuItem.moduleSubMenu) && menuItem.moduleSubMenu.length > 0">
+                                <li *ngFor="let subMenuItem of menuItem.moduleSubMenu"
+                                    [ngClass]="{'dropdown-submenu' : (subMenuItem.moduleSubSubMenu) && subMenuItem.moduleSubSubMenu.length > 0}">
+                                    <a [routerLink]="subMenuItem.config1">{{subMenuItem.name}}</a>
+                                    <ul class="dropdown-menu drodownMenu"
+                                        *ngIf="(subMenuItem.moduleSubSubMenu) && subMenuItem.moduleSubSubMenu.length > 0">
+                                        <li *ngFor="let SubsubMenuItem of subMenuItem.moduleSubSubMenu"
+                                            [ngClass]="{'dropdown-submenu' : (SubsubMenuItem.subMenu) && SubsubMenuItem.subMenu.length > 0}">
+                                            <a [routerLink]="SubsubMenuItem.config1">{{SubsubMenuItem.name}}</a>
+                                            <ul class="dropdown-menu drodownMenu"
+                                                *ngIf="(SubsubMenuItem.subMenu) && SubsubMenuItem.subMenu.length > 0">
+                                                <li *ngFor="let submenu of SubsubMenuItem.subMenu">
+                                                    <a [routerLink]="submenu.config1">{{submenu.name}}</a>
+                                                </li>
+                                            </ul>
+                                        </li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </li>
+
+                    </ul>
+                    <!-- <ul class="nav navbar-nav">
+                        <li class="dropdown more-dropdown">
+                            <a class="text-uppercase" id="das"> <i class="icon-user"></i>DashBoard  </a>
+                            <ul class="dropdown-menu drodownMenu">
+                                <li>
+                                    <a [routerLink]="['/visitordashboard']">Admin DashBoard</a>
+                                    <a [routerLink]="['/unitVisitorDashboard']">Unit DashBoard </a>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul> -->
+
+                    <!-- <ul class="nav navbar-nav">
+                            <li class="dropdown more-dropdown">
+                                <a class="text-uppercase" id="das"> <i class="icon-user"></i>Vehicle </a>
+                                <ul class="dropdown-menu drodownMenu">
+                                    <li>
+                                        <a [routerLink]="['/vehiclegatepass']">Vehicle Gate Pass</a>
+                                    </li>
+
+                                    <li class="dropdown-submenu">
+                                        <a>Fleet Analysis Report</a>
+
+                                        <ul class="dropdown-menu drodownMenu">
+                                            <li>
+                                                <a [routerLink]="['/far_report']" class="nav-link ">Report</a>
+                                            </li>
+                                            <li class="dropdown-submenu">
+                                                <a>Masters</a>
+                                                <ul class="dropdown-menu drodownMenu">
+                                                    <li>
+                                                        <a [routerLink]="['/vendorbuses']" class="nav-link ">Vendor Buses</a>
+                                                    </li>
+                                                    <li>
+                                                        <a [routerLink]="['/vehicleregistration']" class="nav-link ">Vehicle Registration</a>
+                                                    </li>
+                                                    <li>
+                                                        <a [routerLink]="['/pollutioncertificate']" class="nav-link ">Pollution Certificate</a>
+                                                    </li>
+                                                    <li>
+                                                        <a [routerLink]="['/vehicleinsurance']" class="nav-link ">Vehicle Insurance</a>
+                                                    </li>
+                                                    <li>
+                                                        <a [routerLink]="['/vehiclefitness']" class="nav-link ">Vehicle Fitness</a>
+                                                    </li>
+                                                    <li>
+                                                        <a [routerLink]="['/vehiclepermit']" class="nav-link ">Vehicle Permit</a>
+                                                    </li>
+                                                    <li>
+                                                        <a [routerLink]="['/roadtax']" class="nav-link ">Road Tax</a>
+                                                    </li>
+                                                </ul>
+                                            </li>
+                                            
+                                           
+
+                                        </ul>
+                                    </li>
+                                    <li class="dropdown-submenu">
+                                        <a>Vehicle Analysis Report</a>
+                                        <ul class="dropdown-menu drodownMenu">
+                                            <li>
+                                                <a [routerLink]="['/vehiclemomentstatus']" class="nav-link ">Vehicle Moment status</a>
+                                            </li>
+                                            <li>
+                                                <a [routerLink]="['/vehiclestatusreport']" class="nav-link ">Vehicle Status Report</a>
+                                            </li>
+                                        </ul>
+                                    </li>
+                                    <li class="dropdown-submenu">
+                                        <a >RAG</a>
+
+                                        <ul class="dropdown-menu drodownMenu">
+                                            <li>
+                                                <a [routerLink]="['/ragstatus']" class="nav-link ">RAG Status</a>
+                                            </li>
+                                            <li>
+                                                <a [routerLink]="['/vehicleinspection']" class="nav-link ">Vehicle Inspection</a>
+                                            </li>
+                                            <li>
+                                                <a [routerLink]="['/masters']" class="nav-link ">Vehicle Masters</a>
+                                            </li>
+                                            <li>
+                                                <a [routerLink]="['/inspectionparamater']" class="nav-link ">Inspection Parameters</a>
+                                            </li>
+                                            <li>
+                                                <a [routerLink]="['/inspectionheader']" class="nav-link ">Inspection Headers</a>
+                                            </li>
+                                           
+                                        
+                                           
+                                          
+                                           
+                                        </ul>
+
+                                    </li>
+
+
+
+                                </ul>
+                            </li>
+                        </ul> -->
+
+                    <!-- <ul class="nav navbar-btn">
+            <li>
+                <button class="btn btn-danger" (click)="logout()"><i class="fa fa-sign-out"></i>Logout</button>
+            </li>
+        </ul> -->
+
+                </div>
+                <!-- END HEADER MENU -->
+            </div>
+            <!--/container-->
+        </nav>
+    </header>
+
+
+    <!-- END HEADER -->
+    <div class="container-12" style="background-color: #ffffff !important;">
+
+        <router-outlet></router-outlet>
+
+        <br><br><br><br><br><br>
+
+    </div>
+
+    <!-- background-color: #79050f !important; -->
+    <div  *ngIf="pagePath!='screener'">
+        <div class="container">
+            <div class="copyright">
+                &copy; Design & Developed by
+                <a style="text-decoration: underline !important;" href="https://www.deoapps.com/" target="_blank">Deo
+                    Apps</a>
+            </div>
+        </div>
+    </div>
+
+    <app-spinner></app-spinner>
+</div>
+<app-ai-assistant *ngIf="isUserLoggedIn() && roleId == 174 && pagePath !== 'screener'"></app-ai-assistant>

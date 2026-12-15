@@ -1,0 +1,128 @@
+
+
+    <div class="portlet-body">
+        <form class="form-horizontal" action="#" id="form1" [formGroup]="registrationForm">
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                    <!-- <div class="col-lg-3">
+                        <label class="control-label">
+                            <b>Vendor Name<span class="red">*</span></b>
+                        </label>
+                    </div>
+                    <div class="col-lg-3">
+                        <select class="form-control" name="delivery" formControlName="vendorId">
+                            <option value="">-- Select --</option>
+                        <option *ngFor="let bus of firmReglst" [value]="bus.contractorId">{{bus.firmName}}</option>
+                        </select>
+                    </div> -->
+                    <div class="col-md-3">
+                        <label class="control-label">
+                            <b>Vehicle Registration No<span class="red">*</span></b>
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <input style="text-transform: uppercase;" type="text" class="form-control" name="text" formControlName="vehicleRegNo" maxlength="11">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="control-label">
+                            <b>Vehicle Type <span class="red">*</span></b>
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-control" name="delivery" formControlName="vehicleType">
+                            <option value="">-- Select --</option>
+                            <option *ngFor="let master of vehiclemasterlst" [value]="master.vehicleTypeID">{{master.vehicleType}}</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                   
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                    <div class="col-md-3">
+                        <label class="control-label">
+                            <b>Manufacturer<span class="red">*</span></b>
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="text" class="form-control" name="text" formControlName="manufacture">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="control-label">
+                            <b>Manufacturing date</b>
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="date" class="form-control" [value]="currentDate | date:'yyyy-MM-dd'" formControlName="manufactureDate">
+                    </div>
+                  
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                   
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                    <div class="col-md-3">
+                        <label class="control-label">
+                            <b>Seating capacity<span class="red">*</span></b>
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="text" class="form-control" name="text" formControlName="seatingCapaciy" (keypress)="numberOnly($event)">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="control-label">
+                            <b>Remarks</b>
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="text" class="form-control" name="text" formControlName="description">
+                    </div>
+                </div>
+
+            </div>
+            <div class="form-group">
+                <div class="col-md-12" id="col">
+                    <div class="col-md-3">
+                        <label class="control-label">
+                            <b>Upload Document</b>
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <input  type="file" class="form-control"  (change)="onSelectedDocChange($event)">
+                    </div>
+                    </div>
+            </div>
+           
+            <!-- <div class="col-md-4">
+        <label class="control-label col-md-3"><b>Status</b></label>
+        <input type="checkbox" checked class="make-switch" id="test" data-size="small">
+    </div> -->
+    <div class="row">
+        <div class="col-md-12 text-center red" *ngIf="requiredmsg"><br />
+            <b>Please enter mandatory fields</b>
+        </div>
+    </div>
+    <div class="form-actions">
+        <div class="row">
+            <div class="col-md-12 text-center">
+                <button class="btn btn-info gap btn-wide allbutton" type="submit" (click)="registerVehicle()">
+                    <i class="fa fa-floppy-o" allbutton></i>&nbsp;
+                    <b *ngIf="selectedRegId==0">Submit</b>
+                    <b *ngIf="selectedRegId!=0">Update</b>
+                </button>
+                <button class="btn btn-primary gap btn-wide allbutton1 bi bi-arrow-counterclockwise" type="button" (click)="RegistrationFormreset()" icon="pi pi-times">&nbsp;<b>Clear</b></button>
+                <!-- <button type="button" (click)="showDialog()" pButton icon="pi pi-info-circle" label="">Show</button> -->
+            </div>
+        </div>
+    </div>
+
+        </form>
+    </div>

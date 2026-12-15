@@ -1,0 +1,179 @@
+<div class="container-fluid">
+  <div class="page-content" id="pcontent" style="padding-bottom: 0px; margin-bottom: 0px; height: 680px !important;">
+    <!-- BEGIN SIDEBAR CONTENT LAYOUT -->
+    <div class="page-content-container" id="page-content-container" id="mdata">
+      <div class="page-content-row">
+
+        <div class="page-content-col" >
+          <div class=" "><br><br>
+            <h3 class="sub-heading"><b>Master Data Management </b></h3>
+          </div>
+          <!-- BEGIN EXAMPLE TABLE PORTLET-->
+          <div class="portlet light bordered" id="mastrdata">
+            <div class="portlet-title">
+              <!-- <h1 style="margin:15px 0 30px; ">List of Visitors</h1>    style="padding: 12px 10px 0px 10px !important;"-->
+              <div class="caption font-dark">
+              </div>
+
+              <div class="portlet-body">
+                <div class="">
+
+                  <div class="card-body">
+                    <div class="row">
+                      <div class="col-md-5" [formGroup]="parameterForm">
+                        <div class="form-group row">
+                          <div class="col-md-3">
+                            <label class="center-block">Asset Type </label>
+                          </div>
+                          <div class="col-md-9">
+
+                            <div class="col-md-6">
+                              <select class="form-select" formControlName="configType" style="height: 35px;">
+                                <option value="">-- Select --</option>
+                                <option *ngFor="let configType of configTypes" [value]="configType.configTypeId">
+                                  {{configType.configTypeName}}</option>
+                              </select>
+                            </div>
+                            <div class="col-md-4">
+                              <button class="btn btn-wide allbutton bi bi-plus-circle"
+                                (click)="openConfigForm()">&nbsp;&nbsp;Add Description Paramater</button>
+                            </div>
+                          </div>
+                        </div>
+                        <!-- <div class="col-md">
+                                                
+                                            </div> -->
+                      </div>
+                    </div>
+                  </div>
+                  <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger" 
+                    class="row-border hover table table-striped table-condensed">
+                    <thead>
+                      <tr>
+                        <th style="width: 37px !important;text-align: center !important;">SI No</th>
+                        <th>Item</th>
+                        <th>Asset Type</th>
+                        <th>Description</th>
+                        <th style="width: 80px !important;text-align: center !important;">Status</th>
+                        <th style="width: 80px !important; text-align: center !important;">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let param of parameters;let i=index">
+                        <td style=" text-align: center !important;">{{i+1}}</td>
+                        <td>{{param.configVal}}</td>
+                        <td>{{ (param.configType) ? param.configType.configTypeName : ''}}</td>
+                        <td>{{(param.configValDesc)? param.configValDesc : ''}}</td>
+                        <td>
+                            
+                                  <p-inputSwitch [(ngModel)]="param.status" (click)="deleteConfigParam(param.configId, param.status)">
+                                  </p-inputSwitch>
+                               
+                        </td>
+                        <td>
+                          <div class="row">
+                            <div class="col-5">
+                                <button class="btn btn-wide allbutton"
+                                style=" border-radius: 3px !important;"
+                                (click)="editConfigParam(param.configId)">&nbsp;  <i class="bi bi-pencil-square"></i>Edit </button>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+
+                  </table>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+
+  <p-dialog [(visible)]="showConfigForm">
+
+    <p-header>
+      Add Config Values
+    </p-header>
+    <form [formGroup]="configForm">
+      <div class="row">
+        <div class="col-12 row form-group">
+          <div class="col-6">
+            <label>Item</label>
+          </div>
+          <div class="col-12">
+            <input type="text" class="form-control" name="configVal" formControlName="configVal">
+          </div>
+        </div>
+      </div>
+      <!-- <div class="row">
+        <div class="col-12 row">
+            <div class="col-12">
+                <label>Item Path</label>
+            </div>
+            <div class="col-12">
+                <input type="text" class="form-control" name="configVal2" formControlName="configVal2">
+            </div>
+        </div>
+    </div>
+   <div class="row">
+        <div class="col-12 row">
+            <div class="col-12">
+                <label>Config Value 3</label>
+            </div>
+            <div class="col-12">
+                <input type="text" class="form-control" name="configVal3" formControlName="configVal3">
+            </div>
+        </div>
+    </div>
+
+      <div class="row">
+        <div class="col-12 row">
+          <div class="col-12">
+            <label>Asset Type</label>
+          </div>
+          <div class="col-12" formGroupName="configType">
+            <input type="text" class="form-control" name="configType" formControlName="configTypeId" readonly>
+          </div>
+        </div>
+      </div> -->
+      <div class="row">
+        <div class="col-12 row">
+          <div class="col-12">
+            <label>Description</label>
+          </div>
+          <div class="col-12">
+            <input type="text" class="form-control" name="configValDesc" formControlName="configValDesc">
+          </div>
+        </div>
+      </div>
+      <!-- <div class="row" style="margin-top: 10px !important;">
+        <div class="col-12 row">
+          <div class="col-6">
+            <label>Is It Parent?</label>
+          </div>
+          <div class="col-6">
+            <p-inputSwitch formControlName="isParent"></p-inputSwitch>
+
+            
+          </div>
+        </div>
+      </div> -->
+      <p-footer>
+        <div class="row">
+          <div class="col-12 text-center btncmn">
+            <button class="btn btn-wide btn-primary allbuttonbi bi-plus-circle" (click)="addConfig()">&nbsp;<b>Add Config</b></button>
+            <button class="btn btn-wide allbutton1 bi bi-arrow-counterclockwise" (click)="configForm.reset()">&nbsp;<b>Clear</b></button>
+          </div>
+        </div>
+      </p-footer>
+    </form>
+  </p-dialog>
+
+  <p-confirmDialog header="Confirmation" icon="pi pi-exclamation-triangle"></p-confirmDialog>

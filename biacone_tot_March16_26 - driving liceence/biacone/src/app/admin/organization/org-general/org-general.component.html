@@ -1,0 +1,212 @@
+<div>
+    <form [formGroup]="orgGeneralForm" novalidate>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group row" style="margin-top: 10px !important;">
+                    <div class="col-md-5">
+                        <label class="center-block">Is It Parent Organization:</label>
+                    </div>
+                    <div class="col-md-1">
+                        <input type="checkbox" class="form-control" formControlName="isParentOrg"
+                               (change)="CheckIsParentOrg(isParentOrg=isParentOrg?false:true)" style="margin-top: -8px !important;">
+                        <!-- <input type="checkbox" pInputText  class="form-control" formControlName="isParentOrg"> -->
+                        <!-- <p-checkbox [formControl]="myFormGroup.controls['isParentOrg']"></p-checkbox> -->
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12" *ngIf="!isParentOrg">
+                <div class="form-group row">
+                    <div class="col-md-5"><label class="center-block">Parent Organization <span class="red">*</span></label></div>
+                    <div class="col-md-4">
+                        <select class="form-control" formControlName="parentOrgId">
+                            <option value="">-- Select --</option>
+                            <option *ngFor="let org of orgs" [value]="org.orgId">{{org.orgName}}</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="validation1" *ngIf="orgGeneralForm.controls['parentOrgId'].invalid && (orgGeneralForm.controls['parentOrgId'].dirty || orgGeneralForm.controls['orgName'].touched)" class="alert alert-danger">
+                    <div *ngIf="orgGeneralForm.controls['parentOrgId'].errors.required">
+                        <b>Parent Organization is required.</b>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-md-12"><label class="center-block">Organization Name <span class="red">*</span></label></div>
+                    <div class="col-md-12"><input class="form-control" formControlName="orgName" autocomplete="off"></div>
+                </div>
+                <div id="validation1" *ngIf="orgGeneralForm.controls['orgName'].invalid && (orgGeneralForm.controls['orgName'].dirty || orgGeneralForm.controls['orgName'].touched)" class="alert alert-danger">
+                    <div *ngIf="orgGeneralForm.controls['orgName'].errors.required">
+
+                    </div>
+                    <div *ngIf="orgGeneralForm.get('orgName').hasError('required')">
+
+                    </div>  <b>Organization Name is required.</b>
+                    <div *ngIf="orgGeneralForm.get('orgName').hasError('pattern')">
+                        <b>It is not a valid name.</b>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-md-12"><label class="center-block">Organization Code <span class="red">*</span></label></div>
+                    <div class="col-md-12"><input class="form-control" formControlName="orgCode" autocomplete="off"></div>
+                </div>
+                <div id="validation1" *ngIf="orgGeneralForm.controls['orgCode'].invalid && (orgGeneralForm.controls['orgCode'].dirty || orgGeneralForm.controls['orgCode'].touched)" class="alert alert-danger">
+                    <div *ngIf="orgGeneralForm.controls['orgCode'].errors.required">
+
+                    </div>  <b>Organization Code is required.</b>
+                </div>
+            </div>
+
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-md-12"><label class="center-block">Web Site</label></div>
+                    <div class="col-md-12"><input class="form-control" formControlName="orgWebsite" autocomplete="off"></div>
+                </div>
+                <div id="validation1" *ngIf="orgGeneralForm.controls['orgWebsite'].invalid && (orgGeneralForm.controls['orgWebsite'].dirty || orgGeneralForm.controls['orgWebsite'].touched)" class="alert alert-danger">
+                    <div *ngIf="orgGeneralForm.controls['orgWebsite'].errors.required">
+
+                    </div>  <b>Website is required.</b>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-md-12"><label class="center-block">Phone<span class="red">*</span></label></div>
+                    <div class="col-md-12"><input class="form-control" formControlName="orgPhoneNo" minlength="10" maxlength="16" autocomplete="off"></div>
+                </div>
+                <div id="validation1" *ngIf="orgGeneralForm.controls['orgPhoneNo'].invalid && (orgGeneralForm.controls['orgPhoneNo'].dirty || orgGeneralForm.controls['orgPhoneNo'].touched)" class="alert alert-danger">
+                    <div *ngIf="orgGeneralForm.controls['orgPhoneNo'].errors.required">
+
+                    </div>
+                    <div *ngIf="orgGeneralForm.get('orgPhoneNo').hasError('required')">
+
+                    </div> <b>Phone No is required.</b>
+                    <div *ngIf="orgGeneralForm.get('orgPhoneNo').hasError('pattern')">
+                        <b> It is not a valid mobile number.</b>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-md-12"><label class="center-block">Description <span class="red">*</span></label></div>
+                    <div class="col-md-12">
+                        <textarea class="form-control" formControlName="orgDescription" type=""></textarea>
+                    </div>
+                </div>
+                <div id="validation1"
+                     *ngIf="orgGeneralForm.controls['orgDescription'].invalid && (orgGeneralForm.controls['orgDescription'].dirty || orgGeneralForm.controls['orgDescription'].touched)"
+                     class="alert alert-danger">
+                    <div *ngIf="orgGeneralForm.controls['orgDescription'].errors.required">
+
+                    </div> <b>Description is required.</b>
+                </div>
+            </div>
+            <!--
+                  <div class="col-md-6">
+                      <div class="form-group row">
+                          <div class="col-md-12"><label class="center-block">Logo </label></div>
+                          <div class="col-md-12"><input class="form-control" formControlName="orgLogo"></div>
+                      </div>
+                      <div *ngIf="orgGeneralForm.controls['orgLogo'].invalid && (orgGeneralForm.controls['orgLogo'].dirty || orgGeneralForm.controls['orgLogo'].touched)" class="alert alert-danger">
+                          <div *ngIf="orgGeneralForm.controls['orgLogo'].errors.required">
+                              Logo is required.
+                          </div>
+                      </div>
+                  </div>
+                  -->
+            <!-- <div class="col-md-6">
+                      <div class="form-group row">
+                          <div class="col-md-12"><label class="center-block">Location </label></div>
+                          <div class="col-md-12"><input class="form-control" formControlName="orgLocation"></div>
+                      </div>
+                      <div *ngIf="orgGeneralForm.controls['orgLocation'].invalid && (orgGeneralForm.controls['orgLocation'].dirty || orgGeneralForm.controls['orgLocation'].touched)" class="alert alert-danger">
+                          <div *ngIf="orgGeneralForm.controls['orgLocation'].errors.required">
+                             Location is required.
+                          </div>
+                      </div>
+                  </div> -->
+
+        </div>
+        <!--<div class="row">
+
+
+
+                 <div class="col-md-6">
+                    <div class="form-group row">
+                        <div class="col-md-12">
+                            <label class="center-block">Status</label>
+                        </div>
+                        <div class="col-md-12">
+                            <p-inputSwitch formControlName="orgStatus"></p-inputSwitch>
+                        </div>
+                    </div>
+                    <div *ngIf="orgGeneralForm.controls['orgStatus'].invalid && (orgGeneralForm.controls['orgStatus'].dirty || orgGeneralForm.controls['orgStatus'].touched)" class="alert alert-danger">
+                        <div *ngIf="orgGeneralForm.controls['orgStatus'].errors.required">
+                            Status is required.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <div class="row">
+
+
+                <div class="col-md-6">
+                    <div class="form-group row">
+                        <div class="col-md-12"><label class="center-block">Display Name</label></div>
+                        <div class="col-md-12">
+                            <input class="form-control" formControlName="orgDisplayName">
+                        </div>
+                    </div>
+                    <div *ngIf="orgGeneralForm.controls['orgDisplayName'].invalid && (orgGeneralForm.controls['orgDisplayName'].dirty || orgGeneralForm.controls['orgDisplayName'].touched)" class="alert alert-danger">
+                        <div *ngIf="orgGeneralForm.controls['orgDisplayName'].errors.required">
+                            Display name is required.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <div class="row">
+
+
+
+                <div class="col-md-6">
+                    <div class="form-group row">
+                        <div class="col-md-12"><label class="center-block">Remarks</label></div>
+                        <div class="col-md-12">
+                            <input class="form-control" formControlName="orgRemarks">
+                        </div>
+                    </div>
+                    <div *ngIf="orgGeneralForm.controls['orgRemarks'].invalid && (orgGeneralForm.controls['orgRemarks'].dirty || orgGeneralForm.controls['orgRemarks'].touched)" class="alert alert-danger">
+                        <div *ngIf="orgGeneralForm.controls['orgRemarks'].errors.required">
+                            Remarks is required.
+                        </div>
+                    </div>
+                </div>
+
+            </div> -->
+        <div class="row">
+            <div class="col-md-12 text-center red" *ngIf="requiredmsg"><br />
+                <b>Please enter mandatory fields</b>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col text-center">
+                <button class="btn btn-info btn-wide allbutton"
+                        (click)="addedGeneralvalues()">
+                    &nbsp;<b><i class="bi bi-arrow-right-short"></i> Next</b>
+                </button>
+                <button class="btn btn-info btn-wide allbutton1" (click)="reset()">&nbsp;<b><i class="bi bi-arrow-counterclockwise"></i> Reset</b></button>
+            </div>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,72 @@
+<div class="portlet light bordered" style="padding: 40px 10px 70px 10px !important;" id="ragheaderlst">
+    <p-toast position="center"></p-toast>
+    <div class="portlet-title">
+        <!-- <h1 style="margin:15px 0 30px; ">List of Visitors</h1>  -->
+
+        <div class="portlet-body" id="portlet-body">
+
+            <div class="row" id="row">
+                <div class="tools"></div>
+            </div>
+            <div>
+             
+                <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger"
+                    class="table table-bordered table-striped">
+                    <thead>
+
+                        <tr>
+                            <th id="sn">S&nbsp;No</th>
+                            <th class="text-center">Inspection&nbsp;Parameter&nbsp;Name</th>
+                            <th class="text-center">Inspection&nbsp;Head&nbsp;Name</th>
+                            <th class="text-center" id="sn1">Discription</th>
+                            <th class="text-center" style="width: 10px !important;">Status</th>
+                            <th class="text-center" style="width: 10px !important;">Action</th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let parameter of parameterslst;let i=index">
+                            <td id="bgstyle" style="width: 50px !important;text-align: center !important;"> {{i+1}}
+                            </td>
+                            <td>{{parameter.inspectionParameterName}}</td>
+                            <td>{{parameter.parameterParentName}}</td>
+                            <td>{{parameter.description}}</td>
+                            <td class="text-center" id="adminth">
+
+                                <span *ngIf="parameter.isActive==true">
+                                    <button class="btn btn-xs btn-success"
+                                        (click)="ParamterStatus(parameter,false)">Active</button>
+                                </span>
+                                <span *ngIf="parameter.isActive==false">
+                                    <button class="btn btn-xs btn-danger"
+                                        (click)="ParamterStatus(parameter,true)">InActive</button>
+                                </span>
+                            </td>
+                            <td class="text-center" id="adminth">
+                                <div class="row">
+                                    <div class="col-3">
+                                        <button class="btn btn-success allbutton bi bi-pencil-square btn-wide"
+                                            (click)="editParameter(parameter.inspectionParameterId)"
+                                            style="height: 30px !important;border-radius: 3px !important;"> Edit
+                                        </button>
+                                    </div>
+
+                                </div>
+                            </td>
+                        </tr>
+
+
+
+
+
+
+                    </tbody>
+
+                </table>
+
+
+
+            </div>
+        </div>
+    </div>
+</div>

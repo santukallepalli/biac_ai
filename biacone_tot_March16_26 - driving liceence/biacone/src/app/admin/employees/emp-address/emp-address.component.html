@@ -1,0 +1,165 @@
+<div>
+    <form [formGroup]="empAddressForm" novalidate>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-md-12">
+                        <label class="center-block">Address <span class="red">*</span></label>
+                    </div>
+
+                    <div class="col-md-12">
+                        <textarea class="form-control" formControlName="addressLine1"></textarea>
+                    </div>
+
+                </div>
+                <div id="validation1" *ngIf="empAddressForm.controls['addressLine1'].invalid && (empAddressForm.controls['addressLine1'].dirty || empAddressForm.controls['addressLine1'].touched)" class="alert alert-danger">
+                    <div *ngIf="empAddressForm.controls['addressLine1'].errors.required">
+                        <b> Address is required.</b>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- <div class="row">
+          <div class="col-md-12">
+              <div class="form-group row">
+                  <div class="col-md-12">
+                  <label class="center-block">Address Line2 </label>
+               </div>
+
+              <div class="col-md-12">
+                  <input class="form-control" formControlName="addressLine2">
+              </div>
+              <div *ngIf="empAddressForm.controls['addressLine2'].invalid && (empAddressForm.controls['addressLine2'].dirty || empAddressForm.controls['addressLine2'].touched)" class="alert alert-danger">
+                  <div *ngIf="empAddressForm.controls['addressLine2'].errors.required">
+                      Address is required.
+                  </div>
+               </div>
+          </div>
+          </div>
+    </div> -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-md-12">
+                        <label class="center-block">City<span class="red">*</span></label>
+                    </div>
+
+                    <div class="col-md-12">
+                        <input class="form-control" name="city" formControlName="city" minlength="2" maxlength="20" autocomplete="off">
+                    </div>
+                </div>
+                <div id="validation1" *ngIf="empAddressForm.controls['city'].invalid && (empAddressForm.controls['city'].dirty || empAddressForm.controls['city'].touched)" class="alert alert-danger">
+                    <div *ngIf="empAddressForm.controls['city'].errors.required">
+
+                    </div>
+                    <div *ngIf="empAddressForm.get('city').hasError('required')">
+
+                    </div>   <b>
+                        City is required.
+                    </b>
+                    <div *ngIf="empAddressForm.get('city').hasError('pattern')">
+                        <b> It is not a valid city name .</b>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-md-12">
+                        <label class="center-block">State<span class="red">*</span></label>
+                    </div>
+
+                    <div class="col-md-12">
+                        <input class="form-control" name="state" formControlName="state" minlength="2" maxlength="20" autocomplete="off">
+                    </div>
+                </div>
+                <div id="validation1" *ngIf="empAddressForm.controls['state'].invalid && (empAddressForm.controls['state'].dirty || empAddressForm.controls['state'].touched)" class="alert alert-danger">
+                    <div *ngIf="empAddressForm.controls['state'].errors.required">
+
+                    </div>
+                    <div *ngIf="empAddressForm.get('state').hasError('required')">
+
+                    </div>  <b>
+                        State is required.
+                    </b>
+                    <div *ngIf="empAddressForm.get('state').hasError('pattern')">
+                        <b>It is not a valid state name .</b>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-md-12">
+                        <label class="center-block">Country<span class="red">*</span></label>
+                    </div>
+
+                    <div class="col-md-12">
+                        <input class="form-control" name="country" formControlName="country" minlength="2" maxlength="20" autocomplete="off">
+                    </div>
+                </div>
+                <div id="validation1" *ngIf="empAddressForm.controls['country'].invalid && (empAddressForm.controls['country'].dirty || empAddressForm.controls['country'].touched)" class="alert alert-danger">
+                    <div *ngIf="empAddressForm.controls['country'].errors.required">
+
+                    </div>
+                    <div *ngIf="empAddressForm.get('country').hasError('required')">
+
+                    </div> <b>
+                        Country is required.
+                    </b>
+                    <div *ngIf="empAddressForm.get('country').hasError('pattern')">
+                        <b> It is not a valid Country name .</b>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-md-12">
+                        <label class="center-block">Zip Code<span class="red">*</span></label>
+                    </div>
+
+                    <div class="col-md-12">
+                        <input class="form-control" name="zipCode" formControlName="zipCode" minlength="6" maxlength="6" autocomplete="off">
+                    </div>
+                </div>
+                <div id="validation1" *ngIf="empAddressForm.controls['zipCode'].invalid && (empAddressForm.controls['zipCode'].dirty || empAddressForm.controls['zipCode'].touched)" class="alert alert-danger">
+                    <div *ngIf="empAddressForm.controls['zipCode'].errors.required">
+
+                    </div>
+                    <div *ngIf="empAddressForm.get('zipCode').hasError('required')">
+
+                    </div><b>
+                        ZipCode is required.
+                    </b>
+                    <div *ngIf="empAddressForm.get('zipCode').hasError('pattern')">
+                        <b> It is not a valid zipCode.</b>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 text-center red" *ngIf="requiredmsg"><br />
+                <b>Please enter mandatory fields</b>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 text-center btncmn">
+                <button class="btn btn-success btn-space-right allbutton btn-wide  fa fa-arrow-left " (click)='backgeneral()'>&nbsp;<b>Back</b></button> &nbsp;&nbsp; &nbsp;
+                <button class="btn btn-success btn-space-right allbutton btn-wide   " [ngClass]="[ savebutton ? 'disableclass' : '']" (click)='addAddressValues()'>
+                    <b *ngIf="!isEdit">&nbsp;<i class="bi bi-floppy-fill"></i> Save</b>
+                    <b *ngIf="isEdit">&nbsp;Update</b>
+                </button>
+                <button class="btn btn-success btn-space-left allbutton1 btn-wide " (click)="EmpAddressFormreset()">&nbsp;&nbsp;
+                    <b><i class="bi bi-arrow-counterclockwise"></i> Reset</b></button>
+
+            </div>
+        </div>
+    </form>
+</div>

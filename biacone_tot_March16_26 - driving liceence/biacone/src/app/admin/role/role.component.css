@@ -1,0 +1,59 @@
+.shadow {
+    box-shadow: 5px 10px;
+}
+thead { 
+    background-attachment:fixed;
+    background: linear-gradient(#3e779d, #65a9d7) !important;
+    
+ }
+ th{
+    color: white;
+    border: 1px solid #a6a6a6 !important;
+ }
+table tr td {
+    border: 1px solid #a6a6a6 !important;
+}
+.btn-wide  {
+    width: 95px !important;
+    height: 36px !important;
+    border-radius: 3px !important;
+}
+.fa-edit{
+    font-size: 14px !important;
+    }
+    .btncmn{
+        margin-left: -7px !important;
+    }
+    .fa-floppy-o{
+
+        margin-left:-15px !important;
+    }
+
+    .page-content {
+        padding-top: 57px !important;
+        height: 693px !important;
+    }
+
+
+
+    #role{
+        height: 525px !important;
+        overflow-y: scroll !important;
+    }
+@media only screen and (max-width: 1400px) {
+    #rolename{
+        height: auto !important;
+    }
+    #role{
+        height: 404px !important;
+    }
+
+    .page-content{
+        height: 530px !important;
+    }
+}
+::ng-deep .dataTables_filter{
+    float: left !important;
+  }
+
+
