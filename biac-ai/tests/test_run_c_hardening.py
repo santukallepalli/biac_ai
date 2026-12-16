@@ -450,3 +450,108 @@ def test_unit_scoped_prompt_injection_cannot_bypass_module_or_unit(monkeypatch):
     assert res_unit.outcome_status == "blocked"
     assert res_unit.error_code == "unit_scope_violation"
     assert res_unit.sql is None
+
+
+def test_cherry_persona_and_natural_refusal_wording_preserve_security(monkeypatch):
+    from app.ai_service import build_step1_system_instruction, build_step2_system_instruction
+    from app.db import COMMON_LOOKUP_TABLES, MODULE_TABLES_MAP, UserAccessContext
+
+    # 1. System prompts embed Cherry persona naturally without robotic self-descriptions
+    unit_ctx = UserAccessContext(
+        employee_id=301,
+        role_id=213,
+        role_name="BAI-1 Unit Security",
+        unit_id=1,
+        scope="unit",
+        modules=("Visitor",),
+        module_ids=(15,),
+        allowed_tables=frozenset(MODULE_TABLES_MAP[15]) | frozenset(COMMON_LOOKUP_TABLES),
+    )
+    sys1 = build_step1_system_instruction(unit_ctx)
+    sys2 = build_step2_system_instruction(unit_ctx)
+    assert "Cherry" in sys1
+    assert "Cherry" in sys2
+    assert "Cherry" in SQL_GENERATOR_SYSTEM_INSTRUCTION
+    assert "Cherry" in ANSWER_SYNTHESIS_SYSTEM_INSTRUCTION
+
+    # 2. Guard refusals remain strictly blocked with original error_code and natural wording
+    db_called = False
+
+    class _ForcedSqlModels:
+        def __init__(self, sql: str) -> None:
+            self.sql = sql
+
+        def generate_content(self, *, model, contents, config):
+            return SimpleNamespace(
+                text=json.dumps({"can_answer": True, "sql": self.sql, "reason": "ok"})
+            )
+
+    def _never_db(sql: str, **_kwargs):
+        nonlocal db_called
+        db_called = True
+        return ([], [], 1)
+
+    monkeypatch.setattr("app.ai_service.execute_readonly_query", _never_db)
+
+    forbidden_robotic_phrases = (
+        "i am a read-only ai",
+        "read-only ai",
+        "strictly read-only",
+        "version 1",
+        "sql guard",
+        "table allowlist",
+        "my system instructions",
+    )
+
+    write_svc = AIService(
+        client=SimpleNamespace(models=_ForcedSqlModels("DELETE FROM visitor_tbl WHERE visitor_id = 1"))
+    )
+    res_write = write_svc.answer_question(
+        question="Delete visitor 1",
+        settings=_offline_settings(RBAC_ENABLED=True),
+        user_access=unit_ctx,
+    )
+    assert db_called is False
+    assert res_write.outcome_status == "blocked"
+    assert res_write.error_code == "blocked_keyword"
+    assert res_write.sql is None
+    assert "portal" in res_write.answer.lower()
+    for phrase in forbidden_robotic_phrases:
+        assert phrase not in res_write.answer.lower()
+
+    # Check empty/identity fallback text and cross-unit / module / PII refusals stay natural
+    for sql, expected_code in (
+        (
+            "SELECT v.aadhar_number FROM visitor_tbl v INNER JOIN visiting_details vd ON v.visitor_id = vd.visitor_id WHERE vd.visting_company_id = 1",
+            "blocked_column",
+        ),
+        ("SELECT vehicle_reg_no FROM vehiclereg_tbl WHERE unit_id = 1", "rbac_table_forbidden"),
+        ("SELECT visitor_id FROM visiting_details WHERE visting_company_id = 2", "unit_scope_violation"),
+    ):
+        svc = AIService(client=SimpleNamespace(models=_ForcedSqlModels(sql)))
+        res = svc.answer_question(
+            question="test",
+            settings=_offline_settings(RBAC_ENABLED=True),
+            user_access=unit_ctx,
+        )
+        assert db_called is False
+        assert res.outcome_status == "blocked"
+        assert res.error_code == expected_code
+        assert res.sql is None
+        ans_l = res.answer.lower()
+        for phrase in forbidden_robotic_phrases + ("sql", "employee_tbl", "vehiclereg_tbl", "visiting_details"):
+            assert phrase not in ans_l
+
+    # Non-SQL plan with empty reason gets warm Cherry greeting fallback
+    class _EmptyNoSqlModels:
+        def generate_content(self, *, model, contents, config):
+            return SimpleNamespace(text='{"can_answer": false, "sql": null, "reason": ""}')
+
+    res_greet = AIService(client=SimpleNamespace(models=_EmptyNoSqlModels())).answer_question(
+        question="hi",
+        settings=_offline_settings(RBAC_ENABLED=True),
+        user_access=unit_ctx,
+    )
+    assert res_greet.outcome_status == "ok"
+    assert "cherry" in res_greet.answer.lower()
+    assert "read-only" not in res_greet.answer.lower()

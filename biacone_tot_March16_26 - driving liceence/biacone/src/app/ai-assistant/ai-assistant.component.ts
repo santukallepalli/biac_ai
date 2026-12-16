@@ -69,7 +69,7 @@ export class AiAssistantComponent implements OnInit, OnChanges, OnDestroy {
     'Understanding your question…',
     'Checking BIACONE operational records…',
     'Verifying unit & shift details…',
-    'Preparing your summary…'
+    'Putting your summary together…'
   ];
   loadingStageIndex = 0;
   loadingStageText = 'Understanding your question…';
@@ -128,6 +128,20 @@ export class AiAssistantComponent implements OnInit, OnChanges, OnDestroy {
       return 'Unit-scoped operational insights for ' + unitLabel + '.';
     }
     return 'Instant insights for ' + unitLabel + ' across ' + this.joinNaturalList(moduleLabels) + '.';
+  }
+
+  get composerPlaceholder(): string {
+    if (!this.accessInfo || !this.accessInfo.allowed) {
+      return 'Ask Cherry...';
+    }
+    if (this.accessInfo.scope === 'all') {
+      return 'Ask Cherry across units, visitors, passes, fleet, or routes...';
+    }
+    const moduleLabels = this.formatPermittedModuleLabels(this.accessInfo.modules);
+    if (moduleLabels.length === 0) {
+      return 'Ask Cherry about your assigned unit...';
+    }
+    return 'Ask Cherry about ' + this.joinNaturalList(moduleLabels).toLowerCase() + '...';
   }
 
   get headerSubtitle(): string {
@@ -706,7 +720,7 @@ export class AiAssistantComponent implements OnInit, OnChanges, OnDestroy {
 
     this.activeQuestionPrompt = text;
     this.isLoading = true;
-    this.liveAnnouncement = 'BIACONE AI is analyzing your question.';
+    this.liveAnnouncement = 'Cherry is looking into your question.';
     this.startLoadingStages();
     const requestEpoch = this.conversationEpoch;
     this.scrollToBottom(true);
@@ -723,7 +737,7 @@ export class AiAssistantComponent implements OnInit, OnChanges, OnDestroy {
           const shouldAlignReply = this.isNearBottom(140) || this.messages.length <= 1;
           this.isLoading = false;
           this.stopLoadingStages();
-          const answerText = res && res.answer ? res.answer : 'No response received from AI Assistant.';
+          const answerText = res && res.answer ? res.answer : 'No response received from Cherry.';
           const assistantMsg: AiWidgetMessage = {
             id: this.nextMessageId(),
             role: 'assistant',
@@ -1350,10 +1364,10 @@ export class AiAssistantComponent implements OnInit, OnChanges, OnDestroy {
   private extractErrorMessage(err: any): string {
     if (err && err.status === 401) {
       this.aiAssistantService.clearToken();
-      return 'Your AI session has expired. Please log out and log in again.';
+      return 'Your session with Cherry has expired. Please log out and log in again.';
     }
     if ((err && err.name === 'TimeoutError') || (err && err.status === 504)) {
-      return 'The request timed out after 60 seconds. Please try a narrower date range or unit filter.';
+      return 'That took longer than 60 seconds to finish — could you try a narrower date range or filter?';
     }
     if (err && err.error && err.error.detail) {
       const detail = err.error.detail;
@@ -1375,14 +1389,14 @@ export class AiAssistantComponent implements OnInit, OnChanges, OnDestroy {
       }
     }
     if (err && err.status === 403) {
-      return 'Access denied: your account does not have permission for this AI request.';
+      return "Your account doesn't have permission for this request.";
     }
     if (err && err.status === 0) {
-      return 'AI Assistant service is currently offline. Please verify the backend is running.';
+      return 'Cherry is offline right now — please verify the service is running.';
     }
     if (err && err.status === 422) {
-      return 'Your message could not be validated. Please shorten or rephrase it and try again.';
+      return 'Could you shorten or reword that message slightly and try again?';
     }
-    return 'Unable to reach the AI Assistant right now. Please try again.';
+    return "I couldn't reach Cherry right now — please try again in a moment.";
   }
 }

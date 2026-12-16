@@ -48,6 +48,7 @@ describe('AiAssistantComponent & Session Scoping', () => {
     expect(component.quickStartPrompts).toEqual([]);
     expect(component.canRefreshQuickStartPrompts).toBe(false);
     expect(component.heroSubtitle).toContain('not enabled');
+    expect(component.composerPlaceholder).toBe('Ask Cherry...');
 
     const denied: AiAccessResponse = {
       allowed: false,
@@ -79,6 +80,15 @@ describe('AiAssistantComponent & Session Scoping', () => {
 
     expect(component.headerSubtitle).toBe('Operational AI \u2022 BAI-2 Unit Security');
     expect(component.heroSubtitle).toBe('Instant insights for Unit 2 across Visitors.');
+    expect(component.composerPlaceholder).toBe('Ask Cherry about visitors...');
+    fixture.detectChanges();
+    component.isOpen = true;
+    fixture.detectChanges();
+    const compiledEl: HTMLElement = fixture.nativeElement;
+    const headerTitle = compiledEl.querySelector('.biac-ai-title');
+    const heroTitle = compiledEl.querySelector('.biac-ai-hero-title');
+    expect(headerTitle && headerTitle.textContent).toContain('Cherry');
+    expect(heroTitle && heroTitle.textContent).toContain('Cherry');
     expect(component.heroSubtitle).not.toContain('Fleet');
     expect(component.heroSubtitle).not.toContain('Vendors');
     expect(component.heroSubtitle).not.toContain('Passes');

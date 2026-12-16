@@ -160,10 +160,10 @@ TRANSIENT_HTTP_CODES = {429, 503}
 TRANSIENT_STATUSES = {"UNAVAILABLE", "RESOURCE_EXHAUSTED"}
 MAX_TRANSIENT_ROUNDS = 2  # up to 2 attempts per model (initial + 1 bounded backoff retry)
 BUSY_RESPONSE_MESSAGE = (
-    "The AI service is temporarily experiencing high demand. Please try again in a few seconds."
+    "I'm handling a lot of requests right now — please give me a few seconds and try again."
 )
 LLM_TIMEOUT_RESPONSE_MESSAGE = (
-    "The AI service is taking longer than usual to respond. Please try again in a moment."
+    "That's taking a bit longer than usual on my end — please try again in a moment."
 )
 
 
@@ -419,33 +419,33 @@ _NON_REPAIRABLE_GUARD_CODES: frozenset[str] = frozenset(
 def _friendly_guard_refusal(exc: SQLValidationError) -> str:
     if exc.code in {"blocked_column", "blocked_table", "blocked_schema"}:
         return (
-            "I cannot query or disclose sensitive personal details, credentials, "
-            "OTPs, PINs, government IDs, phone numbers, emails, addresses, or document files. "
-            "Please ask about operational counts, schedules, gate statuses, or unit summaries instead."
+            "I can't share sensitive personal details, credentials, OTPs, PINs, ID numbers, "
+            "phone numbers, emails, addresses, or uploaded files — I keep those protected. "
+            "Ask me about operational counts, schedules, gate activity, or summaries instead!"
         )
     if exc.code in {"blocked_keyword", "not_select", "blocked_function"}:
         return (
-            "Version 1 of the BIACONE AI Assistant is strictly read-only. "
-            "I cannot insert, update, delete, or alter any database records."
+            "I can look up, summarise, and analyse your BIACONE data, "
+            "while creating, editing, or deleting records needs to be done directly in the BIACONE portal."
         )
     if exc.code == "rbac_table_forbidden":
         return (
-            "I cannot access data from that BIACONE module because your current role "
-            "does not have permission for those records."
+            "Your current role doesn't include access to that BIACONE area, "
+            "so I can't pull those details for you. Feel free to ask about the areas enabled for your account!"
         )
     if exc.code == "unit_scope_unsupported":
         return (
-            "Those legacy cross-unit records do not support unit-level isolation "
-            "and are restricted to Super Admin access."
+            "Those older cross-unit logs aren't separated by individual unit, "
+            "so they're only available with global access."
         )
     if exc.code in {"unit_scope_violation", "unit_scope_required"}:
         return (
-            "I can only query operational data belonging to your assigned unit. "
-            "Please rephrase your question for records within your unit."
+            "Your access is scoped to your assigned unit, so I can only check operational details within your unit. "
+            "Try asking about your own unit's activity instead!"
         )
     return (
-        "I could not build a safe read-only query for that question. "
-        "Please rephrase with specific BIACONE operational metrics, units, or date ranges."
+        "I couldn't quite match that to the operational details available to your account. "
+        "Could you share a bit more context, like a specific activity, date range, or category?"
     )
 
 
@@ -463,8 +463,9 @@ def build_user_access_prompt_block(user_access: UserAccessContext | None) -> str
             f"- Role: {role_label} (role_id = {role_id_val})\n"
             "- Scope: All Units (Global across BIACONE)\n"
             "- Permitted Modules: All operational modules (Admin, Visitor, Vehicle, Vendor, Pass, and legacy RFID feeds)\n"
-            "- Identity Guidance: When asked about the current user's role or access, state clearly that they are "
-            f"signed in as {role_label} with All Units access across all operational modules. "
+            "- Identity Guidance: You are Cherry, the BIACONE operational assistant. When asked who the user is, "
+            f"what their role is, or what you can do, answer warmly as Cherry and state clearly that they are signed in as {role_label} "
+            "with All Units access across all BIACONE operational areas (without saying 'I am a read-only AI'). "
             "In `employee_tbl`, `role_id = 174` identifies Super Admin."
         )
 
@@ -476,9 +477,10 @@ def build_user_access_prompt_block(user_access: UserAccessContext | None) -> str
         f"- Unit ID: {user_access.unit_id}\n"
         f"- Scope: Unit-Scoped (Unit {user_access.unit_id} only)\n"
         f"- Permitted Modules: {modules_csv}\n"
-        "- Identity Guidance: When asked who the user is, what their role is, or what they can access, "
-        f"reply strictly that they are logged in as `{role_label}` scoped to Unit {user_access.unit_id} "
-        f"with access to {modules_csv}. Never claim global administrator privileges or cross-unit access."
+        "- Identity Guidance: You are Cherry, the BIACONE operational assistant. When asked who you are, who the user is, "
+        "what their role is, or what they can access, introduce yourself as Cherry and reply strictly that they are logged in as "
+        f"`{role_label}` scoped to Unit {user_access.unit_id} with access to {modules_csv}. "
+        "Never mention unpermitted modules, never say 'I am a read-only AI', and never claim global privileges or cross-unit access."
     )
 
 
@@ -658,7 +660,7 @@ class AIService:
             deadline=deadline,
         )
         answer = (response.text or "").strip()
-        return answer or "No matching records were found for that query."
+        return answer or "I didn't find any matching records for that. Let me know if you'd like to check a different date range or status!"
 
     def _build_step1_prompt(
         self,
@@ -712,7 +714,7 @@ class AIService:
         if user_access is not None and user_access.scope == "unit":
             if user_access.unit_id is None or user_access.unit_id <= 0:
                 return ChatResult(
-                    answer="Your account is missing a valid unit assignment for scoped queries.",
+                    answer="Your account doesn't have an active unit assignment yet, so I'm unable to check unit-specific details.",
                     sql=None,
                     row_count=0,
                     execution_ms=0,
@@ -752,7 +754,7 @@ class AIService:
                 return transient_result
             logger.exception("Step 1 Gemini SQL generation failed: %s", exc)
             return ChatResult(
-                answer="I encountered an issue understanding that question. Please try rephrasing it.",
+                answer="I didn't quite catch what you're looking for there — could you reword that or share which metric or date range you'd like to check?",
                 sql=None,
                 row_count=0,
                 execution_ms=0,
@@ -765,7 +767,7 @@ class AIService:
             reason = (plan.reason or "").strip()
             return ChatResult(
                 answer=reason
-                or "I'm here to help you explore BIACONE operational data in read-only mode. What would you like to check?",
+                or "Hi, I'm Cherry — your BIACONE operational assistant! What would you like me to look up for you today?",
                 sql=None,
                 row_count=0,
                 execution_ms=0,
@@ -876,8 +878,8 @@ class AIService:
                 raise RequestDeadlineExceeded()
             return ChatResult(
                 answer=(
-                    f"That query exceeded the {cfg.QUERY_TIMEOUT_SECONDS}-second execution limit. "
-                    "Please narrow your date range or filter by a specific unit (organization)."
+                    f"That took a bit longer than {cfg.QUERY_TIMEOUT_SECONDS} seconds to look up — "
+                    "try narrowing your date range or adding a specific filter."
                 ),
                 sql=validated_sql,
                 row_count=0,
@@ -889,8 +891,8 @@ class AIService:
             if repair_used:
                 return ChatResult(
                     answer=(
-                        "I could not run a valid database query for that question. "
-                        "Please verify unit names, table concepts, or try rephrasing."
+                        "I ran into trouble pulling those details — "
+                        "could you double-check the names or dates and ask again?"
                     ),
                     sql=None,
                     row_count=0,
@@ -917,7 +919,7 @@ class AIService:
                 if not repair_plan.can_answer or repaired_candidate is None:
                     return ChatResult(
                         answer=(repair_plan.reason or "").strip()
-                        or "I could not construct a matching query for that question. Please try rephrasing.",
+                        or "I couldn't find a clear match for that — could you try wording that a bit differently?",
                         sql=None,
                         row_count=0,
                         execution_ms=0,
@@ -950,8 +952,8 @@ class AIService:
                     raise RequestDeadlineExceeded()
                 return ChatResult(
                     answer=(
-                        f"That query exceeded the {cfg.QUERY_TIMEOUT_SECONDS}-second execution limit. "
-                        "Please narrow your date range or specify a unit."
+                        f"That took a bit longer than {cfg.QUERY_TIMEOUT_SECONDS} seconds to look up — "
+                        "try narrowing your date range or adding a specific filter."
                     ),
                     sql=None,
                     row_count=0,
@@ -966,8 +968,8 @@ class AIService:
                 logger.warning("SQL repair execution failed: %s", exc2)
                 return ChatResult(
                     answer=(
-                        "I could not complete a valid query for that question. "
-                        "Please try asking more specifically about BIACONE units, visitors, passes, or vehicles."
+                        "I wasn't able to pull those details right now — "
+                        "try asking with a specific date range, status, or operational area you have access to."
                     ),
                     sql=None,
                     row_count=0,
@@ -999,7 +1001,7 @@ class AIService:
                 return transient_result
             logger.exception("Step 2 Gemini answer synthesis failed: %s", exc)
             return ChatResult(
-                answer="Unable to format the response right now. Please try again in a moment.",
+                answer="I had a hiccup putting that summary together — please try again in a moment.",
                 sql=None,
                 row_count=0,
                 execution_ms=0,

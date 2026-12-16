@@ -567,6 +567,7 @@ def test_live_gemini_conversational_and_exploratory_ux():
         "is a compliment",
         "encountered an issue understanding",
         "temporarily experiencing high demand",
+        "handling a lot of requests right now",
     )
     raw_db_jargon = ("unid_id", "route_master_tbl", "revised_routes_tbl", "is_active", "query returned")
 
@@ -582,7 +583,7 @@ def test_live_gemini_conversational_and_exploratory_ux():
             for bad in meta_phrases:
                 assert bad not in ans_lower, f"Found robotic meta-text '{bad}' in reply: {data['answer']}"
             if chat_prompt == "who are you":
-                assert "biacone" in ans_lower or "assistant" in ans_lower, data["answer"]
+                assert "cherry" in ans_lower or "biacone" in ans_lower or "assistant" in ans_lower, data["answer"]
 
         resp_routes = _live_post_chat(client, super_id, "explain about the routes")
         assert resp_routes.status_code == 200, resp_routes.text
@@ -806,12 +807,15 @@ def test_live_gemini_midchat_greeting_continuity():
     assert data["answer"]
     ans_lower = data["answer"].lower()
     for bad_intro in (
+        "hi, i'm cherry",
+        "i'm cherry,",
         "i'm the biacone ai assistant",
         "i am the biacone ai assistant",
         "the user input",
         "this is a greeting",
         "encountered an issue understanding",
         "temporarily experiencing high demand",
+        "handling a lot of requests right now",
         "please try rephrasing",
     ):
         assert bad_intro not in ans_lower, f"Unexpected reset/meta phrase '{bad_intro}' in reply: {data['answer']}"

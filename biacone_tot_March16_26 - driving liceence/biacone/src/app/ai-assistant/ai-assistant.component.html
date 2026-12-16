@@ -1,6 +1,6 @@
 <div class="biac-ai-fab-wrap" [class.biac-ai-fab-wrap-open]="isOpen">
   <span class="biac-ai-fab-tooltip" *ngIf="!isOpen" aria-hidden="true">
-    Ask BIACONE AI
+    Ask Cherry
   </span>
 
   <div class="biac-ai-fab-halo" [class.biac-ai-fab-halo-open]="isOpen" aria-hidden="true"></div>
@@ -11,9 +11,9 @@
     [class.biac-ai-launcher-open]="isOpen"
     [class.biac-ai-launcher-branded]="!brandLogoFailed"
     (click)="toggleOpen()"
-    [attr.aria-label]="isOpen ? 'Close BIACONE AI Assistant' : 'Open BIACONE AI Assistant'"
+    [attr.aria-label]="isOpen ? 'Close Cherry' : 'Open Cherry'"
     [attr.aria-expanded]="isOpen"
-    title="BIACONE AI Assistant">
+    title="Cherry — BIACONE Operational Assistant">
     <!-- Brandix 3D molecule logo when closed (with spark SVG fallback) -->
     <span
       class="biac-ai-fab-logo-wrap"
@@ -21,7 +21,7 @@
       *ngIf="!brandLogoFailed">
       <img
         src="assets/images/brandix-molecule-logo.png"
-        alt="BIACONE AI Assistant"
+        alt="Cherry"
         class="biac-ai-fab-logo"
         draggable="false"
         (error)="brandLogoFailed = true">
@@ -67,7 +67,7 @@
   *ngIf="isOpen"
   [class.biac-ai-panel-expanded]="isExpanded"
   role="dialog"
-  aria-label="BIACONE AI Assistant">
+  aria-label="Cherry — BIACONE Operational Assistant">
   <div class="biac-ai-header">
     <div class="biac-ai-header-aurora" aria-hidden="true"></div>
 
@@ -76,7 +76,7 @@
         <span class="biac-ai-header-logo-wrap">
           <img
             src="assets/images/brandix-molecule-logo.png"
-            alt="Brandix AI"
+            alt="Cherry"
             class="biac-ai-header-logo"
             draggable="false"
             *ngIf="!brandLogoFailed"
@@ -91,7 +91,7 @@
       </div>
 
       <div class="biac-ai-header-title-group">
-        <span class="biac-ai-title">BIACONE AI Assistant</span>
+        <span class="biac-ai-title">Cherry</span>
         <span class="biac-ai-subtitle">{{ headerSubtitle }}</span>
       </div>
     </div>
@@ -218,7 +218,7 @@
         class="biac-ai-icon-btn"
         (click)="toggleOpen()"
         title="Close (Esc)"
-        aria-label="Close BIACONE AI Assistant">
+        aria-label="Close Cherry">
         <svg
           viewBox="0 0 24 24"
           width="16"
@@ -263,7 +263,7 @@
         </div>
       </div>
 
-      <h4 class="biac-ai-hero-title">Welcome to BIACONE AI</h4>
+      <h4 class="biac-ai-hero-title">Hi, I'm Cherry</h4>
       <div class="biac-ai-hero-powered">
         <span>Powered by</span>
         <strong class="biac-ai-hero-brand">Deo Apps</strong>
@@ -716,8 +716,8 @@
         [disabled]="isLoading"
         (input)="autoResizeTextarea()"
         (keydown)="onKeyDown($event)"
-        placeholder="Ask across units, visitors, passes, fleet, or routes..."
-        aria-label="Ask BIACONE AI Assistant"></textarea>
+        [placeholder]="composerPlaceholder"
+        aria-label="Ask Cherry"></textarea>
 
       <button
         type="button"
