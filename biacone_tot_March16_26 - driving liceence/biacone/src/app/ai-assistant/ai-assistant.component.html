@@ -268,13 +268,12 @@
         <span>Powered by</span>
         <strong class="biac-ai-hero-brand">Deo Apps</strong>
       </div>
-      <p class="biac-ai-hero-subtitle">
-        Instant insights across Units, Visitors, Passes, Vendors, Fleet &amp; Bus Shifts.
-      </p>
+      <p class="biac-ai-hero-subtitle">{{ heroSubtitle }}</p>
 
-      <div class="biac-ai-quick-header">
+      <div class="biac-ai-quick-header" *ngIf="quickStartPrompts.length > 0">
         <span class="biac-ai-quick-heading">Suggested questions</span>
         <button
+          *ngIf="canRefreshQuickStartPrompts"
           type="button"
           class="biac-ai-refresh-btn"
           (click)="refreshQuickStartPrompts(true)"

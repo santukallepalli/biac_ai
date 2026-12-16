@@ -36,6 +36,8 @@ class Settings(BaseSettings):
     DB_USER: str = "root"
     DB_PASSWORD: str = ""
     DB_NAME: str = "biac"
+    AUTH_DB_USER: str = ""
+    AUTH_DB_PASSWORD: str = ""
 
     GEMINI_API_KEY: str = ""
     GEMINI_MODEL: str = "gemini-2.5-flash"
@@ -53,6 +55,7 @@ class Settings(BaseSettings):
     EXPOSE_SQL_IN_RESPONSE: bool = False
     RATE_LIMIT_IP_PER_MINUTE: int = Field(default=30, ge=1, le=10000)
     RATE_LIMIT_USER_PER_MINUTE: int = Field(default=20, ge=1, le=10000)
+    AUTH_RATE_LIMIT_USER_PER_MINUTE: int = Field(default=10, ge=1, le=10000)
     TRUSTED_PROXIES: str = "127.0.0.1,::1"
     AUDIT_LOG_PATH: str = "logs/audit.jsonl"
     AUDIT_LOG_MAX_BYTES: int = Field(default=5 * 1024 * 1024, ge=1024)

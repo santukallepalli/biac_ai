@@ -182,11 +182,12 @@ def test_token_endpoint_and_strict_jwt_enforcement_on_access_and_chat(
     monkeypatch.setattr(main_module, "check_global_sql_mode", lambda _s=None: "")
     monkeypatch.setattr(main_module, "settings", cfg)
     monkeypatch.setattr(main_module, "ai_service", AIService(client=SimpleNamespace(models=_HappyUnitModels())))
-    monkeypatch.setattr(
-        main_module,
-        "authenticate_employee",
-        lambda u, p, settings=None: 234 if (u == "unit1sec" and p == "super-secret-pw") else None,
-    )
+    def _fake_auth(user_name: str, password: str, settings=None):
+        if user_name == "unit1sec" and password == "super-secret-pw":
+            return 234
+        return None
+
+    monkeypatch.setattr(main_module, "authenticate_employee", _fake_auth)
     monkeypatch.setattr(
         "app.ai_service.execute_readonly_query",
         lambda sql, **kwargs: (["cnt"], [{"cnt": 5}], 4),
@@ -351,3 +352,86 @@ def test_jwt_rollout_disabled_allows_token_issue_and_graceful_fallback(monkeypat
         assert r_acc_jwt.status_code == 200
         assert r_acc_jwt.json()["allowed"] is True
         assert r_acc_jwt.json()["scope"] == "all"
+
+
+def test_authenticate_employee_uses_dedicated_auth_user_when_configured(monkeypatch):
+    captured_users: list[str] = []
+
+    class _FakeRes:
+        def mappings(self):
+            return self
+
+        def first(self):
+            return {"employee_id": 501}
+
+    class _FakeConn:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return None
+
+        def exec_driver_sql(self, _sql: str):
+            return None
+
+        def execute(self, _stmt, _params=None):
+            return _FakeRes()
+
+        def rollback(self):
+            return None
+
+    def _spy_get_auth_engine(cfg=None):
+        captured_users.append(f"auth:{cfg.AUTH_DB_USER}")
+        return SimpleNamespace(connect=lambda: _FakeConn())
+
+    def _spy_get_engine(cfg=None):
+        captured_users.append(f"main:{cfg.DB_USER}")
+        return SimpleNamespace(connect=lambda: _FakeConn())
+
+    monkeypatch.setattr("app.db.get_auth_engine", _spy_get_auth_engine)
+    monkeypatch.setattr("app.db.get_engine", _spy_get_engine)
+
+    cfg_with_auth = _jwt_settings(DB_USER="biac_ai_ro", AUTH_DB_USER="biac_ai_auth", AUTH_DB_PASSWORD="auth-pw")
+    assert authenticate_employee("sec_user", "secret123", cfg_with_auth) == 501
+
+    cfg_without_auth = _jwt_settings(DB_USER="biac_ai_ro", AUTH_DB_USER="", AUTH_DB_PASSWORD="")
+    assert authenticate_employee("sec_user", "secret123", cfg_without_auth) == 501
+
+    assert captured_users == ["auth:biac_ai_auth", "main:biac_ai_ro"]
+
+
+def test_auth_token_per_username_rate_limit_blocks_across_rotated_ips(monkeypatch):
+    cfg = _jwt_settings(
+        RATE_LIMIT_IP_PER_MINUTE=100,
+        AUTH_RATE_LIMIT_USER_PER_MINUTE=3,
+    )
+    monkeypatch.setattr(main_module, "check_db_health", lambda _s=None: True)
+    monkeypatch.setattr(main_module, "check_global_sql_mode", lambda _s=None: "")
+    monkeypatch.setattr(main_module, "settings", cfg)
+    monkeypatch.setattr(main_module, "authenticate_employee", lambda u, p, settings=None: None)
+
+    with TestClient(main_module.app) as client:
+        for i in range(3):
+            r = client.post(
+                "/biac-ai/auth/token",
+                json={"userName": "TargetUser", "password": f"guess-{i}"},
+                headers={"X-Forwarded-For": f"198.51.100.{i + 10}"},
+            )
+            assert r.status_code == 401
+
+        # 4th attempt from a fresh rotated IP (with case variation) hits per-username limit -> 429
+        r_blocked = client.post(
+            "/biac-ai/auth/token",
+            json={"userName": " targetuser ", "password": "guess-4"},
+            headers={"X-Forwarded-For": "203.0.113.55"},
+        )
+        assert r_blocked.status_code == 429
+        assert int(r_blocked.headers["Retry-After"]) >= 1
+
+        # Unrelated username from a different IP is unaffected
+        r_other = client.post(
+            "/biac-ai/auth/token",
+            json={"userName": "other_user", "password": "guess"},
+            headers={"X-Forwarded-For": "203.0.113.56"},
+        )
+        assert r_other.status_code == 401

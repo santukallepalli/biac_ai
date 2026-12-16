@@ -773,3 +773,76 @@ def test_system_prompt_injects_dynamic_role_and_omits_super_admin_for_unit_users
     assert "174" not in sys_sent
     assert "Super Admin" not in user_sent
     assert "174" not in user_sent
+
+
+def test_admin_module_unit_role_empty_allowlist_scopes_employee_tbl(monkeypatch):
+    fake_users = {
+        410: {
+            "employee_id": 410,
+            "unit_id": 2,
+            "role_id": 220,
+            "active_status": "True",
+            "first_name": "Unit2",
+            "last_name": "Admin",
+            "role_name": "BAI-2 Unit Admin",
+            "role_status": "1",
+        }
+    }
+    fake_privs = {220: [14]}
+    monkeypatch.setattr("app.db.get_engine", lambda _cfg=None: _FakeEngine(fake_users, fake_privs))
+    monkeypatch.setattr(main_module, "check_db_health", lambda _s=None: True)
+    monkeypatch.setattr(main_module, "check_global_sql_mode", lambda _s=None: "")
+
+    cfg = _rbac_settings(RBAC_ENABLED=True, RBAC_ALLOWED_ROLE_IDS="", EXPOSE_SQL_IN_RESPONSE=True)
+    ctx = resolve_user_access(410, settings=cfg)
+    assert ctx.scope == "unit"
+    assert ctx.unit_id == 2
+    assert ctx.modules == ("Admin",)
+    assert "employee_tbl" in ctx.allowed_tables
+    assert "role" in ctx.allowed_tables
+    assert "config_tbl" in ctx.allowed_tables
+    assert "visitor_tbl" not in ctx.allowed_tables
+
+    # Same-unit employee_tbl + global role lookup succeeds; cross-unit employee_tbl is blocked
+    db_calls: list[str] = []
+
+    class _AdminModels:
+        def __init__(self) -> None:
+            self.sql = (
+                "SELECT e.employee_id, e.first_name, r.role_name "
+                "FROM employee_tbl e INNER JOIN role r ON e.role_id = r.role_id "
+                "WHERE e.unit_id = 2"
+            )
+
+        def generate_content(self, *, model, contents, config):
+            if getattr(config, "response_mime_type", None) == "application/json":
+                return SimpleNamespace(
+                    text=json.dumps({"can_answer": True, "sql": self.sql, "reason": "ok"})
+                )
+            return SimpleNamespace(text="Unit 2 staff summary.")
+
+    models = _AdminModels()
+    monkeypatch.setattr(main_module, "settings", cfg)
+    monkeypatch.setattr(main_module, "ai_service", AIService(client=SimpleNamespace(models=models)))
+    monkeypatch.setattr(
+        "app.ai_service.execute_readonly_query",
+        lambda sql, **kwargs: (db_calls.append(sql) or ["employee_id", "first_name", "role_name"], [{"employee_id": 410, "first_name": "Unit2", "role_name": "BAI-2 Unit Admin"}], 3),
+    )
+
+    with TestClient(main_module.app) as client:
+        ok_resp = client.post("/biac-ai/chat", json={"employeeId": 410, "question": "Show my staff roles"})
+        assert ok_resp.status_code == 200
+        assert ok_resp.json()["rowCount"] == 1
+        assert len(db_calls) == 1
+
+        models.sql = "SELECT e.employee_id FROM employee_tbl e WHERE e.unit_id = 1"
+        cross_resp = client.post("/biac-ai/chat", json={"employeeId": 410, "question": "Show Unit 1 staff"})
+        assert cross_resp.status_code == 200
+        assert cross_resp.json()["sql"] is None
+        assert len(db_calls) == 1
+
+        models.sql = "SELECT e.employee_id FROM employee_tbl e"
+        unscoped_resp = client.post("/biac-ai/chat", json={"employeeId": 410, "question": "Show all staff"})
+        assert unscoped_resp.status_code == 200
+        assert unscoped_resp.json()["sql"] is None
+        assert len(db_calls) == 1

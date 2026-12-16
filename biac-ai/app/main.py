@@ -287,11 +287,11 @@ def issue_auth_token(payload: TokenRequest, request: Request) -> TokenResponse:
     def _elapsed_ms() -> int:
         return int((time.monotonic() - start_mono) * 1000)
 
-    allowed, retry_after = rate_limiter.check_and_record(
+    allowed, retry_after = rate_limiter.check_and_record_auth(
         client_ip=client_ip,
-        claimed_employee_id=None,
+        username=payload.userName,
         ip_limit=settings.RATE_LIMIT_IP_PER_MINUTE,
-        user_limit=settings.RATE_LIMIT_USER_PER_MINUTE,
+        username_limit=settings.AUTH_RATE_LIMIT_USER_PER_MINUTE,
     )
     if not allowed:
         audit_logger.log_event(
@@ -322,8 +322,7 @@ def issue_auth_token(payload: TokenRequest, request: Request) -> TokenResponse:
 
     try:
         emp_id = authenticate_employee(payload.userName, payload.password, settings=settings)
-    except Exception as exc:
-        logger.warning("Credential check failed due to DB error: %s", exc)
+    except Exception:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Unable to verify credentials right now.",

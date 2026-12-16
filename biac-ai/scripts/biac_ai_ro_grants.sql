@@ -59,4 +59,17 @@ GRANT SELECT (`date`, `gate_checkin_and_checkout`, `gate_status`, `unit_id`, `vi
 GRANT SELECT (`approve_status`, `city`, `cleaner_name`, `coming_from`, `company_name`, `container_no`, `country`, `create_by`, `create_date`, `gender`, `identity_type_name`, `idproof_type`, `is_vip`, `multiple_entry`, `nationality`, `night_permission`, `rejected_remarks`, `single_entry`, `state`, `status`, `update_by`, `update_date`, `visa_expiry_date`, `visa_type`, `visitor_enum`, `visitor_full_name`, `visitor_id`) ON `biac`.`visitor_tbl` TO 'biac_ai_ro'@'%';
 GRANT SELECT (`date`, `unit_checkin_and_checkout`, `unit_id`, `units_status`, `visiting_schedule_id`, `visitor_id`, `visitor_unit_transaction_id`) ON `biac`.`visitor_unit_transaction_tbl` TO 'biac_ai_ro'@'%';
 
+-- -----------------------------------------------------------------------------
+-- Dedicated Least-Privilege Auth Credential Verification User
+-- Target Account: 'biac_ai_auth'@'%' on `biac`
+-- Strictly limited to columns read by `authenticate_employee()` (`/biac-ai/auth/token`).
+-- Set AUTH_DB_USER and AUTH_DB_PASSWORD in `.env`; leave blank to reuse DB_USER.
+-- Replace '<CHANGE_ME_STRONG_AUTH_PASSWORD>' before executing in MySQL.
+-- -----------------------------------------------------------------------------
+CREATE USER IF NOT EXISTS 'biac_ai_auth'@'%' IDENTIFIED BY '<CHANGE_ME_STRONG_AUTH_PASSWORD>' WITH MAX_USER_CONNECTIONS 10;
+ALTER USER 'biac_ai_auth'@'%' WITH MAX_USER_CONNECTIONS 10;
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'biac_ai_auth'@'%';
+GRANT SELECT (`active_status`, `employee_id`, `password`, `unit_id`, `user_name`) ON `biac`.`employee_tbl` TO 'biac_ai_auth'@'%';
+GRANT SELECT (`org_status`, `organization_id`) ON `biac`.`organization_tbl` TO 'biac_ai_auth'@'%';
+
 FLUSH PRIVILEGES;

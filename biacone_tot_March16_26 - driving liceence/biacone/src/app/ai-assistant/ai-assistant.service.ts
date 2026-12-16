@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { catchError, map, timeout } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
@@ -9,6 +9,7 @@ export interface AiAccessResponse {
   roleId: number | null;
   roleName: string | null;
   unitId: number | null;
+  unitName?: string | null;
   scope: 'all' | 'unit' | null;
   modules: string[];
   reason?: string | null;
@@ -120,7 +121,13 @@ export class AiAssistantService {
     const url = this.accessUrl + '?employeeId=' + encodeURIComponent(String(employeeId));
     return this.httpClient.get<AiAccessResponse>(url, this.buildAuthOptions()).pipe(
       timeout(this.ACCESS_TIMEOUT_MS),
-      catchError(() => of(this.createDeniedAccessFallback()))
+      catchError((err: any) => {
+        if (err && err.status === 401) {
+          this.clearToken();
+          return of(this.createDeniedAccessFallback('token_expired'));
+        }
+        return of(this.createDeniedAccessFallback());
+      })
     );
   }
 
@@ -136,7 +143,15 @@ export class AiAssistantService {
     };
     return this.httpClient
       .post<AiChatResponse>(this.chatUrl, payload, this.buildAuthOptions())
-      .pipe(timeout(this.REQUEST_TIMEOUT_MS));
+      .pipe(
+        timeout(this.REQUEST_TIMEOUT_MS),
+        catchError((err: any) => {
+          if (err && err.status === 401) {
+            this.clearToken();
+          }
+          return throwError(err);
+        })
+      );
   }
 
   private buildAuthOptions(): { headers?: HttpHeaders } {
@@ -151,14 +166,15 @@ export class AiAssistantService {
     };
   }
 
-  private createDeniedAccessFallback(): AiAccessResponse {
+  private createDeniedAccessFallback(reason: string | null = null): AiAccessResponse {
     return {
       allowed: false,
       roleId: null,
       roleName: null,
       unitId: null,
       scope: null,
-      modules: []
+      modules: [],
+      reason: reason
     };
   }
 }

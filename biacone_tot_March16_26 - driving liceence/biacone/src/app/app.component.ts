@@ -121,10 +121,9 @@ export class AppComponent implements OnInit, OnDestroy {
         this.aiAccess = null;
         this.aiAssistantService.clearToken();
         this.authService.logout();
+        sessionStorage.clear();
         var currentpath = window.location.href.split('/#/');
         window.location.href = currentpath[0];
-
-        sessionStorage.clear();
     }
 
     private loadAiAccess(): void {

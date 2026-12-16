@@ -90,12 +90,14 @@ export class AuthService {
 
   private _clearRedirect() {
       sessionStorage.removeItem('user');
+      sessionStorage.removeItem('Loginstatus');
       sessionStorage.removeItem('biac_ai_token');
   }
 
   logout() {
 
     this._clearRedirect();
+    sessionStorage.removeItem('Loginstatus');
     sessionStorage.removeItem('biac_ai_token');
     // this.router.navigate(['login']);
   }

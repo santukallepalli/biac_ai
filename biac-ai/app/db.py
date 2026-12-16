@@ -30,6 +30,8 @@ DISALLOWED_SQL_MODES: frozenset[str] = frozenset(
 )
 
 _engine: Engine | None = None
+_auth_engine: Engine | None = None
+_auth_engine_key: tuple[str, str, int, str] | None = None
 
 
 def sanitize_sql_mode(mode_str: str | None) -> str:
@@ -107,10 +109,15 @@ class QueryExecutionError(Exception):
         self.orig_error = orig_error or message
 
 
-def _build_mysql_url(settings: Settings) -> str:
+def _build_mysql_url(
+    settings: Settings,
+    *,
+    db_user: str | None = None,
+    db_password: str | None = None,
+) -> str:
     """Construct a PyMySQL connection URL with URL-escaped credentials."""
-    user = quote_plus(settings.DB_USER)
-    password = quote_plus(settings.DB_PASSWORD)
+    user = quote_plus(settings.DB_USER if db_user is None else db_user)
+    password = quote_plus(settings.DB_PASSWORD if db_password is None else db_password)
     return (
         f"mysql+pymysql://{user}:{password}@"
         f"{settings.DB_HOST}:{settings.DB_PORT}/{settings.DB_NAME}"
@@ -140,12 +147,54 @@ def get_engine(settings: Settings | None = None) -> Engine:
     return _engine
 
 
+def get_auth_engine(settings: Settings | None = None) -> Engine:
+    """Return a dedicated lightweight read-only Engine for credential verification.
+
+    Uses `AUTH_DB_USER`/`AUTH_DB_PASSWORD` when configured; otherwise falls back cleanly
+    to `get_engine()`. Never exposed to AI SQL query execution.
+    """
+    global _auth_engine, _auth_engine_key
+    cfg = settings or get_settings()
+    auth_user = (cfg.AUTH_DB_USER or "").strip()
+    if not auth_user:
+        return get_engine(cfg)
+
+    key = (auth_user, cfg.DB_HOST, int(cfg.DB_PORT), cfg.DB_NAME)
+    if _auth_engine is None or _auth_engine_key != key:
+        if _auth_engine is not None:
+            _auth_engine.dispose()
+        engine = create_engine(
+            _build_mysql_url(
+                cfg,
+                db_user=auth_user,
+                db_password=cfg.AUTH_DB_PASSWORD or "",
+            ),
+            pool_size=2,
+            max_overflow=5,
+            pool_pre_ping=True,
+            pool_recycle=1800,
+            connect_args={
+                "connect_timeout": 5,
+                "read_timeout": cfg.QUERY_TIMEOUT_SECONDS + 2,
+                "write_timeout": 5,
+            },
+        )
+        attach_pool_sql_mode_listener(engine)
+        _auth_engine = engine
+        _auth_engine_key = key
+    return _auth_engine
+
+
 def dispose_engine() -> None:
-    """Dispose the global SQLAlchemy connection pool cleanly on shutdown."""
-    global _engine
+    """Dispose the global SQLAlchemy connection pools cleanly on shutdown."""
+    global _engine, _auth_engine, _auth_engine_key
     if _engine is not None:
         _engine.dispose()
         _engine = None
+    if _auth_engine is not None:
+        _auth_engine.dispose()
+        _auth_engine = None
+    _auth_engine_key = None
 
 
 def _serialize_value(value: Any) -> Any:
@@ -223,7 +272,9 @@ def authenticate_employee(
     if not username or not password:
         return None
 
-    engine = get_engine(settings)
+    cfg = settings or get_settings()
+    using_dedicated_auth = bool((cfg.AUTH_DB_USER or "").strip())
+    engine = get_auth_engine(cfg) if using_dedicated_auth else get_engine(cfg)
     stmt = text(
         """
         SELECT e.employee_id
@@ -236,22 +287,31 @@ def authenticate_employee(
         LIMIT 1
         """
     )
-    with engine.connect() as conn:
-        try:
-            conn.exec_driver_sql("SET SESSION TRANSACTION READ ONLY")
-            row = (
-                conn.execute(
-                    stmt,
-                    {"username": username, "password": password},
+    try:
+        with engine.connect() as conn:
+            try:
+                conn.exec_driver_sql("SET SESSION TRANSACTION READ ONLY")
+                row = (
+                    conn.execute(
+                        stmt,
+                        {"username": username, "password": password},
+                    )
+                    .mappings()
+                    .first()
                 )
-                .mappings()
-                .first()
-            )
-            if row is None:
-                return None
-            return _parse_positive_int(row.get("employee_id"))
-        finally:
-            conn.rollback()
+                if row is None:
+                    return None
+                return _parse_positive_int(row.get("employee_id"))
+            finally:
+                conn.rollback()
+    except (OperationalError, ProgrammingError, pymysql.err.MySQLError) as exc:
+        err_code = _extract_mysql_code(exc)
+        logger.error(
+            "Credential verification DB error (dedicated_auth=%s, mysql_code=%s).",
+            using_dedicated_auth,
+            err_code,
+        )
+        raise QueryExecutionError("Authentication database check failed.") from exc
 
 
 ALLOWED_SCHEMA_FILE = Path(__file__).resolve().parent / "allowed_schema.json"

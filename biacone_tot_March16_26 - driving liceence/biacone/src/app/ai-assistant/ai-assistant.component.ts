@@ -92,6 +92,7 @@ export class AiAssistantComponent implements OnInit, OnChanges, OnDestroy {
   private autoSendTimer: any = null;
   private pendingAutoSpeakMsg: AiWidgetMessage | null = null;
   private voiceSubs: Subscription[] = [];
+  private lastAccessIdentityKey = '';
   private readonly AUTO_SPEAK_STORAGE_KEY = 'biac_ai_auto_speak_replies';
 
   constructor(
@@ -101,6 +102,32 @@ export class AiAssistantComponent implements OnInit, OnChanges, OnDestroy {
 
   get showHeroWelcome(): boolean {
     return this.messages.length === 0 && !this.isLoading;
+  }
+
+  get canRefreshQuickStartPrompts(): boolean {
+    return this.getPermittedPromptPool().length > 4;
+  }
+
+  get heroSubtitle(): string {
+    if (!this.accessInfo || !this.accessInfo.allowed) {
+      return 'AI Assistant access is not enabled for your current session.';
+    }
+    if (this.accessInfo.scope === 'all') {
+      return 'Instant insights across Units, Visitors, Passes, Vendors, Fleet & Bus Shifts.';
+    }
+
+    const unitLabel =
+      this.accessInfo.unitName && this.accessInfo.unitName.trim().length > 0
+        ? this.accessInfo.unitName.trim()
+        : this.accessInfo.unitId && this.accessInfo.unitId > 0
+        ? 'Unit ' + this.accessInfo.unitId
+        : 'your assigned unit';
+
+    const moduleLabels = this.formatPermittedModuleLabels(this.accessInfo.modules);
+    if (moduleLabels.length === 0) {
+      return 'Unit-scoped operational insights for ' + unitLabel + '.';
+    }
+    return 'Instant insights for ' + unitLabel + ' across ' + this.joinNaturalList(moduleLabels) + '.';
   }
 
   get headerSubtitle(): string {
@@ -119,6 +146,7 @@ export class AiAssistantComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnInit(): void {
     this.loadCurrentUser();
+    this.lastAccessIdentityKey = this.buildAccessIdentityKey(this.accessInfo);
     this.loadAutoSpeakPreference();
     this.refreshQuickStartPrompts(false);
     this.isVoiceInputSupported = this.voiceService.isRecognitionSupported;
@@ -157,6 +185,12 @@ export class AiAssistantComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.accessInfo && !changes.accessInfo.firstChange) {
+      this.loadCurrentUser();
+      const nextKey = this.buildAccessIdentityKey(this.accessInfo);
+      if (nextKey !== this.lastAccessIdentityKey) {
+        this.lastAccessIdentityKey = nextKey;
+        this.resetConversationForAccessChange();
+      }
       this.refreshQuickStartPrompts(false);
     }
   }
@@ -295,31 +329,124 @@ export class AiAssistantComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
+  private normalizeModuleKey(rawModule: any): string {
+    const normalized = String(rawModule || '').trim().toLowerCase();
+    if (!normalized) {
+      return '';
+    }
+    if (normalized === 'visitor management' || normalized === 'visitor') {
+      return 'visitor';
+    }
+    if (normalized === 'vehicle management' || normalized === 'vehicle') {
+      return 'vehicle';
+    }
+    return normalized;
+  }
+
+  private formatPermittedModuleLabels(rawModules: string[] | null | undefined): string[] {
+    if (!Array.isArray(rawModules)) {
+      return [];
+    }
+    const labels: string[] = [];
+    const seen: { [key: string]: boolean } = {};
+    for (let i = 0; i < rawModules.length; i++) {
+      const key = this.normalizeModuleKey(rawModules[i]);
+      if (!key || seen[key]) {
+        continue;
+      }
+      seen[key] = true;
+      if (key === 'admin') {
+        labels.push('Unit Staff & Directory');
+      } else if (key === 'visitor') {
+        labels.push('Visitors');
+      } else if (key === 'pass') {
+        labels.push('Gate Passes');
+      } else if (key === 'vendor') {
+        labels.push('Vendors');
+      } else if (key === 'vehicle') {
+        labels.push('Fleet & Bus Shifts');
+      }
+    }
+    return labels;
+  }
+
+  private joinNaturalList(items: string[]): string {
+    if (!items || items.length === 0) {
+      return '';
+    }
+    if (items.length === 1) {
+      return items[0];
+    }
+    if (items.length === 2) {
+      return items[0] + ' & ' + items[1];
+    }
+    return items.slice(0, items.length - 1).join(', ') + ' & ' + items[items.length - 1];
+  }
+
+  private buildAccessIdentityKey(info: AiAccessResponse | null): string {
+    const empPart = this.employeeId !== null ? String(this.employeeId) : '';
+    if (!info) {
+      return empPart + '|none';
+    }
+    const allowedPart = info.allowed ? '1' : '0';
+    const rolePart = info.roleId !== null && info.roleId !== undefined ? String(info.roleId) : '';
+    const unitPart = info.unitId !== null && info.unitId !== undefined ? String(info.unitId) : '';
+    const scopePart = info.scope || '';
+    const modPart = Array.isArray(info.modules)
+      ? info.modules
+          .map((m) => String(m || '').trim().toLowerCase())
+          .sort()
+          .join(',')
+      : '';
+    return [empPart, allowedPart, rolePart, unitPart, scopePart, modPart].join('|');
+  }
+
+  private resetConversationForAccessChange(): void {
+    this.conversationEpoch += 1;
+    this.clearAutoSendTimer();
+    this.pendingAutoSpeakMsg = null;
+    this.voiceService.stopAll();
+    this.dismissVoiceError();
+    this.cancelActiveRequest(true);
+    this.resetConfirmClear();
+    this.clearScrollHandles();
+    this.finishActiveStream();
+    this.messages = [];
+    this.questionInput = '';
+    this.liveAnnouncement = '';
+    this.copiedKey = null;
+    this.showScrollToBottom = false;
+    this.clearCopyTimer();
+  }
+
   private getPermittedPromptPool(): QuickStartPrompt[] {
-    if (!this.accessInfo || this.accessInfo.scope === 'all') {
-      return BIAC_PROMPT_POOL.slice();
+    if (!this.accessInfo || !this.accessInfo.allowed) {
+      return [];
     }
 
+    const isGlobalScope = this.accessInfo.scope === 'all';
     const rawModules = Array.isArray(this.accessInfo.modules) ? this.accessInfo.modules : [];
     const allowedModules: { [name: string]: boolean } = {};
     for (let i = 0; i < rawModules.length; i++) {
-      const normalized = String(rawModules[i] || '').trim().toLowerCase();
-      if (!normalized) {
-        continue;
-      }
-      if (normalized === 'visitor management' || normalized === 'visitor') {
-        allowedModules.visitor = true;
-      } else if (normalized === 'vehicle management' || normalized === 'vehicle') {
-        allowedModules.vehicle = true;
-      } else {
-        allowedModules[normalized] = true;
+      const key = this.normalizeModuleKey(rawModules[i]);
+      if (key) {
+        allowedModules[key] = true;
       }
     }
 
     const filtered: QuickStartPrompt[] = [];
     for (let i = 0; i < BIAC_PROMPT_POOL.length; i++) {
       const item = BIAC_PROMPT_POOL[i];
-      if (!item.module || allowedModules[item.module.toLowerCase()]) {
+      if (isGlobalScope) {
+        if (item.scope === 'all' || item.scope === 'any') {
+          filtered.push(item);
+        }
+        continue;
+      }
+      if (item.scope !== 'unit' && item.scope !== 'any') {
+        continue;
+      }
+      if (item.module && allowedModules[item.module.toLowerCase()]) {
         filtered.push(item);
       }
     }
@@ -639,7 +766,7 @@ export class AiAssistantComponent implements OnInit, OnChanges, OnDestroy {
             content: this.extractErrorMessage(err),
             timestamp: new Date(),
             isError: true,
-            failedPrompt: text
+            failedPrompt: err && err.status === 401 ? undefined : text
           });
           this.liveAnnouncement = 'Unable to complete request.';
           const replyIndex = this.messages.length - 1;
@@ -1222,6 +1349,7 @@ export class AiAssistantComponent implements OnInit, OnChanges, OnDestroy {
 
   private extractErrorMessage(err: any): string {
     if (err && err.status === 401) {
+      this.aiAssistantService.clearToken();
       return 'Your AI session has expired. Please log out and log in again.';
     }
     if ((err && err.name === 'TimeoutError') || (err && err.status === 504)) {

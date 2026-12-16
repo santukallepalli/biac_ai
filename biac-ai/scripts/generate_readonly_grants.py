@@ -38,6 +38,7 @@ def generate_readonly_grants_sql(
     *,
     schema_path: Path = ALLOWED_SCHEMA_PATH,
     user: str = "biac_ai_ro",
+    auth_user: str = "biac_ai_auth",
     host: str = "localhost",
     db_name: str | None = None,
     max_connections: int = 10,
@@ -62,6 +63,9 @@ def generate_readonly_grants_sql(
         )
 
     safe_user = _validate_identifier(user, _SAFE_MYSQL_USER_RE, "user")
+    safe_auth_user = _validate_identifier(auth_user, _SAFE_MYSQL_USER_RE, "auth_user")
+    if safe_auth_user == safe_user:
+        raise ValueError("`auth_user` must be distinct from the read-only AI `user`.")
     safe_host = _validate_identifier(host, _SAFE_MYSQL_HOST_RE, "host")
     resolved_db = db_name if db_name is not None else get_settings().DB_NAME
     safe_db = _validate_identifier(resolved_db, _SAFE_SQL_IDENT_RE, "database")
@@ -158,7 +162,36 @@ def generate_readonly_grants_sql(
             f"GRANT SELECT ({cols_sql}) ON `{safe_db}`.`{tbl_name}` TO '{safe_user}'@'{safe_host}';"
         )
 
-    lines.extend(["", "FLUSH PRIVILEGES;", ""])
+    lines.extend(
+        [
+            "",
+            "-- -----------------------------------------------------------------------------",
+            "-- Dedicated Least-Privilege Auth Credential Verification User",
+            f"-- Target Account: '{safe_auth_user}'@'{safe_host}' on `{safe_db}`",
+            "-- Strictly limited to columns read by `authenticate_employee()` (`/biac-ai/auth/token`).",
+            "-- Set AUTH_DB_USER and AUTH_DB_PASSWORD in `.env`; leave blank to reuse DB_USER.",
+            "-- Replace '<CHANGE_ME_STRONG_AUTH_PASSWORD>' before executing in MySQL.",
+            "-- -----------------------------------------------------------------------------",
+            (
+                f"CREATE USER IF NOT EXISTS '{safe_auth_user}'@'{safe_host}' "
+                f"IDENTIFIED BY '<CHANGE_ME_STRONG_AUTH_PASSWORD>' "
+                f"WITH MAX_USER_CONNECTIONS {safe_max_conn};"
+            ),
+            f"ALTER USER '{safe_auth_user}'@'{safe_host}' WITH MAX_USER_CONNECTIONS {safe_max_conn};",
+            f"REVOKE ALL PRIVILEGES, GRANT OPTION FROM '{safe_auth_user}'@'{safe_host}';",
+            (
+                f"GRANT SELECT (`active_status`, `employee_id`, `password`, `unit_id`, `user_name`) "
+                f"ON `{safe_db}`.`employee_tbl` TO '{safe_auth_user}'@'{safe_host}';"
+            ),
+            (
+                f"GRANT SELECT (`org_status`, `organization_id`) "
+                f"ON `{safe_db}`.`organization_tbl` TO '{safe_auth_user}'@'{safe_host}';"
+            ),
+            "",
+            "FLUSH PRIVILEGES;",
+            "",
+        ]
+    )
     return "\n".join(lines), len(table_grants), table_grants
 
 
@@ -178,7 +211,12 @@ def main() -> int:
         default=DEFAULT_OUTPUT_PATH,
         help="Output SQL file path (default: scripts/biac_ai_ro_grants.sql)",
     )
-    parser.add_argument("--user", default="biac_ai_ro", help="MySQL username")
+    parser.add_argument("--user", default="biac_ai_ro", help="MySQL read-only AI username")
+    parser.add_argument(
+        "--auth-user",
+        default="biac_ai_auth",
+        help="MySQL dedicated credential-check username",
+    )
     parser.add_argument("--host", default="localhost", help="MySQL account host")
     parser.add_argument("--db", default=None, help="Target MySQL database name")
     parser.add_argument(
@@ -198,6 +236,7 @@ def main() -> int:
         sql_text, table_count, _ = generate_readonly_grants_sql(
             schema_path=args.schema,
             user=args.user,
+            auth_user=args.auth_user,
             host=args.host,
             db_name=args.db,
             max_connections=args.max_connections,

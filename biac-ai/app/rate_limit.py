@@ -6,6 +6,7 @@ running Uvicorn/FastAPI with a single worker (`--workers 1`, especially on Windo
 
 from __future__ import annotations
 
+import hashlib
 import ipaddress
 import math
 import threading
@@ -184,6 +185,55 @@ class SlidingWindowRateLimiter:
             if user_key is not None and user_bucket is not None:
                 user_bucket.append(now)
                 self._buckets[user_key] = user_bucket
+
+            return True, 0
+
+    def check_and_record_auth(
+        self,
+        *,
+        client_ip: str,
+        username: str,
+        ip_limit: int,
+        username_limit: int,
+    ) -> tuple[bool, int]:
+        """Enforce both per-IP and cross-IP per-username sliding-window auth throttles."""
+        now = self._clock()
+        cutoff = now - self.window_seconds
+        ip_key = f"ip:{client_ip}"
+        normalized_user = " ".join(str(username or "").strip().lower().split())
+        user_digest = (
+            hashlib.sha256(normalized_user.encode("utf-8")).hexdigest()[:24]
+            if normalized_user
+            else None
+        )
+        auth_user_key = f"auth_user:{user_digest}" if user_digest is not None else None
+
+        with self._lock:
+            ip_bucket = self._prune_locked(ip_key, cutoff)
+            if len(ip_bucket) >= ip_limit:
+                return False, self._retry_after(ip_bucket, now)
+
+            auth_bucket: deque[float] | None = None
+            if auth_user_key is not None:
+                auth_bucket = self._prune_locked(auth_user_key, cutoff)
+                if len(auth_bucket) >= username_limit:
+                    return False, self._retry_after(auth_bucket, now)
+
+            if len(self._buckets) > 4096:
+                stale = [
+                    k
+                    for k, dq in self._buckets.items()
+                    if not dq or dq[-1] <= cutoff
+                ]
+                for k in stale:
+                    self._buckets.pop(k, None)
+
+            ip_bucket.append(now)
+            self._buckets[ip_key] = ip_bucket
+
+            if auth_bucket is not None and auth_user_key is not None:
+                auth_bucket.append(now)
+                self._buckets[auth_user_key] = auth_bucket
 
             return True, 0
 
