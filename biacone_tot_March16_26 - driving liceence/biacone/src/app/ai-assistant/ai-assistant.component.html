@@ -92,11 +92,52 @@
 
       <div class="biac-ai-header-title-group">
         <span class="biac-ai-title">BIACONE AI Assistant</span>
-        <span class="biac-ai-subtitle">Operational Intelligence &bull; Super Admin</span>
+        <span class="biac-ai-subtitle">{{ headerSubtitle }}</span>
       </div>
     </div>
 
     <div class="biac-ai-header-actions">
+      <button
+        *ngIf="isVoiceOutputSupported"
+        type="button"
+        class="biac-ai-icon-btn"
+        [class.biac-ai-icon-btn-muted]="!autoSpeakReplies"
+        (click)="toggleAutoSpeak()"
+        [title]="autoSpeakReplies ? 'Auto-speak voice replies: On' : 'Auto-speak voice replies: Off'"
+        [attr.aria-label]="autoSpeakReplies ? 'Auto-speak voice replies: On' : 'Auto-speak voice replies: Off'"
+        [attr.aria-pressed]="autoSpeakReplies">
+        <svg
+          *ngIf="autoSpeakReplies"
+          viewBox="0 0 24 24"
+          width="15"
+          height="15"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg
+          *ngIf="!autoSpeakReplies"
+          viewBox="0 0 24 24"
+          width="15"
+          height="15"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+
       <button
         type="button"
         class="biac-ai-icon-btn"
@@ -223,6 +264,10 @@
       </div>
 
       <h4 class="biac-ai-hero-title">Welcome to BIACONE AI</h4>
+      <div class="biac-ai-hero-powered">
+        <span>Powered by</span>
+        <strong class="biac-ai-hero-brand">Deo Apps</strong>
+      </div>
       <p class="biac-ai-hero-subtitle">
         Instant insights across Units, Visitors, Passes, Vendors, Fleet &amp; Bus Shifts.
       </p>
@@ -512,6 +557,41 @@
             </button>
 
             <button
+              *ngIf="isVoiceOutputSupported && !msg.isError && !msg.isStreaming && !msg.isStatus"
+              type="button"
+              class="biac-ai-action-pill biac-ai-speak-btn"
+              [class.biac-ai-action-pill-speaking]="speakingMessageKey === getVoiceMessageKey(msg, i)"
+              (click)="toggleSpeakMessage(msg, i)"
+              [title]="speakingMessageKey === getVoiceMessageKey(msg, i) ? 'Stop speaking' : 'Listen to summary'"
+              [attr.aria-label]="speakingMessageKey === getVoiceMessageKey(msg, i) ? 'Stop speaking' : 'Listen to summary'">
+              <svg
+                *ngIf="speakingMessageKey !== getVoiceMessageKey(msg, i)"
+                viewBox="0 0 24 24"
+                width="12"
+                height="12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+              <svg
+                *ngIf="speakingMessageKey === getVoiceMessageKey(msg, i)"
+                viewBox="0 0 24 24"
+                width="11"
+                height="11"
+                fill="currentColor"
+                aria-hidden="true">
+                <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+              </svg>
+              <span>{{ speakingMessageKey === getVoiceMessageKey(msg, i) ? 'Stop' : 'Listen' }}</span>
+            </button>
+
+            <button
               *ngIf="msg.isError && msg.failedPrompt"
               type="button"
               class="biac-ai-retry-btn"
@@ -597,7 +677,38 @@
 
   <!-- Floating Glass Composer Dock -->
   <div class="biac-ai-footer">
-    <div class="biac-ai-composer">
+    <div
+      class="biac-ai-voice-status"
+      *ngIf="isListening || voiceErrorMessage"
+      [class.biac-ai-voice-status-error]="!isListening && !!voiceErrorMessage"
+      role="status"
+      aria-live="polite">
+      <span class="biac-ai-voice-status-main">
+        <span *ngIf="isListening" class="biac-ai-voice-dot" aria-hidden="true"></span>
+        <span *ngIf="isListening">Listening... speak your question</span>
+        <span *ngIf="!isListening && voiceErrorMessage">{{ voiceErrorMessage }}</span>
+      </span>
+      <button
+        *ngIf="isListening"
+        type="button"
+        class="biac-ai-voice-cancel"
+        (click)="cancelVoiceInput()"
+        title="Cancel voice input without sending"
+        aria-label="Cancel voice input">
+        Cancel
+      </button>
+      <button
+        *ngIf="!isListening && voiceErrorMessage"
+        type="button"
+        class="biac-ai-voice-dismiss"
+        (click)="dismissVoiceError()"
+        title="Dismiss voice message"
+        aria-label="Dismiss voice message">
+        &times;
+      </button>
+    </div>
+
+    <div class="biac-ai-composer" [class.biac-ai-composer-listening]="isListening">
       <textarea
         #questionTextarea
         class="biac-ai-textarea"
@@ -608,6 +719,33 @@
         (keydown)="onKeyDown($event)"
         placeholder="Ask across units, visitors, passes, fleet, or routes..."
         aria-label="Ask BIACONE AI Assistant"></textarea>
+
+      <button
+        type="button"
+        class="biac-ai-mic-btn"
+        [class.biac-ai-mic-btn-listening]="isListening"
+        [class.biac-ai-mic-btn-unsupported]="!isVoiceInputSupported"
+        (click)="toggleVoiceInput()"
+        [disabled]="isLoading || !isVoiceInputSupported"
+        [title]="isVoiceInputSupported ? (isListening ? 'Stop listening' : 'Speak question (en-IN)') : 'Voice input is supported in Chrome and Edge.'"
+        [attr.aria-label]="isVoiceInputSupported ? (isListening ? 'Stop listening' : 'Speak question') : 'Voice input is supported in Chrome and Edge.'"
+        [attr.aria-pressed]="isListening">
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          <line x1="12" y1="19" x2="12" y2="23"></line>
+          <line x1="8" y1="23" x2="16" y2="23"></line>
+        </svg>
+      </button>
 
       <button
         *ngIf="!isLoading"

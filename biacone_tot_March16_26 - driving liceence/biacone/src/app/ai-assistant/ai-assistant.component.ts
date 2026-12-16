@@ -1,11 +1,27 @@
-import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  HostListener,
+  Input,
+  OnChanges,
+  OnDestroy,
+  OnInit,
+  SimpleChanges,
+  ViewChild
+} from '@angular/core';
 import { Subscription } from 'rxjs';
 import {
+  AiAccessResponse,
   AiAssistantService,
   AiChatMessage,
   AiChatResponse
 } from './ai-assistant.service';
 import { BIAC_PROMPT_POOL, QuickStartPrompt } from './ai-assistant.prompts';
+import {
+  BiacAiVoiceService,
+  VoiceStateSnapshot,
+  VoiceTranscriptEvent
+} from './biac-ai-voice.service';
 
 export interface AiWidgetMessage extends AiChatMessage {
   id?: number;
@@ -20,7 +36,9 @@ export interface AiWidgetMessage extends AiChatMessage {
   templateUrl: './ai-assistant.component.html',
   styleUrls: ['./ai-assistant.component.css']
 })
-export class AiAssistantComponent implements OnInit, OnDestroy {
+export class AiAssistantComponent implements OnInit, OnChanges, OnDestroy {
+  @Input() accessInfo: AiAccessResponse | null = null;
+
   @ViewChild('messagesContainer', { static: false })
   messagesContainer: ElementRef;
 
@@ -40,6 +58,12 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
   showScrollToBottom = false;
   promptBatchKey = 0;
   liveAnnouncement = '';
+  isListening = false;
+  speakingMessageKey: string | null = null;
+  voiceErrorMessage: string | null = null;
+  isVoiceInputSupported = false;
+  isVoiceOutputSupported = false;
+  autoSpeakReplies = true;
 
   readonly loadingStages: string[] = [
     'Understanding your question…',
@@ -65,19 +89,86 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
   private scrollVisibilityTimer: any = null;
   private streamTimerId: number | null = null;
   private activeStreamingMessage: AiWidgetMessage | null = null;
+  private autoSendTimer: any = null;
+  private pendingAutoSpeakMsg: AiWidgetMessage | null = null;
+  private voiceSubs: Subscription[] = [];
+  private readonly AUTO_SPEAK_STORAGE_KEY = 'biac_ai_auto_speak_replies';
 
-  constructor(private aiAssistantService: AiAssistantService) {}
+  constructor(
+    private aiAssistantService: AiAssistantService,
+    private voiceService: BiacAiVoiceService
+  ) {}
 
   get showHeroWelcome(): boolean {
     return this.messages.length === 0 && !this.isLoading;
   }
 
+  get headerSubtitle(): string {
+    if (
+      this.accessInfo &&
+      this.accessInfo.roleName &&
+      this.accessInfo.roleName.trim().length > 0
+    ) {
+      return 'Operational AI \u2022 ' + this.accessInfo.roleName.trim();
+    }
+    if (this.accessInfo && this.accessInfo.scope === 'all') {
+      return 'Operational AI \u2022 Super Admin';
+    }
+    return 'Operational AI \u2022 User';
+  }
+
   ngOnInit(): void {
     this.loadCurrentUser();
+    this.loadAutoSpeakPreference();
     this.refreshQuickStartPrompts(false);
+    this.isVoiceInputSupported = this.voiceService.isRecognitionSupported;
+    this.isVoiceOutputSupported = this.voiceService.isSynthesisSupported;
+
+    this.voiceSubs.push(
+      this.voiceService.stateChanges$.subscribe((state: VoiceStateSnapshot) => {
+        const wasListening = this.isListening;
+        this.isListening = state.isListening;
+        this.speakingMessageKey = state.speakingKey;
+        this.voiceErrorMessage = state.errorMessage;
+        if (wasListening && !state.isListening && !state.errorMessage && this.isOpen) {
+          this.focusTextarea();
+        }
+      })
+    );
+
+    this.voiceSubs.push(
+      this.voiceService.transcriptChanges$.subscribe((ev: VoiceTranscriptEvent) => {
+        this.questionInput = ev.text;
+        setTimeout(() => {
+          this.autoResizeTextarea();
+          if (ev.isFinal && this.isOpen && !this.isLoading) {
+            this.focusTextarea();
+          }
+        }, 0);
+      })
+    );
+
+    this.voiceSubs.push(
+      this.voiceService.dictationCompleted$.subscribe((finalText: string) => {
+        this.scheduleVoiceAutoSend(finalText);
+      })
+    );
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.accessInfo && !changes.accessInfo.firstChange) {
+      this.refreshQuickStartPrompts(false);
+    }
   }
 
   ngOnDestroy(): void {
+    this.clearAutoSendTimer();
+    this.pendingAutoSpeakMsg = null;
+    this.voiceService.stopAll();
+    for (let i = 0; i < this.voiceSubs.length; i++) {
+      this.voiceSubs[i].unsubscribe();
+    }
+    this.voiceSubs = [];
     this.cancelActiveRequest(true);
     this.clearCopyTimer();
     this.clearConfirmTimerHandle();
@@ -87,6 +178,10 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
 
   @HostListener('document:keydown.escape')
   onEscapeKey(): void {
+    if (this.isOpen && this.isListening) {
+      this.cancelVoiceInput();
+      return;
+    }
     if (this.isOpen) {
       this.toggleOpen();
     }
@@ -97,16 +192,21 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
     this.isOpen = opening;
     this.loadCurrentUser();
     this.resetConfirmClear();
-    if (opening) {
-      if (this.showHeroWelcome) {
-        this.refreshQuickStartPrompts(true);
-      } else {
-        this.scrollToBottom(false);
-      }
-      setTimeout(() => {
-        this.autoResizeTextarea();
-      }, 0);
+    if (!opening) {
+      this.clearAutoSendTimer();
+      this.pendingAutoSpeakMsg = null;
+      this.voiceService.stopAll();
+      this.dismissVoiceError();
+      return;
     }
+    if (this.showHeroWelcome) {
+      this.refreshQuickStartPrompts(true);
+    } else {
+      this.scrollToBottom(false);
+    }
+    setTimeout(() => {
+      this.autoResizeTextarea();
+    }, 0);
   }
 
   toggleExpand(): void {
@@ -131,6 +231,10 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
 
   clearChat(): void {
     this.conversationEpoch += 1;
+    this.clearAutoSendTimer();
+    this.pendingAutoSpeakMsg = null;
+    this.voiceService.stopAll();
+    this.dismissVoiceError();
     this.cancelActiveRequest(true);
     this.resetConfirmClear();
     this.clearScrollHandles();
@@ -191,7 +295,45 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
     }
   }
 
+  private getPermittedPromptPool(): QuickStartPrompt[] {
+    if (!this.accessInfo || this.accessInfo.scope === 'all') {
+      return BIAC_PROMPT_POOL.slice();
+    }
+
+    const rawModules = Array.isArray(this.accessInfo.modules) ? this.accessInfo.modules : [];
+    const allowedModules: { [name: string]: boolean } = {};
+    for (let i = 0; i < rawModules.length; i++) {
+      const normalized = String(rawModules[i] || '').trim().toLowerCase();
+      if (!normalized) {
+        continue;
+      }
+      if (normalized === 'visitor management' || normalized === 'visitor') {
+        allowedModules.visitor = true;
+      } else if (normalized === 'vehicle management' || normalized === 'vehicle') {
+        allowedModules.vehicle = true;
+      } else {
+        allowedModules[normalized] = true;
+      }
+    }
+
+    const filtered: QuickStartPrompt[] = [];
+    for (let i = 0; i < BIAC_PROMPT_POOL.length; i++) {
+      const item = BIAC_PROMPT_POOL[i];
+      if (!item.module || allowedModules[item.module.toLowerCase()]) {
+        filtered.push(item);
+      }
+    }
+    return filtered;
+  }
+
   refreshQuickStartPrompts(avoidPrevious: boolean = true): void {
+    const allowedPool = this.getPermittedPromptPool();
+    if (allowedPool.length === 0) {
+      this.quickStartPrompts = [];
+      this.promptBatchKey += 1;
+      return;
+    }
+
     const previousIds: { [id: string]: boolean } = {};
     if (avoidPrevious) {
       for (let i = 0; i < this.quickStartPrompts.length; i++) {
@@ -200,14 +342,15 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
     }
 
     const candidates: QuickStartPrompt[] = [];
-    for (let i = 0; i < BIAC_PROMPT_POOL.length; i++) {
-      const item = BIAC_PROMPT_POOL[i];
+    for (let i = 0; i < allowedPool.length; i++) {
+      const item = allowedPool[i];
       if (!avoidPrevious || !previousIds[item.id]) {
         candidates.push(item);
       }
     }
 
-    const poolToShuffle = candidates.length >= 4 ? candidates : BIAC_PROMPT_POOL.slice();
+    const targetCount = Math.min(4, allowedPool.length);
+    const poolToShuffle = candidates.length >= targetCount ? candidates : allowedPool.slice();
     for (let i = poolToShuffle.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       const temp = poolToShuffle[i];
@@ -219,7 +362,7 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
     const usedCategories: { [cat: string]: boolean } = {};
     const usedIds: { [id: string]: boolean } = {};
 
-    for (let i = 0; i < poolToShuffle.length && picked.length < 4; i++) {
+    for (let i = 0; i < poolToShuffle.length && picked.length < targetCount; i++) {
       const candidate = poolToShuffle[i];
       if (!usedCategories[candidate.category]) {
         usedCategories[candidate.category] = true;
@@ -228,7 +371,7 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
       }
     }
 
-    for (let i = 0; i < poolToShuffle.length && picked.length < 4; i++) {
+    for (let i = 0; i < poolToShuffle.length && picked.length < targetCount; i++) {
       const candidate = poolToShuffle[i];
       if (!usedIds[candidate.id]) {
         usedIds[candidate.id] = true;
@@ -245,6 +388,57 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
       return;
     }
     this.sendQuestion(prompt);
+  }
+
+  toggleVoiceInput(): void {
+    if (this.isLoading) {
+      return;
+    }
+    this.clearAutoSendTimer();
+    if (!this.isVoiceInputSupported) {
+      this.voiceErrorMessage = 'Voice input is supported in Chrome and Edge.';
+      return;
+    }
+    if (this.isListening) {
+      this.voiceService.stopDictation();
+      this.focusTextarea();
+      return;
+    }
+    this.dismissVoiceError();
+    this.voiceService.startDictation(this.questionInput);
+  }
+
+  cancelVoiceInput(): void {
+    this.clearAutoSendTimer();
+    this.voiceService.cancelDictation();
+    this.dismissVoiceError();
+    this.focusTextarea();
+  }
+
+  toggleAutoSpeak(): void {
+    this.autoSpeakReplies = !this.autoSpeakReplies;
+    this.saveAutoSpeakPreference();
+    if (!this.autoSpeakReplies) {
+      this.pendingAutoSpeakMsg = null;
+      this.voiceService.stopSpeaking();
+    }
+  }
+
+  dismissVoiceError(): void {
+    this.voiceErrorMessage = null;
+    this.voiceService.clearError();
+  }
+
+  getVoiceMessageKey(msg: AiWidgetMessage, index: number): string {
+    return msg && msg.id ? 'msg-' + msg.id : 'idx-' + index;
+  }
+
+  toggleSpeakMessage(msg: AiWidgetMessage, index: number): void {
+    if (!msg || !msg.content || !this.isVoiceOutputSupported) {
+      return;
+    }
+    const key = this.getVoiceMessageKey(msg, index);
+    this.voiceService.speakMessage(key, msg.content);
   }
 
   retryPrompt(prompt: string | undefined): void {
@@ -327,7 +521,7 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
     }
   }
 
-  sendQuestion(prefill?: string): void {
+  sendQuestion(prefill?: string, triggeredByVoice: boolean = false): void {
     if (this.isLoading) {
       return;
     }
@@ -338,6 +532,11 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
       return;
     }
 
+    this.clearAutoSendTimer();
+    this.pendingAutoSpeakMsg = null;
+    this.voiceService.abortDictation(true);
+    this.voiceService.stopSpeaking();
+    this.dismissVoiceError();
     this.abortPendingSubscription();
     this.resetConfirmClear();
     this.finishActiveStream();
@@ -364,6 +563,7 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
     }
 
     const recentHistory = this.buildRequestHistory();
+    const pendingVoiceReply = Boolean(triggeredByVoice);
 
     this.messages.push({
       id: this.nextMessageId(),
@@ -409,6 +609,11 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
           };
           this.messages.push(assistantMsg);
           this.liveAnnouncement = 'Response received.';
+          if (pendingVoiceReply && this.autoSpeakReplies && this.isVoiceOutputSupported && this.isOpen) {
+            this.pendingAutoSpeakMsg = assistantMsg;
+          } else {
+            this.pendingAutoSpeakMsg = null;
+          }
           const replyIndex = this.messages.length - 1;
           this.startMessageStream(assistantMsg);
           if (shouldAlignReply) {
@@ -419,6 +624,8 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
         },
         (err: any) => {
           this.activeRequestSub = null;
+          this.activeQuestionPrompt = null;
+          this.pendingAutoSpeakMsg = null;
           this.activeQuestionPrompt = null;
           if (requestEpoch !== this.conversationEpoch) {
             return;
@@ -457,6 +664,7 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
       msg.isStreaming = false;
       msg.formattedContent = this.formatMarkdown(msg.content);
       this.scheduleScrollVisibilityRefresh();
+      this.triggerPendingAutoSpeak(msg);
     }
   }
 
@@ -771,6 +979,7 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
       msg.isStreaming = false;
       msg.formattedContent = this.formatMarkdown(fullText);
       this.scheduleScrollVisibilityRefresh();
+      this.triggerPendingAutoSpeak(msg);
       return;
     }
 
@@ -787,6 +996,7 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
     if (!msg.isStreaming) {
       msg.displayedContent = fullText;
       this.scheduleScrollVisibilityRefresh();
+      this.triggerPendingAutoSpeak(msg);
       return;
     }
 
@@ -846,6 +1056,77 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
         el.style.overflowY = 'hidden';
       }
     }, 0);
+  }
+
+  private focusTextarea(): void {
+    setTimeout(() => {
+      if (this.questionTextarea && this.questionTextarea.nativeElement && !this.isLoading) {
+        this.questionTextarea.nativeElement.focus();
+      }
+    }, 0);
+  }
+
+  private scheduleVoiceAutoSend(transcriptText: string): void {
+    this.clearAutoSendTimer();
+    const cleaned = transcriptText ? transcriptText.trim() : '';
+    if (!cleaned || this.isLoading || !this.isOpen) {
+      return;
+    }
+    this.questionInput = cleaned;
+    this.autoResizeTextarea();
+
+    this.autoSendTimer = window.setTimeout(() => {
+      this.autoSendTimer = null;
+      if (this.isLoading || this.isListening || !this.isOpen) {
+        return;
+      }
+      const readyText = this.questionInput ? this.questionInput.trim() : '';
+      if (!readyText) {
+        return;
+      }
+      this.sendQuestion(undefined, true);
+    }, 450);
+  }
+
+  private clearAutoSendTimer(): void {
+    if (this.autoSendTimer !== null) {
+      window.clearTimeout(this.autoSendTimer);
+      this.autoSendTimer = null;
+    }
+  }
+
+  private triggerPendingAutoSpeak(msg: AiWidgetMessage): void {
+    if (!msg || this.pendingAutoSpeakMsg !== msg) {
+      return;
+    }
+    this.pendingAutoSpeakMsg = null;
+    if (!this.isOpen || !this.autoSpeakReplies || !this.isVoiceOutputSupported || msg.isError) {
+      return;
+    }
+    const idx = this.messages.indexOf(msg);
+    const key = this.getVoiceMessageKey(msg, idx >= 0 ? idx : 0);
+    this.voiceService.speakMessage(key, msg.content);
+  }
+
+  private loadAutoSpeakPreference(): void {
+    try {
+      const saved = localStorage.getItem(this.AUTO_SPEAK_STORAGE_KEY);
+      if (saved === 'false') {
+        this.autoSpeakReplies = false;
+      } else {
+        this.autoSpeakReplies = true;
+      }
+    } catch (e) {
+      this.autoSpeakReplies = true;
+    }
+  }
+
+  private saveAutoSpeakPreference(): void {
+    try {
+      localStorage.setItem(this.AUTO_SPEAK_STORAGE_KEY, this.autoSpeakReplies ? 'true' : 'false');
+    } catch (e) {
+      // Ignore storage write errors cleanly.
+    }
   }
 
   private escapeHtml(text: string): string {
@@ -940,14 +1221,11 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
   }
 
   private extractErrorMessage(err: any): string {
+    if (err && err.status === 401) {
+      return 'Your AI session has expired. Please log out and log in again.';
+    }
     if ((err && err.name === 'TimeoutError') || (err && err.status === 504)) {
       return 'The request timed out after 60 seconds. Please try a narrower date range or unit filter.';
-    }
-    if (err && err.status === 403) {
-      return 'Access denied: Super Admin privileges are required.';
-    }
-    if (err && err.status === 0) {
-      return 'AI Assistant service is currently offline. Please verify the backend is running.';
     }
     if (err && err.error && err.error.detail) {
       const detail = err.error.detail;
@@ -967,6 +1245,12 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
         }
         return 'Request validation failed. Please check your question and try again.';
       }
+    }
+    if (err && err.status === 403) {
+      return 'Access denied: your account does not have permission for this AI request.';
+    }
+    if (err && err.status === 0) {
+      return 'AI Assistant service is currently offline. Please verify the backend is running.';
     }
     if (err && err.status === 422) {
       return 'Your message could not be validated. Please shorten or rephrase it and try again.';

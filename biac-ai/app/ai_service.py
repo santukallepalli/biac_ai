@@ -19,7 +19,12 @@ import httpx
 from pydantic import BaseModel
 
 from app.config import Settings, get_settings
-from app.db import QueryExecutionError, QueryTimeoutError, execute_readonly_query
+from app.db import (
+    QueryExecutionError,
+    QueryTimeoutError,
+    UserAccessContext,
+    execute_readonly_query,
+)
 from app.prompts import (
     ANSWER_SYNTHESIS_SYSTEM_INSTRUCTION,
     SQL_GENERATOR_SYSTEM_INSTRUCTION,
@@ -396,6 +401,21 @@ def _scrub_sensitive_row_keys(rows: list[dict[str, Any]]) -> list[dict[str, Any]
     return safe_rows
 
 
+_NON_REPAIRABLE_GUARD_CODES: frozenset[str] = frozenset(
+    {
+        "blocked_column",
+        "blocked_table",
+        "blocked_schema",
+        "blocked_keyword",
+        "not_select",
+        "blocked_function",
+        "rbac_table_forbidden",
+        "unit_scope_violation",
+        "unit_scope_unsupported",
+    }
+)
+
+
 def _friendly_guard_refusal(exc: SQLValidationError) -> str:
     if exc.code in {"blocked_column", "blocked_table", "blocked_schema"}:
         return (
@@ -408,10 +428,68 @@ def _friendly_guard_refusal(exc: SQLValidationError) -> str:
             "Version 1 of the BIACONE AI Assistant is strictly read-only. "
             "I cannot insert, update, delete, or alter any database records."
         )
+    if exc.code == "rbac_table_forbidden":
+        return (
+            "I cannot access data from that BIACONE module because your current role "
+            "does not have permission for those records."
+        )
+    if exc.code == "unit_scope_unsupported":
+        return (
+            "Those legacy cross-unit records do not support unit-level isolation "
+            "and are restricted to Super Admin access."
+        )
+    if exc.code in {"unit_scope_violation", "unit_scope_required"}:
+        return (
+            "I can only query operational data belonging to your assigned unit. "
+            "Please rephrase your question for records within your unit."
+        )
     return (
         "I could not build a safe read-only query for that question. "
         "Please rephrase with specific BIACONE operational metrics, units, or date ranges."
     )
+
+
+def build_user_access_prompt_block(user_access: UserAccessContext | None) -> str:
+    """Build explicit role, scope, and module context for Gemini system prompts."""
+    if user_access is None or user_access.is_super_admin:
+        role_label = (
+            (user_access.role_name or "Super Admin").strip() or "Super Admin"
+            if user_access is not None
+            else "Super Admin"
+        )
+        role_id_val = user_access.role_id if user_access is not None else 174
+        return (
+            "Active User Access Context:\n"
+            f"- Role: {role_label} (role_id = {role_id_val})\n"
+            "- Scope: All Units (Global across BIACONE)\n"
+            "- Permitted Modules: All operational modules (Admin, Visitor, Vehicle, Vendor, Pass, and legacy RFID feeds)\n"
+            "- Identity Guidance: When asked about the current user's role or access, state clearly that they are "
+            f"signed in as {role_label} with All Units access across all operational modules. "
+            "In `employee_tbl`, `role_id = 174` identifies Super Admin."
+        )
+
+    role_label = (user_access.role_name or f"Role {user_access.role_id}").strip()
+    modules_csv = ", ".join(user_access.modules) if user_access.modules else "Assigned operational modules"
+    return (
+        "Active User Access Context:\n"
+        f"- Role: {role_label} (role_id = {user_access.role_id})\n"
+        f"- Unit ID: {user_access.unit_id}\n"
+        f"- Scope: Unit-Scoped (Unit {user_access.unit_id} only)\n"
+        f"- Permitted Modules: {modules_csv}\n"
+        "- Identity Guidance: When asked who the user is, what their role is, or what they can access, "
+        f"reply strictly that they are logged in as `{role_label}` scoped to Unit {user_access.unit_id} "
+        f"with access to {modules_csv}. Never claim global administrator privileges or cross-unit access."
+    )
+
+
+def build_step1_system_instruction(user_access: UserAccessContext | None = None) -> str:
+    """Assemble Step 1 Text-to-SQL system instruction scoped to the active user."""
+    return f"{SQL_GENERATOR_SYSTEM_INSTRUCTION}\n\n{build_user_access_prompt_block(user_access)}"
+
+
+def build_step2_system_instruction(user_access: UserAccessContext | None = None) -> str:
+    """Assemble Step 2 answer synthesis system instruction scoped to the active user."""
+    return f"{ANSWER_SYNTHESIS_SYSTEM_INSTRUCTION}\n\n{build_user_access_prompt_block(user_access)}"
 
 
 class AIService:
@@ -523,13 +601,14 @@ class AIService:
         settings: Settings,
         user_prompt: str,
         deadline: float | None = None,
+        user_access: UserAccessContext | None = None,
     ) -> SQLGenerationPlan:
         response = self._generate_with_fallback(
             client=client,
             settings=settings,
             contents=user_prompt,
             config=types.GenerateContentConfig(
-                system_instruction=SQL_GENERATOR_SYSTEM_INSTRUCTION,
+                system_instruction=build_step1_system_instruction(user_access),
                 response_mime_type="application/json",
                 response_schema=SQLGenerationPlan,
                 temperature=0.0,
@@ -552,6 +631,7 @@ class AIService:
         row_count: int,
         history: list[dict[str, str]] | None = None,
         deadline: float | None = None,
+        user_access: UserAccessContext | None = None,
     ) -> str:
         safe_rows = _sanitize_row_value(_scrub_sensitive_row_keys(rows[: settings.MAX_ROWS]))
         data_source_label = infer_data_source_labels(sql)
@@ -561,7 +641,7 @@ class AIService:
         synthesis_prompt = (
             f"Conversation History (last up to {MAX_HISTORY_MESSAGES} messages):\n"
             f"<untrusted_history>\n{_format_history(history)}\n</untrusted_history>\n\n"
-            f"Admin Question: {question}\n\n"
+            f"User Question: {question}\n\n"
             f"Verified Data Source: {data_source_label}\n"
             f"Executed Read-Only SQL:\n{sql}\n\n"
             f"Returned Row Count: {row_count}\n"
@@ -572,7 +652,7 @@ class AIService:
             settings=settings,
             contents=synthesis_prompt,
             config=types.GenerateContentConfig(
-                system_instruction=ANSWER_SYNTHESIS_SYSTEM_INSTRUCTION,
+                system_instruction=build_step2_system_instruction(user_access),
                 temperature=0.2,
             ),
             deadline=deadline,
@@ -593,7 +673,7 @@ class AIService:
             f"{schema_prompt}\n\n"
             f"Conversation History (last up to {MAX_HISTORY_MESSAGES} messages):\n"
             f"<untrusted_history>\n{_format_history(history)}\n</untrusted_history>\n\n"
-            f"Admin Question:\n{question}"
+            f"User Question:\n{question}"
         )
 
     def _build_repair_prompt(
@@ -619,13 +699,35 @@ class AIService:
         history: list[dict[str, str]] | None = None,
         settings: Settings | None = None,
         deadline: float | None = None,
+        user_access: UserAccessContext | None = None,
     ) -> ChatResult:
         """Run full Text-to-SQL -> SQL guard -> read-only MySQL -> synthesis pipeline."""
         _check_deadline(deadline)
         cfg = settings or get_settings()
         client = self._get_client(cfg)
         catalog = schema_catalog_service.get_catalog(settings=cfg)
-        schema_prompt = catalog.render_prompt()
+
+        allowed_tables: set[str] | None = None
+        required_unit_id: int | None = None
+        if user_access is not None and user_access.scope == "unit":
+            if user_access.unit_id is None or user_access.unit_id <= 0:
+                return ChatResult(
+                    answer="Your account is missing a valid unit assignment for scoped queries.",
+                    sql=None,
+                    row_count=0,
+                    execution_ms=0,
+                    outcome_status="blocked",
+                    error_code="missing_unit_id",
+                )
+            allowed_tables = set(user_access.allowed_tables)
+            required_unit_id = int(user_access.unit_id)
+
+        effective_catalog = (
+            catalog.filter_by_tables(allowed_tables)
+            if allowed_tables is not None
+            else catalog
+        )
+        schema_prompt = effective_catalog.render_prompt(unit_scope_id=required_unit_id)
         base_prompt = self._build_step1_prompt(
             schema_prompt=schema_prompt,
             question=question,
@@ -635,7 +737,11 @@ class AIService:
         # Step 1: Text-to-SQL generation
         try:
             plan = self._generate_sql_plan(
-                client=client, settings=cfg, user_prompt=base_prompt, deadline=deadline
+                client=client,
+                settings=cfg,
+                user_prompt=base_prompt,
+                deadline=deadline,
+                user_access=user_access,
             )
         except RequestDeadlineExceeded:
             raise
@@ -676,9 +782,11 @@ class AIService:
                 candidate_sql,
                 default_limit=cfg.MAX_ROWS,
                 max_limit=cfg.MAX_LIMIT_CAP,
+                allowed_tables=allowed_tables,
+                required_unit_id=required_unit_id,
             )
         except SQLValidationError as exc:
-            if exc.code in {"blocked_column", "blocked_table", "blocked_schema", "blocked_keyword", "not_select", "blocked_function"}:
+            if exc.code in _NON_REPAIRABLE_GUARD_CODES:
                 logger.warning("SQL guard blocked generated query (%s): %s", exc.code, exc.message)
                 return ChatResult(
                     answer=_friendly_guard_refusal(exc),
@@ -699,7 +807,11 @@ class AIService:
             )
             try:
                 repair_plan = self._generate_sql_plan(
-                    client=client, settings=cfg, user_prompt=repair_prompt, deadline=deadline
+                    client=client,
+                    settings=cfg,
+                    user_prompt=repair_prompt,
+                    deadline=deadline,
+                    user_access=user_access,
                 )
             except RequestDeadlineExceeded:
                 raise
@@ -732,6 +844,8 @@ class AIService:
                     repaired_candidate,
                     default_limit=cfg.MAX_ROWS,
                     max_limit=cfg.MAX_LIMIT_CAP,
+                    allowed_tables=allowed_tables,
+                    required_unit_id=required_unit_id,
                 )
             except SQLValidationError as exc2:
                 logger.warning("Repaired SQL still rejected by guard (%s): %s", exc2.code, exc2.message)
@@ -793,7 +907,11 @@ class AIService:
             )
             try:
                 repair_plan = self._generate_sql_plan(
-                    client=client, settings=cfg, user_prompt=repair_prompt, deadline=deadline
+                    client=client,
+                    settings=cfg,
+                    user_prompt=repair_prompt,
+                    deadline=deadline,
+                    user_access=user_access,
                 )
                 repaired_candidate = _clean_optional_sql(repair_plan.sql)
                 if not repair_plan.can_answer or repaired_candidate is None:
@@ -810,6 +928,8 @@ class AIService:
                     repaired_candidate,
                     default_limit=cfg.MAX_ROWS,
                     max_limit=cfg.MAX_LIMIT_CAP,
+                    allowed_tables=allowed_tables,
+                    required_unit_id=required_unit_id,
                 )
                 remaining = _check_deadline(deadline)
                 db_timeout_repair = (
@@ -869,6 +989,7 @@ class AIService:
                 row_count=row_count,
                 history=history,
                 deadline=deadline,
+                user_access=user_access,
             )
         except RequestDeadlineExceeded:
             raise

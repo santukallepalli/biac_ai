@@ -46,9 +46,11 @@ def _offline_settings(**overrides) -> Settings:
         RATE_LIMIT_USER_PER_MINUTE=20,
         TRUSTED_PROXIES="127.0.0.1,::1,testclient",
         CHAT_REQUEST_TIMEOUT_SECONDS=55,
+        RBAC_ENABLED=False,
+        JWT_AUTH_ENABLED=False,
     )
     defaults.update(overrides)
-    return Settings(**defaults)
+    return Settings(_env_file=None, **defaults)
 
 
 def test_resolve_client_ip_right_to_left_and_untrusted_peer():

@@ -95,7 +95,7 @@ HIDDEN_TABLES: frozenset[str] = (
 )
 
 DOMAIN_HINTS = """BIACONE Schema Relationships & Domain Rules (All 6 Modules):
-- Admin & Lookups: `organization_tbl` = Units (`organization_id` = `unit_id`; `org_status = '1'` marks the 18 active tenant/manufacturing units, while `organization_id = 7` BIAC central park has `org_status = '0'`; `org_display_name` is ALWAYS `NULL` — match units via `organization_name` such as `'Brandix Apparel India 1'`, `'Brandix Apparel India 2'`, `'Brandix Apparel India 3'`, `'Brandix Intimate India Pvt Ltd'`, `'Teejay India Private Ltd'`, `'RIBEST RIBBONS AND BOWS INDIA PVT. LTD.'`, `'Brandix India Apparel City'` or `org_code` `'BAI 1'`, `'BAI 2'`, `'BAI 3'`, `'BII 4'`, `'Teejay'`, `'Ribbon'`, `'BIAC'`). NEVER join `tbl_department.id_department = organization_tbl.organization_id` (unrelated ID sequences; `tbl_department` only has `id_department`, `t_desc_department`, `istype` with values `'BAI-1'`, `'BAI-2'`, `'BAI-3'`, `'BII'`, `'TEEJAY'`, `'Ribbon'`). `employee_tbl` (`role_id = 174` Super Admin, `LOWER(active_status) = 'true'`; `department_id` & `designation_id` resolve via `config_tbl.config_id` joined with `config_type_tbl`), `role` (`employee_tbl.role_id = role.role_id`, `status = '1'`), `access_privilege` (`access = '1'`/`'0'`, `role_id`, `module_id`/`sub_module_id`/`activity_id` -> `config_tbl.config_id`).
+- Admin & Lookups: `organization_tbl` = Units (`organization_id` = `unit_id`; `org_status = '1'` marks the 18 active tenant/manufacturing units, while `organization_id = 7` BIAC central park has `org_status = '0'`; `org_display_name` is ALWAYS `NULL` — match units via `organization_name` such as `'Brandix Apparel India 1'`, `'Brandix Apparel India 2'`, `'Brandix Apparel India 3'`, `'Brandix Intimate India Pvt Ltd'`, `'Teejay India Private Ltd'`, `'RIBEST RIBBONS AND BOWS INDIA PVT. LTD.'`, `'Brandix India Apparel City'` or `org_code` `'BAI 1'`, `'BAI 2'`, `'BAI 3'`, `'BII 4'`, `'Teejay'`, `'Ribbon'`, `'BIAC'`). NEVER join `tbl_department.id_department = organization_tbl.organization_id` (unrelated ID sequences; `tbl_department` only has `id_department`, `t_desc_department`, `istype` with values `'BAI-1'`, `'BAI-2'`, `'BAI-3'`, `'BII'`, `'TEEJAY'`, `'Ribbon'`). `employee_tbl` (`LOWER(active_status) = 'true'`, `role_id` -> `role.role_id`; `department_id` & `designation_id` resolve via `config_tbl.config_id` joined with `config_type_tbl`), `role` (`employee_tbl.role_id = role.role_id`, `status = '1'`), `access_privilege` (`access = '1'`/`'0'`, `role_id`, `module_id`/`sub_module_id`/`activity_id` -> `config_tbl.config_id`).
 - Visitors (VMS) & Unregistered Visitor Vehicles: `visiting_details vd` -> `visiting_schedule_tbl vs` (`vd.visiting_details_id = vs.visiting_details_id`) -> `visitor_gate_transaction_tbl vgt` / `visitor_unit_transaction_tbl vut` (`vs.visiting_schedule_id = vgt.visiting_schedule_id` / `vut.visiting_schedule_id`; **never** join `vd.visiting_details_id` directly to `vgt.visiting_schedule_id`). `vd.visitor_id = visitor_tbl.visitor_id`. `visiting_details` has NO `create_date` column (use `visitor_tbl.create_date` or `vs.start_date`); `vgt` timestamps use `vgt.date` & `vgt.gate_checkin_and_checkout` (`vut`: `vut.date` & `vut.unit_checkin_and_checkout`). Typo: `vd.visting_company_id` = Unit `organization_id`; `whom_to_meet` = `employee_tbl.employee_id`. `vd.visitor_type` (`'1'`=Official/Domestic, `'2'`=Foreigner, `'3'`=Interview, `'4'`=1-Day/Temp Pass, `'5'`=Dedicated Vehicle Gate Pass) stores unregistered plates in `vech_no` (`!= ''` & `!= 'None'`) and vehicle type in `type_of_vech`, alongside `visitor_tbl.container_no`, `cleaner_name`, `idproof_type`, `visa_type`, `visa_expiry_date`. Group visitors: `additional_visitor_tbl.visitor_id = vd.visitor_id` (`vd.additional_visitor_additional_visitor_id` is always NULL), plus `additional_visitor_gate_transaction_tbl`, `additional_visitor_unit_transaction_tbl`. Gate/unit logs: `vgt.gate_status` (`'IN'`/`'OUT'`), `vut.units_status` (`'IN'`/`'OUT'`).
 - Passes: `pass_generation_tbl` (`passfor` `'1'`..`'4'`, `unit_approval`, `approved_status`; guard `passvalid_todate` outliers `< '2000-01-01'` or `> '2100-01-01'`) + `pass_generation_schedule_tbl` (`from_date`/`to_date` always NULL; use `gatepass_checkin`/`gatepass_checkout`, `gatepass_status`, `unit_status`) + `pass_transaction_tbl` (`pass_for` `1`..`4` in 2023-2025, legacy 2022 has NULL/0; `gate_status` `'IN'`/`'OUT'`; `unit_status` always NULL) + `unit_pass_transaction_tbl` (`unit_gate_status`). `pass_id` maps via `pass_for`/`passfor` (`1`=Worker `contractor_worker_tbl`, `2`=Supervisor `contractor_supervisory_tbl`, `3`=Driver `contractor_driver_tbl`, `4`=Vehicle `vehicle_others_tbl`).
 - High-Volume Table Indexing Note: `tbl_events`, `pass_transaction_tbl`, `visitor_tbl`, `visiting_details`, `visiting_schedule_tbl`, `visitor_gate_transaction_tbl`, and `visitor_unit_transaction_tbl` are ONLY indexed on their PRIMARY KEY (no index on `date`/`create_date`/`visiting_schedule_id`). For recent-N queries, order by PRIMARY KEY `DESC` (`pass_transaction_id`, `visiting_details_id`, `visitor_gate_transaction_id`, `id_auto_events`) or pre-limit `vgt` (`ORDER BY visitor_gate_transaction_id DESC LIMIT 2000`) before joining to avoid 10s timeouts.
@@ -270,7 +270,43 @@ class SchemaCatalogData:
             for tbl, cols in self.raw_tables.items()
         }
 
-    def render_prompt(self) -> str:
+    def filter_by_tables(
+        self,
+        allowed_tables: set[str] | frozenset[str] | None,
+    ) -> "SchemaCatalogData":
+        """Return an uncached schema slice restricted to allowed_tables (never mutates self)."""
+        if allowed_tables is None:
+            return self
+        normalized = frozenset(
+            str(name).strip().lower() for name in allowed_tables if str(name).strip()
+        )
+        return SchemaCatalogData(
+            tables={
+                tbl: list(cols)
+                for tbl, cols in self.tables.items()
+                if tbl.lower() in normalized
+            },
+            raw_tables={
+                tbl: dict(cols)
+                for tbl, cols in self.raw_tables.items()
+                if tbl.lower() in normalized
+            },
+            reviewed_exclusions={
+                tbl: excl
+                for tbl, excl in self.reviewed_exclusions.items()
+                if tbl.lower() in normalized
+            },
+            global_exclusions=self.global_exclusions,
+            auth_lookup_tables={
+                tbl: list(cols)
+                for tbl, cols in self.auth_lookup_tables.items()
+                if tbl.lower() in normalized
+            },
+            status=self.status,
+            loaded_at=self.loaded_at,
+        )
+
+    def render_prompt(self, *, unit_scope_id: int | None = None) -> str:
         """Render concise sanitized table/column definitions plus BIACONE domain hints."""
         priority_idx = {name: i for i, name in enumerate(CORE_TABLES_ORDER)}
         ordered_names = sorted(
@@ -285,6 +321,26 @@ class SchemaCatalogData:
 
         lines.append("")
         lines.append(DOMAIN_HINTS)
+        if unit_scope_id is not None:
+            lines.append("")
+            lines.append(
+                f"MANDATORY UNIT-LEVEL RBAC SCOPE (unit_id = {int(unit_scope_id)}):\n"
+                f"- You may ONLY query tables explicitly listed in the schema above.\n"
+                f"- Every query MUST be strictly scoped to unit {int(unit_scope_id)}:\n"
+                f"  * Direct tables with `unit_id`: add `<alias>.unit_id = {int(unit_scope_id)}`.\n"
+                f"  * `visiting_details`: add `<alias>.visting_company_id = {int(unit_scope_id)}`.\n"
+                f"  * `route_master_tbl`: add `<alias>.unid_id = {int(unit_scope_id)}`.\n"
+                f"  * `organization_tbl`: add `<alias>.organization_id = {int(unit_scope_id)}`.\n"
+                f"  * Child tables without direct unit columns MUST INNER JOIN their parent scoped to {int(unit_scope_id)}: "
+                "`visitor_tbl` -> `visiting_details`/`visitor_gate_transaction_tbl`/`visitor_unit_transaction_tbl`, "
+                "`visiting_schedule_tbl` -> `visiting_details`/`visitor_gate_transaction_tbl`/`visitor_unit_transaction_tbl`, "
+                "`additional_visitor_tbl` -> `visiting_details`/`additional_visitor_gate_transaction_tbl`/`additional_visitor_unit_transaction_tbl`, "
+                "`security_clearance_tbl` -> `contract_agency_tbl`, "
+                "`vehicle_inspection_tbl` -> `vehiclereg_tbl`, "
+                "`route_trans_tbl` -> `route_master_tbl` (`unid_id = "
+                f"{int(unit_scope_id)}`).\n"
+                "- Do NOT use OR conditions, !=, NOT IN, or subqueries targeting any other unit ID."
+            )
         return "\n".join(lines)
 
 

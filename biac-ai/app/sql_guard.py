@@ -31,6 +31,93 @@ BLOCKED_TABLES: frozenset[str] = frozenset(
     }
 )
 
+# Direct unit-scoping column for unit-partitioned operational tables.
+UNIT_SCOPED_COLUMNS: dict[str, str] = {
+    "employee_tbl": "unit_id",
+    "visitor_gate_transaction_tbl": "unit_id",
+    "visitor_unit_transaction_tbl": "unit_id",
+    "additional_visitor_gate_transaction_tbl": "unit_id",
+    "additional_visitor_unit_transaction_tbl": "unit_id",
+    "pass_generation_tbl": "unit_id",
+    "pass_generation_schedule_tbl": "unit_id",
+    "pass_transaction_tbl": "unit_id",
+    "unit_pass_transaction_tbl": "unit_id",
+    "contract_agency_tbl": "unit_id",
+    "contract_agency_staff_tbl": "unit_id",
+    "contractor_driver_tbl": "unit_id",
+    "contractor_supervisory_tbl": "unit_id",
+    "contractor_worker_tbl": "unit_id",
+    "vehiclereg_tbl": "unit_id",
+    "vehicle_others_tbl": "unit_id",
+    "vehicle_fitness_tbl": "unit_id",
+    "vehicle_insurance_tbl": "unit_id",
+    "vehicle_permit_tbl": "unit_id",
+    "vehicle_pollution_tbl": "unit_id",
+    "vehicle_roadtax_tbl": "unit_id",
+    "revised_routes_tbl": "unit_id",
+    "visiting_details": "visting_company_id",
+    "route_master_tbl": "unid_id",
+    "organization_tbl": "organization_id",
+}
+
+# Child tables without direct reliable unit columns must join a scoped parent table:
+# child_table -> ((child_key, parent_table, parent_key), ...)
+PARENT_JOIN_UNIT_TABLES: dict[str, tuple[tuple[str, str, str], ...]] = {
+    "visitor_tbl": (
+        ("visitor_id", "visiting_details", "visitor_id"),
+        ("visitor_id", "visitor_gate_transaction_tbl", "visitor_id"),
+        ("visitor_id", "visitor_unit_transaction_tbl", "visitor_id"),
+    ),
+    "visiting_schedule_tbl": (
+        ("visiting_details_id", "visiting_details", "visiting_details_id"),
+        ("visiting_schedule_id", "visitor_gate_transaction_tbl", "visiting_schedule_id"),
+        ("visiting_schedule_id", "visitor_unit_transaction_tbl", "visiting_schedule_id"),
+    ),
+    "additional_visitor_tbl": (
+        ("visitor_id", "visiting_details", "visitor_id"),
+        ("additional_visitor_id", "visiting_details", "additional_visitor_additional_visitor_id"),
+        ("additional_visitor_id", "additional_visitor_gate_transaction_tbl", "additional_visitor_id"),
+        ("additional_visitor_id", "additional_visitor_unit_transaction_tbl", "additional_visitor_id"),
+    ),
+    "security_clearance_tbl": (
+        ("contractor_id", "contract_agency_tbl", "contractor_id"),
+    ),
+    "vehicle_inspection_tbl": (
+        ("vehiclereg_id", "vehiclereg_tbl", "vehiclereg_id"),
+    ),
+    "route_trans_tbl": (
+        ("route_id", "route_master_tbl", "route_id"),
+    ),
+}
+
+# Safe shared reference / lookup tables that do not carry unit-private operational data.
+GLOBAL_LOOKUP_TABLES: frozenset[str] = frozenset(
+    {
+        "config_tbl",
+        "config_type_tbl",
+        "role",
+        "vehicle_type_master_tbl",
+        "vendor_type_master_tbl",
+        "vehicle_parameters_tbl",
+        "vehicle_inspection_parameter_tbl",
+        "vehicle_inspection_master_tbl",
+        "vendor_buses_tbl",
+        "access_privilege",
+    }
+)
+
+# Legacy cross-unit tables lacking trustworthy unit keys for non-Super-Admin isolation.
+UNSCOPABLE_LEGACY_TABLES: frozenset[str] = frozenset(
+    {
+        "tbl_events",
+        "tbl_employees",
+        "tbl_department",
+        "vehicle_tbl",
+    }
+)
+
+ALL_UNIT_SCOPED_COL_NAMES: frozenset[str] = frozenset(UNIT_SCOPED_COLUMNS.values())
+
 BLOCKED_SCHEMAS: frozenset[str] = frozenset(
     {
         "information_schema",
@@ -505,8 +592,10 @@ def _check_scopes_tables_overlays_and_joins(
     per_table_exclusions: dict[str, frozenset[str]],
     global_exclusions: frozenset[str],
     active_db: str,
+    allowed_tables: frozenset[str] | None = None,
+    required_unit_id: int | None = None,
 ) -> None:
-    """Enforce DB/table allowlists, deny overlays, and per-SELECT join/self-join caps."""
+    """Enforce DB/table allowlists, RBAC module limits, deny overlays, and join caps."""
     scopes = traverse_scope(expr)
     for scope in scopes:
         physical_counts: dict[str, int] = {}
@@ -527,6 +616,16 @@ def _check_scopes_tables_overlays_and_joins(
                     raise SQLValidationError(
                         f"Unknown or unlisted table `{tbl_l}` is not in the allowed schema.",
                         code="unknown_table",
+                    )
+                if required_unit_id is not None and tbl_l in UNSCOPABLE_LEGACY_TABLES:
+                    raise SQLValidationError(
+                        f"Table `{tbl_l}` does not support unit-level access scoping.",
+                        code="unit_scope_unsupported",
+                    )
+                if allowed_tables is not None and tbl_l not in allowed_tables:
+                    raise SQLValidationError(
+                        f"Access to table `{tbl_l}` is not permitted for your role.",
+                        code="rbac_table_forbidden",
                     )
                 physical_counts[tbl_l] = physical_counts.get(tbl_l, 0) + 1
 
@@ -707,6 +806,475 @@ def _enforce_limit_on_ast(
     limit_node.set("expression", exp.Literal.number(capped))
 
 
+def _unwrap_paren(node: exp.Expression | None) -> exp.Expression | None:
+    while isinstance(node, exp.Paren):
+        node = node.this
+    return node
+
+
+def _split_conjuncts(node: exp.Expression | None) -> list[exp.Expression]:
+    curr = _unwrap_paren(node)
+    if curr is None:
+        return []
+    if isinstance(curr, exp.And):
+        return _split_conjuncts(curr.this) + _split_conjuncts(curr.expression)
+    return [curr]
+
+
+def _walk_scope_nodes(node: exp.Expression):
+    """Yield AST nodes within a single SELECT scope without entering child SELECTs."""
+    yield node
+    for child in node.iter_expressions():
+        if isinstance(child, (exp.Select, exp.Union)):
+            continue
+        yield from _walk_scope_nodes(child)
+
+
+def _parse_unit_literal(node: exp.Expression | None) -> tuple[bool, int | None]:
+    curr = _unwrap_paren(node)
+    if (
+        isinstance(curr, exp.Neg)
+        and isinstance(curr.this, exp.Literal)
+        and not curr.this.is_string
+    ):
+        try:
+            return True, -int(str(curr.this.this).strip())
+        except ValueError:
+            return True, None
+    if isinstance(curr, exp.Literal):
+        raw = str(curr.this).strip()
+        if not curr.is_string:
+            try:
+                return True, int(raw)
+            except ValueError:
+                return True, None
+        if raw.lstrip("+-").isdigit():
+            try:
+                return True, int(raw)
+            except ValueError:
+                return True, None
+        return True, None
+    return False, None
+
+
+def _scope_depth(scope: Scope) -> int:
+    depth = 0
+    curr = scope.parent
+    while curr is not None:
+        depth += 1
+        curr = curr.parent
+    return depth
+
+
+def _unit_col_for_table(tbl_l: str) -> str | None:
+    if tbl_l in UNIT_SCOPED_COLUMNS:
+        return UNIT_SCOPED_COLUMNS[tbl_l]
+    if tbl_l == "route_trans_tbl":
+        return "unit_id"
+    return None
+
+
+def _resolve_scope_column(
+    col_node: exp.Column,
+    *,
+    local_aliases: dict[str, str],
+    ancestor_aliases: dict[str, str],
+    sqlglot_schema: dict[str, dict[str, str]],
+) -> tuple[str, str, str, bool] | None:
+    """Resolve `col_node` to `(alias_k, tbl_l, col_l, is_local)`. Returns None if ambiguous."""
+    col_l = col_node.name.strip().lower()
+    if not col_l:
+        return None
+    tbl_raw = (col_node.table or "").strip().lower()
+    if tbl_raw:
+        if tbl_raw in local_aliases:
+            return (tbl_raw, local_aliases[tbl_raw], col_l, True)
+        if tbl_raw in ancestor_aliases:
+            return (tbl_raw, ancestor_aliases[tbl_raw], col_l, False)
+        return None
+
+    local_matches = [
+        (alias_k, tbl_l)
+        for alias_k, tbl_l in local_aliases.items()
+        if col_l in sqlglot_schema.get(tbl_l, {})
+    ]
+    if len(local_matches) == 1:
+        alias_k, tbl_l = local_matches[0]
+        return (alias_k, tbl_l, col_l, True)
+    if len(local_matches) > 1:
+        return None
+
+    ancestor_matches = [
+        (alias_k, tbl_l)
+        for alias_k, tbl_l in ancestor_aliases.items()
+        if col_l in sqlglot_schema.get(tbl_l, {})
+    ]
+    if len(ancestor_matches) == 1:
+        alias_k, tbl_l = ancestor_matches[0]
+        return (alias_k, tbl_l, col_l, False)
+    return None
+
+
+def _node_contains_unit_col(
+    subtree: exp.Expression | None,
+    *,
+    local_aliases: dict[str, str],
+    ancestor_aliases: dict[str, str],
+    sqlglot_schema: dict[str, dict[str, str]],
+) -> bool:
+    if subtree is None:
+        return False
+    for node in _walk_scope_nodes(subtree):
+        if isinstance(node, exp.Column):
+            resolved = _resolve_scope_column(
+                node,
+                local_aliases=local_aliases,
+                ancestor_aliases=ancestor_aliases,
+                sqlglot_schema=sqlglot_schema,
+            )
+            if resolved is not None:
+                _, tbl_l, col_l, _ = resolved
+                if col_l == _unit_col_for_table(tbl_l):
+                    return True
+    return False
+
+
+def _inspect_scope_unit_violations(
+    select_expr: exp.Select,
+    *,
+    required_unit_id: int,
+    local_aliases: dict[str, str],
+    ancestor_aliases: dict[str, str],
+    sqlglot_schema: dict[str, dict[str, str]],
+) -> None:
+    """Reject OR/NOT, inequality, range, NULL, and wrong-unit comparisons on unit columns."""
+    disallowed_cmp_types = (
+        exp.NEQ,
+        exp.GT,
+        exp.GTE,
+        exp.LT,
+        exp.LTE,
+        exp.Like,
+        exp.ILike,
+        exp.Between,
+    )
+
+    for node in _walk_scope_nodes(select_expr):
+        if isinstance(node, (exp.Or, exp.Not)):
+            if _node_contains_unit_col(
+                node,
+                local_aliases=local_aliases,
+                ancestor_aliases=ancestor_aliases,
+                sqlglot_schema=sqlglot_schema,
+            ):
+                raise SQLValidationError(
+                    "Boolean OR/NOT expressions involving unit columns are not allowed for unit-scoped access.",
+                    code="unit_scope_violation",
+                )
+        elif isinstance(node, disallowed_cmp_types):
+            if _node_contains_unit_col(
+                node,
+                local_aliases=local_aliases,
+                ancestor_aliases=ancestor_aliases,
+                sqlglot_schema=sqlglot_schema,
+            ):
+                raise SQLValidationError(
+                    f"Non-equality comparison on a unit column is not permitted; filter strictly to unit {required_unit_id}.",
+                    code="unit_scope_violation",
+                )
+        elif isinstance(node, exp.Is):
+            if isinstance(node.expression, exp.Null) and _node_contains_unit_col(
+                node.this,
+                local_aliases=local_aliases,
+                ancestor_aliases=ancestor_aliases,
+                sqlglot_schema=sqlglot_schema,
+            ):
+                raise SQLValidationError(
+                    "IS NULL checks on unit scoping columns are not permitted.",
+                    code="unit_scope_violation",
+                )
+        elif isinstance(node, exp.In):
+            target = _unwrap_paren(node.this)
+            if isinstance(target, exp.Column):
+                resolved = _resolve_scope_column(
+                    target,
+                    local_aliases=local_aliases,
+                    ancestor_aliases=ancestor_aliases,
+                    sqlglot_schema=sqlglot_schema,
+                )
+                if resolved is not None and resolved[2] == _unit_col_for_table(resolved[1]):
+                    items = node.expressions or []
+                    if node.args.get("query") is not None or not items:
+                        raise SQLValidationError(
+                            f"IN clause on unit column must match only unit {required_unit_id}.",
+                            code="unit_scope_violation",
+                        )
+                    for item in items:
+                        is_lit, val = _parse_unit_literal(item)
+                        if not is_lit or val != required_unit_id:
+                            raise SQLValidationError(
+                                f"Access to unit ID outside authorized unit {required_unit_id} is not permitted.",
+                                code="unit_scope_violation",
+                            )
+        elif isinstance(node, exp.EQ):
+            left = _unwrap_paren(node.this)
+            right = _unwrap_paren(node.expression)
+            for col_side, other_side in ((left, right), (right, left)):
+                if not isinstance(col_side, exp.Column):
+                    continue
+                resolved = _resolve_scope_column(
+                    col_side,
+                    local_aliases=local_aliases,
+                    ancestor_aliases=ancestor_aliases,
+                    sqlglot_schema=sqlglot_schema,
+                )
+                if resolved is None or resolved[2] != _unit_col_for_table(resolved[1]):
+                    continue
+                is_lit, lit_val = _parse_unit_literal(other_side)
+                if is_lit:
+                    if lit_val != required_unit_id:
+                        raise SQLValidationError(
+                            f"Access to unit ID {lit_val} is not permitted for unit {required_unit_id}.",
+                            code="unit_scope_violation",
+                        )
+                elif not isinstance(other_side, exp.Column):
+                    raise SQLValidationError(
+                        f"Unit column must be compared directly to unit {required_unit_id} or equijoined.",
+                        code="unit_scope_violation",
+                    )
+
+
+def _enforce_unit_scope(
+    expr: exp.Expression,
+    *,
+    required_unit_id: int,
+    sqlglot_schema: dict[str, dict[str, str]],
+) -> None:
+    """Deterministically verify every SELECT/CTE/subquery/UNION branch enforces `required_unit_id`."""
+    scopes = sorted(traverse_scope(expr), key=_scope_depth)
+    scope_aliases_map: dict[int, dict[str, str]] = {}
+    scope_scoped_map: dict[int, set[str]] = {}
+
+    for scope in scopes:
+        if not isinstance(scope.expression, exp.Select):
+            continue
+
+        select_expr = scope.expression
+        joins = select_expr.args.get("joins") or []
+        join_by_node_id: dict[int, exp.Join] = {id(j.this): j for j in joins if j.this is not None}
+
+        local_aliases: dict[str, str] = {}
+        alias_side: dict[str, str] = {}
+        alias_join: dict[str, exp.Join | None] = {}
+
+        for src_key, (node, src) in scope.selected_sources.items():
+            if not isinstance(src, exp.Table):
+                continue
+            alias_k = src_key.strip().lower()
+            tbl_l = src.name.strip().lower()
+            local_aliases[alias_k] = tbl_l
+            join_node = join_by_node_id.get(id(node))
+            side = (join_node.side or "").strip().upper() if join_node is not None else ""
+            alias_side[alias_k] = side
+            alias_join[alias_k] = join_node
+
+        scope_aliases_map[id(scope)] = local_aliases
+
+        ancestor_aliases: dict[str, str] = {}
+        ancestor_scoped: dict[str, tuple[str, bool]] = {}
+        parent_s = scope.parent
+        while parent_s is not None:
+            p_aliases = scope_aliases_map.get(id(parent_s), {})
+            p_scoped = scope_scoped_map.get(id(parent_s), set())
+            for p_alias, p_tbl in p_aliases.items():
+                ancestor_aliases.setdefault(p_alias, p_tbl)
+                ancestor_scoped.setdefault(p_alias, (p_tbl, p_alias in p_scoped))
+            parent_s = parent_s.parent
+
+        _inspect_scope_unit_violations(
+            select_expr,
+            required_unit_id=required_unit_id,
+            local_aliases=local_aliases,
+            ancestor_aliases=ancestor_aliases,
+            sqlglot_schema=sqlglot_schema,
+        )
+
+        if not local_aliases:
+            scope_scoped_map[id(scope)] = set()
+            continue
+
+        where_conj = _split_conjuncts(
+            select_expr.args["where"].this if select_expr.args.get("where") else None
+        )
+        inner_conj: list[exp.Expression] = list(where_conj)
+        left_on_conj: dict[str, list[exp.Expression]] = {}
+
+        for alias_k, side in alias_side.items():
+            join_node = alias_join[alias_k]
+            if join_node is None:
+                continue
+            on_conj = _split_conjuncts(join_node.args.get("on"))
+            if side == "":
+                inner_conj.extend(on_conj)
+            elif side == "LEFT":
+                left_on_conj[alias_k] = where_conj + on_conj
+
+        def _extract_equalities(conjuncts: list[exp.Expression]):
+            direct_eq_units: set[tuple[str, str]] = set()
+            col_eq_pairs: list[tuple[tuple[str, str, str, bool], tuple[str, str, str, bool]]] = []
+            for pred in conjuncts:
+                pred = _unwrap_paren(pred)
+                if isinstance(pred, exp.In):
+                    target = _unwrap_paren(pred.this)
+                    if isinstance(target, exp.Column) and pred.args.get("query") is None:
+                        resolved = _resolve_scope_column(
+                            target,
+                            local_aliases=local_aliases,
+                            ancestor_aliases=ancestor_aliases,
+                            sqlglot_schema=sqlglot_schema,
+                        )
+                        items = pred.expressions or []
+                        if (
+                            resolved is not None
+                            and resolved[3]
+                            and items
+                            and all(_parse_unit_literal(i) == (True, required_unit_id) for i in items)
+                        ):
+                            direct_eq_units.add((resolved[0], resolved[2]))
+                elif isinstance(pred, exp.EQ):
+                    left = _unwrap_paren(pred.this)
+                    right = _unwrap_paren(pred.expression)
+                    l_col = (
+                        _resolve_scope_column(
+                            left,
+                            local_aliases=local_aliases,
+                            ancestor_aliases=ancestor_aliases,
+                            sqlglot_schema=sqlglot_schema,
+                        )
+                        if isinstance(left, exp.Column)
+                        else None
+                    )
+                    r_col = (
+                        _resolve_scope_column(
+                            right,
+                            local_aliases=local_aliases,
+                            ancestor_aliases=ancestor_aliases,
+                            sqlglot_schema=sqlglot_schema,
+                        )
+                        if isinstance(right, exp.Column)
+                        else None
+                    )
+                    if l_col is not None and l_col[3] and _parse_unit_literal(right) == (True, required_unit_id):
+                        direct_eq_units.add((l_col[0], l_col[2]))
+                    elif r_col is not None and r_col[3] and _parse_unit_literal(left) == (True, required_unit_id):
+                        direct_eq_units.add((r_col[0], r_col[2]))
+                    elif l_col is not None and r_col is not None:
+                        col_eq_pairs.append((l_col, r_col))
+                        col_eq_pairs.append((r_col, l_col))
+            return direct_eq_units, col_eq_pairs
+
+        where_direct, where_pairs = _extract_equalities(where_conj)
+        inner_direct, inner_pairs = _extract_equalities(inner_conj)
+        left_equalities = {
+            ak: _extract_equalities(conj) for ak, conj in left_on_conj.items()
+        }
+
+        scoped_aliases: set[str] = set()
+
+        # 1. Direct unit-column equality on each table's required unit column.
+        for alias_k, tbl_l in local_aliases.items():
+            req_col = _unit_col_for_table(tbl_l)
+            if not req_col:
+                continue
+            side = alias_side[alias_k]
+            if side == "":
+                if (alias_k, req_col) in inner_direct:
+                    scoped_aliases.add(alias_k)
+            elif side == "LEFT":
+                l_direct, _ = left_equalities.get(alias_k, (set(), []))
+                if (alias_k, req_col) in l_direct:
+                    scoped_aliases.add(alias_k)
+            else:
+                # RIGHT / FULL join preserved aliases must filter in WHERE directly.
+                if (alias_k, req_col) in where_direct:
+                    scoped_aliases.add(alias_k)
+
+        # 2. Fixed-point propagation across unit equijoins and verified parent joins.
+        changed = True
+        while changed:
+            changed = False
+            for alias_k, tbl_l in local_aliases.items():
+                if alias_k in scoped_aliases or tbl_l in GLOBAL_LOOKUP_TABLES:
+                    continue
+
+                side = alias_side[alias_k]
+                req_col = _unit_col_for_table(tbl_l)
+
+                if side == "":
+                    active_pairs = inner_pairs
+                elif side == "LEFT":
+                    active_pairs = left_equalities.get(alias_k, (set(), []))[1]
+                else:
+                    active_pairs = where_pairs
+
+                # Check transitive unit-column equijoin: alias_k.req_col = scoped_other.other_unit_col
+                if req_col:
+                    for lhs, rhs in active_pairs:
+                        if lhs[3] and lhs[0] == alias_k and lhs[2] == req_col:
+                            other_alias, other_tbl, other_col, other_is_local = rhs
+                            if other_col == _unit_col_for_table(other_tbl):
+                                if other_is_local:
+                                    if other_alias in scoped_aliases and alias_side.get(other_alias, "") == "":
+                                        scoped_aliases.add(alias_k)
+                                        changed = True
+                                        break
+                                else:
+                                    _, parent_ok = ancestor_scoped.get(other_alias, ("", False))
+                                    if parent_ok:
+                                        scoped_aliases.add(alias_k)
+                                        changed = True
+                                        break
+                    if alias_k in scoped_aliases:
+                        continue
+
+                # Check documented parent-join scoping for child tables without direct unit columns.
+                parent_rules = PARENT_JOIN_UNIT_TABLES.get(tbl_l)
+                if parent_rules:
+                    for lhs, rhs in active_pairs:
+                        if not (lhs[3] and lhs[0] == alias_k):
+                            continue
+                        child_key = lhs[2]
+                        parent_alias, parent_tbl, parent_key, parent_is_local = rhs
+                        if (child_key, parent_tbl, parent_key) not in parent_rules:
+                            continue
+                        if parent_is_local:
+                            # Parent must be base/INNER and already scoped (never LEFT-joined parent!).
+                            if (
+                                parent_alias in scoped_aliases
+                                and alias_side.get(parent_alias, "") == ""
+                            ):
+                                scoped_aliases.add(alias_k)
+                                changed = True
+                                break
+                        else:
+                            _, parent_ok = ancestor_scoped.get(parent_alias, ("", False))
+                            if parent_ok:
+                                scoped_aliases.add(alias_k)
+                                changed = True
+                                break
+
+        scope_scoped_map[id(scope)] = scoped_aliases
+
+        for alias_k, tbl_l in local_aliases.items():
+            if tbl_l in GLOBAL_LOOKUP_TABLES:
+                continue
+            if alias_k not in scoped_aliases:
+                raise SQLValidationError(
+                    f"Query on `{tbl_l}` must include an explicit filter restricting data to unit {required_unit_id}.",
+                    code="unit_scope_required",
+                )
+
+
 def validate_sql(
     sql: str,
     *,
@@ -714,8 +1282,10 @@ def validate_sql(
     max_limit: int = 100,
     db_name: str | None = None,
     schema_path: Path | None = None,
+    allowed_tables: set[str] | frozenset[str] | None = None,
+    required_unit_id: int | None = None,
 ) -> str:
-    """Validate SQL via AST + static allowlist + deny overlays and emit safe MySQL SQL."""
+    """Validate SQL via AST + static allowlist + RBAC unit scope and emit safe MySQL SQL."""
     clean_sql = _preparse_scan_and_clean(sql)
 
     try:
@@ -747,18 +1317,32 @@ def validate_sql(
     sqlglot_schema, per_table_exclusions, global_exclusions = _get_schema_context(schema_path)
     active_db = (db_name or get_settings().DB_NAME).strip().lower()
 
+    normalized_allowed = (
+        frozenset(str(t).strip().lower() for t in allowed_tables if str(t).strip())
+        if allowed_tables is not None
+        else None
+    )
+
     _check_scopes_tables_overlays_and_joins(
         expr,
         sqlglot_schema=sqlglot_schema,
         per_table_exclusions=per_table_exclusions,
         global_exclusions=global_exclusions,
         active_db=active_db,
+        allowed_tables=normalized_allowed,
+        required_unit_id=required_unit_id,
     )
     _check_all_columns_fallback_overlay(
         expr,
         per_table_exclusions=per_table_exclusions,
         global_exclusions=global_exclusions,
     )
+    if required_unit_id is not None:
+        _enforce_unit_scope(
+            expr,
+            required_unit_id=int(required_unit_id),
+            sqlglot_schema=sqlglot_schema,
+        )
     _validate_columns_via_qualify(expr, sqlglot_schema=sqlglot_schema)
     _enforce_limit_on_ast(expr, default_limit=default_limit, max_limit=max_limit)
 

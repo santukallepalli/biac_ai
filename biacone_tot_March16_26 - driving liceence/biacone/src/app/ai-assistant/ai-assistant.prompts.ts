@@ -1,8 +1,10 @@
 export type QuickStartIcon = 'vendors' | 'routes' | 'visitors' | 'gates' | 'fleet' | 'units';
+export type AiModuleName = 'Admin' | 'Visitor' | 'Vehicle' | 'Vendor' | 'Pass';
 
 export interface QuickStartPrompt {
   id: string;
   category: string;
+  module?: AiModuleName;
   icon: QuickStartIcon;
   title: string;
   description: string;
@@ -16,6 +18,7 @@ export const BIAC_PROMPT_POOL: QuickStartPrompt[] = [
   {
     id: 'vendors-active',
     category: 'VENDORS',
+    module: 'Vendor',
     icon: 'vendors',
     title: 'Active Vendors',
     description: 'List approved vendor & contractor agencies',
@@ -24,6 +27,7 @@ export const BIAC_PROMPT_POOL: QuickStartPrompt[] = [
   {
     id: 'vendors-by-unit',
     category: 'VENDORS',
+    module: 'Vendor',
     icon: 'vendors',
     title: 'Vendors by Unit',
     description: 'Count approved contractors per unit',
@@ -32,6 +36,7 @@ export const BIAC_PROMPT_POOL: QuickStartPrompt[] = [
   {
     id: 'vendors-licences',
     category: 'VENDORS',
+    module: 'Vendor',
     icon: 'vendors',
     title: 'Licence Compliance',
     description: 'Vendors with expired or expiring licences',
@@ -40,6 +45,7 @@ export const BIAC_PROMPT_POOL: QuickStartPrompt[] = [
   {
     id: 'vendors-transport',
     category: 'VENDORS',
+    module: 'Vendor',
     icon: 'vendors',
     title: 'Transport Agencies',
     description: 'View approved bus & transport operators',
@@ -50,6 +56,7 @@ export const BIAC_PROMPT_POOL: QuickStartPrompt[] = [
   {
     id: 'bus-unit3-jan25',
     category: 'BUS SHIFTS',
+    module: 'Vehicle',
     icon: 'routes',
     title: 'Unit 3 Morning Shift',
     description: 'Jan 2025 morning bus entries for Unit 3',
@@ -58,6 +65,7 @@ export const BIAC_PROMPT_POOL: QuickStartPrompt[] = [
   {
     id: 'bus-shift-compare',
     category: 'BUS SHIFTS',
+    module: 'Vehicle',
     icon: 'routes',
     title: 'Shift Comparison',
     description: 'Compare Jan 2025 morning buses by unit',
@@ -66,6 +74,7 @@ export const BIAC_PROMPT_POOL: QuickStartPrompt[] = [
   {
     id: 'bus-unit1-jan25',
     category: 'BUS SHIFTS',
+    module: 'Vehicle',
     icon: 'routes',
     title: 'Unit 1 Bus Volume',
     description: 'Jan 2025 morning bus entries for Unit 1',
@@ -74,6 +83,7 @@ export const BIAC_PROMPT_POOL: QuickStartPrompt[] = [
   {
     id: 'bus-active-routes',
     category: 'BUS SHIFTS',
+    module: 'Vehicle',
     icon: 'routes',
     title: 'Active Bus Routes',
     description: 'Count active bus routes per facility unit',
@@ -84,6 +94,7 @@ export const BIAC_PROMPT_POOL: QuickStartPrompt[] = [
   {
     id: 'visitors-by-unit',
     category: 'VISITORS',
+    module: 'Visitor',
     icon: 'visitors',
     title: 'Visitor Gate Activity',
     description: 'Recent visitor check-ins grouped by unit',
@@ -92,6 +103,7 @@ export const BIAC_PROMPT_POOL: QuickStartPrompt[] = [
   {
     id: 'visitors-top-units',
     category: 'VISITORS',
+    module: 'Visitor',
     icon: 'visitors',
     title: 'Top Visitor Units',
     description: 'Units with the highest visitor volume',
@@ -100,6 +112,7 @@ export const BIAC_PROMPT_POOL: QuickStartPrompt[] = [
   {
     id: 'visitors-status-split',
     category: 'VISITORS',
+    module: 'Visitor',
     icon: 'visitors',
     title: 'Visitor Status Split',
     description: 'Breakdown of visitor approval statuses',
@@ -108,6 +121,7 @@ export const BIAC_PROMPT_POOL: QuickStartPrompt[] = [
   {
     id: 'visitors-recent',
     category: 'VISITORS',
+    module: 'Visitor',
     icon: 'visitors',
     title: 'Recent Visitors',
     description: 'See the latest visitors logged at gates',
@@ -118,6 +132,7 @@ export const BIAC_PROMPT_POOL: QuickStartPrompt[] = [
   {
     id: 'passes-recent-vehicles',
     category: 'GATE PASSES',
+    module: 'Pass',
     icon: 'gates',
     title: 'Recent Gate Entries',
     description: 'Latest vehicles entering the facility',
@@ -126,6 +141,7 @@ export const BIAC_PROMPT_POOL: QuickStartPrompt[] = [
   {
     id: 'passes-by-unit',
     category: 'GATE PASSES',
+    module: 'Pass',
     icon: 'gates',
     title: 'Pass Activity by Unit',
     description: 'Recent gate pass transactions per unit',
@@ -134,6 +150,7 @@ export const BIAC_PROMPT_POOL: QuickStartPrompt[] = [
   {
     id: 'passes-by-type',
     category: 'GATE PASSES',
+    module: 'Pass',
     icon: 'gates',
     title: 'Pass Type Summary',
     description: 'Count active passes by category',
@@ -142,6 +159,7 @@ export const BIAC_PROMPT_POOL: QuickStartPrompt[] = [
   {
     id: 'passes-vehicle-volume',
     category: 'GATE PASSES',
+    module: 'Pass',
     icon: 'gates',
     title: 'Vehicle Gate Volume',
     description: 'Busiest units for recent gate movements',
@@ -152,6 +170,7 @@ export const BIAC_PROMPT_POOL: QuickStartPrompt[] = [
   {
     id: 'fleet-compliance',
     category: 'FLEET',
+    module: 'Vehicle',
     icon: 'fleet',
     title: 'Fleet Compliance',
     description: 'Vehicles with expired insurance or fitness',
@@ -160,6 +179,7 @@ export const BIAC_PROMPT_POOL: QuickStartPrompt[] = [
   {
     id: 'fleet-by-unit',
     category: 'FLEET',
+    module: 'Vehicle',
     icon: 'fleet',
     title: 'Fleet by Unit',
     description: 'Count registered vehicles across units',
@@ -168,6 +188,7 @@ export const BIAC_PROMPT_POOL: QuickStartPrompt[] = [
   {
     id: 'fleet-permit-puc',
     category: 'FLEET',
+    module: 'Vehicle',
     icon: 'fleet',
     title: 'Permit & PUC Status',
     description: 'Fleet vehicles with expired permit or PUC',
@@ -176,6 +197,7 @@ export const BIAC_PROMPT_POOL: QuickStartPrompt[] = [
   {
     id: 'fleet-categories',
     category: 'FLEET',
+    module: 'Vehicle',
     icon: 'fleet',
     title: 'Vehicle Categories',
     description: 'Registered fleet breakdown by vehicle type',
@@ -186,6 +208,7 @@ export const BIAC_PROMPT_POOL: QuickStartPrompt[] = [
   {
     id: 'units-active',
     category: 'UNITS',
+    module: 'Admin',
     icon: 'units',
     title: 'Operational Units',
     description: 'List all active BIACONE facility units',
@@ -194,6 +217,7 @@ export const BIAC_PROMPT_POOL: QuickStartPrompt[] = [
   {
     id: 'units-overview',
     category: 'UNITS',
+    module: 'Vehicle',
     icon: 'units',
     title: 'Unit Overview',
     description: 'Compare active routes and fleet per unit',
@@ -202,6 +226,7 @@ export const BIAC_PROMPT_POOL: QuickStartPrompt[] = [
   {
     id: 'units-departments',
     category: 'UNITS',
+    module: 'Admin',
     icon: 'units',
     title: 'Department Roster',
     description: 'List active departments across BIACONE',
@@ -210,6 +235,7 @@ export const BIAC_PROMPT_POOL: QuickStartPrompt[] = [
   {
     id: 'units-cancelled-routes',
     category: 'UNITS',
+    module: 'Vehicle',
     icon: 'units',
     title: 'Cancelled Bus Routes',
     description: 'Recent revised or cancelled shift routes',

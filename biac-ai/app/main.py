@@ -17,8 +17,27 @@ from pydantic import BaseModel, Field, field_validator
 
 from app.ai_service import AIServiceConfigError, RequestDeadlineExceeded, ai_service
 from app.audit import audit_logger
+from app.auth import (
+    JWTAuthConfigError,
+    JWTVerificationError,
+    create_access_token,
+    extract_bearer_token,
+    validate_jwt_secret,
+    validate_jwt_startup_config,
+    verify_access_token,
+)
 from app.config import get_settings
-from app.db import check_db_health, check_global_sql_mode, dispose_engine, verify_super_admin
+from app.db import (
+    RBACAccessError,
+    UserAccessContext,
+    authenticate_employee,
+    build_super_admin_context,
+    check_db_health,
+    check_global_sql_mode,
+    dispose_engine,
+    resolve_user_access,
+    verify_super_admin,
+)
 from app.rate_limit import rate_limiter, resolve_client_ip
 from app.schema_catalog import schema_catalog_service
 
@@ -97,9 +116,37 @@ class HealthResponse(BaseModel):
     status: str
 
 
+class AccessResponse(BaseModel):
+    """Resolved AI Assistant permissions and scope metadata for the given employee."""
+
+    allowed: bool
+    roleId: int | None = None
+    roleName: str | None = None
+    unitId: int | None = None
+    scope: Literal["all", "unit"] | None = None
+    modules: list[str] = Field(default_factory=list)
+    reason: str | None = None
+
+
+class TokenRequest(BaseModel):
+    """Credential payload exchanged for an HS256 AI access token."""
+
+    userName: str = Field(..., min_length=1, max_length=255)
+    password: str = Field(..., min_length=1, max_length=255)
+
+
+class TokenResponse(BaseModel):
+    """Signed JWT token response payload."""
+
+    accessToken: str
+    tokenType: Literal["bearer"] = "bearer"
+    expiresIn: int
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Load static schema allowlist (enforcing review gate) and dispose DB pool on shutdown."""
+    """Validate JWT settings, load schema allowlist, and dispose DB pool on shutdown."""
+    validate_jwt_startup_config(settings)
     try:
         catalog = schema_catalog_service.get_catalog(force_refresh=True, settings=settings)
         logger.info(
@@ -137,7 +184,7 @@ app.add_middleware(
     allow_origins=settings.allowed_origins_list,
     allow_credentials=True,
     allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["*"],
+    allow_headers=["Authorization", "Content-Type", "Accept", "Origin", "X-Requested-With", "X-Skip-Loader"],
 )
 
 
@@ -197,9 +244,42 @@ def health_check() -> HealthResponse:
         )
 
 
-@router.post("/chat", response_model=ChatResponse)
-def chat_endpoint(payload: ChatRequest, request: Request) -> ChatResponse:
-    """Rate-limit, authorize Super Admin, enforce deadline, audit, and answer."""
+def _allowed_schema_tables_for_request() -> frozenset[str] | None:
+    try:
+        catalog = schema_catalog_service.get_catalog(settings=settings)
+        if catalog.tables:
+            return frozenset(catalog.tables.keys())
+    except Exception as exc:
+        logger.warning("Falling back to default allowed schema list during access resolution: %s", exc)
+    return None
+
+
+def _resolve_request_identity(
+    request: Request,
+    fallback_employee_id: int | None,
+) -> tuple[int | None, str]:
+    """Resolve authenticated employee ID cleanly from Bearer JWT or fallback parameter."""
+    raw_auth = request.headers.get("authorization")
+    bearer_token = extract_bearer_token(raw_auth)
+
+    if settings.JWT_AUTH_ENABLED:
+        if bearer_token is None:
+            raise JWTVerificationError("missing_token", "Authentication token is required.")
+        emp_id = verify_access_token(bearer_token, settings)
+        return emp_id, "verified_jwt"
+
+    if raw_auth is not None and len((settings.JWT_SECRET_KEY or "").strip()) >= 32:
+        if bearer_token is None:
+            raise JWTVerificationError("malformed_token", "Invalid Authorization header.")
+        emp_id = verify_access_token(bearer_token, settings)
+        return emp_id, "verified_jwt"
+
+    return fallback_employee_id, "unverified_body_id"
+
+
+@router.post("/auth/token", response_model=TokenResponse)
+def issue_auth_token(payload: TokenRequest, request: Request) -> TokenResponse:
+    """Validate BIACONE credentials read-only and issue an HS256 signed JWT."""
     request_id = str(uuid4())
     start_mono = time.monotonic()
     client_ip = resolve_client_ip(request, settings.trusted_proxies_set)
@@ -209,15 +289,215 @@ def chat_endpoint(payload: ChatRequest, request: Request) -> ChatResponse:
 
     allowed, retry_after = rate_limiter.check_and_record(
         client_ip=client_ip,
-        claimed_employee_id=payload.employeeId,
+        claimed_employee_id=None,
         ip_limit=settings.RATE_LIMIT_IP_PER_MINUTE,
         user_limit=settings.RATE_LIMIT_USER_PER_MINUTE,
     )
     if not allowed:
         audit_logger.log_event(
             request_id=request_id,
-            claimed_employee_id=payload.employeeId,
-            auth_mode="unverified_body_id",
+            claimed_employee_id=None,
+            auth_mode="password_login",
+            client_ip=client_ip,
+            question="auth:token",
+            generated_sql=None,
+            row_count=0,
+            status="rate_limited",
+            error_code="rate_limited",
+            latency_ms=_elapsed_ms(),
+        )
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Rate limit exceeded. Please wait before trying again.",
+            headers={"Retry-After": str(retry_after)},
+        )
+
+    try:
+        validate_jwt_secret(settings)
+    except JWTAuthConfigError:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="JWT authentication signing is not configured.",
+        )
+
+    try:
+        emp_id = authenticate_employee(payload.userName, payload.password, settings=settings)
+    except Exception as exc:
+        logger.warning("Credential check failed due to DB error: %s", exc)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Unable to verify credentials right now.",
+        )
+
+    if emp_id is None:
+        audit_logger.log_event(
+            request_id=request_id,
+            claimed_employee_id=None,
+            auth_mode="password_login",
+            client_ip=client_ip,
+            question="auth:token",
+            generated_sql=None,
+            row_count=0,
+            status="blocked",
+            error_code="invalid_credentials",
+            latency_ms=_elapsed_ms(),
+            rbac_blocked=True,
+        )
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid credentials",
+        )
+
+    token, expires_in = create_access_token(emp_id, settings)
+    audit_logger.log_event(
+        request_id=request_id,
+        claimed_employee_id=emp_id,
+        auth_mode="password_login",
+        client_ip=client_ip,
+        question="auth:token",
+        generated_sql=None,
+        row_count=0,
+        status="ok",
+        error_code=None,
+        latency_ms=_elapsed_ms(),
+    )
+    return TokenResponse(
+        accessToken=token,
+        tokenType="bearer",
+        expiresIn=expires_in,
+    )
+
+
+@router.get("/access", response_model=AccessResponse)
+def get_access(request: Request, employeeId: int | None = None) -> AccessResponse:
+    """Resolve active BIACONE employee AI permissions and scope dynamically from MySQL."""
+    try:
+        resolved_employee_id, _auth_mode = _resolve_request_identity(request, employeeId)
+    except JWTVerificationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=exc.message,
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    except JWTAuthConfigError:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="JWT authentication is misconfigured.",
+        )
+
+    if resolved_employee_id is None or resolved_employee_id <= 0:
+        return AccessResponse(
+            allowed=False,
+            modules=[],
+            reason="missing_employee_id",
+        )
+
+    allowed_schema_tables = _allowed_schema_tables_for_request()
+    try:
+        ctx = resolve_user_access(
+            resolved_employee_id,
+            settings=settings,
+            allowed_schema_tables=allowed_schema_tables,
+        )
+        return AccessResponse(
+            allowed=True,
+            roleId=ctx.role_id,
+            roleName=ctx.role_name,
+            unitId=ctx.unit_id,
+            scope="all" if ctx.scope == "all" else "unit",
+            modules=list(ctx.modules),
+            reason=None,
+        )
+    except RBACAccessError as exc:
+        return AccessResponse(
+            allowed=False,
+            roleId=exc.role_id,
+            roleName=exc.role_name,
+            unitId=exc.unit_id,
+            scope=None,
+            modules=[],
+            reason=exc.reason,
+        )
+    except Exception as exc:
+        logger.warning("Access verification failed for employeeId=%s: %s", resolved_employee_id, exc)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Unable to verify AI Assistant permissions right now.",
+        )
+
+
+@router.post("/chat", response_model=ChatResponse)
+def chat_endpoint(payload: ChatRequest, request: Request) -> ChatResponse:
+    """Rate-limit, verify JWT/RBAC authorization, enforce deadline, audit, and answer."""
+    request_id = str(uuid4())
+    start_mono = time.monotonic()
+    client_ip = resolve_client_ip(request, settings.trusted_proxies_set)
+
+    def _elapsed_ms() -> int:
+        return int((time.monotonic() - start_mono) * 1000)
+
+    try:
+        resolved_employee_id, auth_mode = _resolve_request_identity(request, payload.employeeId)
+    except JWTVerificationError as jwt_exc:
+        allowed_unauth, retry_after_unauth = rate_limiter.check_and_record(
+            client_ip=client_ip,
+            claimed_employee_id=None,
+            ip_limit=settings.RATE_LIMIT_IP_PER_MINUTE,
+            user_limit=settings.RATE_LIMIT_USER_PER_MINUTE,
+        )
+        if not allowed_unauth:
+            audit_logger.log_event(
+                request_id=request_id,
+                claimed_employee_id=None,
+                auth_mode="jwt_invalid",
+                client_ip=client_ip,
+                question=payload.question,
+                generated_sql=None,
+                row_count=0,
+                status="rate_limited",
+                error_code="rate_limited",
+                latency_ms=_elapsed_ms(),
+            )
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Rate limit exceeded. Please wait before sending another request.",
+                headers={"Retry-After": str(retry_after_unauth)},
+            )
+        audit_logger.log_event(
+            request_id=request_id,
+            claimed_employee_id=None,
+            auth_mode="jwt_invalid",
+            client_ip=client_ip,
+            question=payload.question,
+            generated_sql=None,
+            row_count=0,
+            status="blocked",
+            error_code=jwt_exc.reason,
+            latency_ms=_elapsed_ms(),
+            rbac_blocked=True,
+        )
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=jwt_exc.message,
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    except JWTAuthConfigError:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="JWT authentication is misconfigured.",
+        )
+
+    allowed, retry_after = rate_limiter.check_and_record(
+        client_ip=client_ip,
+        claimed_employee_id=resolved_employee_id,
+        ip_limit=settings.RATE_LIMIT_IP_PER_MINUTE,
+        user_limit=settings.RATE_LIMIT_USER_PER_MINUTE,
+    )
+    if not allowed:
+        audit_logger.log_event(
+            request_id=request_id,
+            claimed_employee_id=resolved_employee_id,
+            auth_mode=auth_mode,
             client_ip=client_ip,
             question=payload.question,
             generated_sql=None,
@@ -232,11 +512,11 @@ def chat_endpoint(payload: ChatRequest, request: Request) -> ChatResponse:
             headers={"Retry-After": str(retry_after)},
         )
 
-    if payload.employeeId is None:
+    if resolved_employee_id is None:
         audit_logger.log_event(
             request_id=request_id,
             claimed_employee_id=None,
-            auth_mode="unverified_body_id",
+            auth_mode=auth_mode,
             client_ip=client_ip,
             question=payload.question,
             generated_sql=None,
@@ -244,37 +524,74 @@ def chat_endpoint(payload: ChatRequest, request: Request) -> ChatResponse:
             status="blocked",
             error_code="missing_employee_id",
             latency_ms=_elapsed_ms(),
+            rbac_blocked=True,
         )
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Access denied: employeeId is required and must belong to an active Super Admin.",
+            detail="Access denied: employeeId is required and must belong to an authorized account.",
         )
 
-    admin_user = verify_super_admin(payload.employeeId, settings=settings)
-    if admin_user is None:
-        audit_logger.log_event(
-            request_id=request_id,
-            claimed_employee_id=payload.employeeId,
-            auth_mode="unverified_body_id",
-            client_ip=client_ip,
-            question=payload.question,
-            generated_sql=None,
-            row_count=0,
-            status="blocked",
-            error_code="forbidden_non_super_admin",
-            latency_ms=_elapsed_ms(),
+    allowed_schema_tables = _allowed_schema_tables_for_request()
+    user_access: UserAccessContext
+    if not settings.RBAC_ENABLED:
+        admin_user = verify_super_admin(resolved_employee_id, settings=settings)
+        if admin_user is None:
+            audit_logger.log_event(
+                request_id=request_id,
+                claimed_employee_id=resolved_employee_id,
+                auth_mode=auth_mode,
+                client_ip=client_ip,
+                question=payload.question,
+                generated_sql=None,
+                row_count=0,
+                status="blocked",
+                error_code="forbidden_non_super_admin",
+                latency_ms=_elapsed_ms(),
+                rbac_blocked=True,
+            )
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Access denied: only active Super Admins (role_id = 174) are authorized.",
+            )
+        user_access = build_super_admin_context(
+            admin_user,
+            allowed_schema_tables=allowed_schema_tables,
         )
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Access denied: only active Super Admins (role_id = 174) are authorized.",
-        )
+    else:
+        try:
+            user_access = resolve_user_access(
+                resolved_employee_id,
+                settings=settings,
+                allowed_schema_tables=allowed_schema_tables,
+            )
+        except RBACAccessError as access_exc:
+            audit_logger.log_event(
+                request_id=request_id,
+                claimed_employee_id=resolved_employee_id,
+                auth_mode=auth_mode,
+                client_ip=client_ip,
+                question=payload.question,
+                generated_sql=None,
+                row_count=0,
+                status="blocked",
+                error_code=access_exc.reason,
+                latency_ms=_elapsed_ms(),
+                role_id=access_exc.role_id,
+                unit_id=access_exc.unit_id,
+                scope=None,
+                rbac_blocked=True,
+            )
+            raise HTTPException(
+                status_code=access_exc.status_code,
+                detail=access_exc.message,
+            )
 
     question = payload.question.strip()
     if not question:
         audit_logger.log_event(
             request_id=request_id,
-            claimed_employee_id=payload.employeeId,
-            auth_mode="unverified_body_id",
+            claimed_employee_id=resolved_employee_id,
+            auth_mode=auth_mode,
             client_ip=client_ip,
             question=payload.question,
             generated_sql=None,
@@ -282,6 +599,9 @@ def chat_endpoint(payload: ChatRequest, request: Request) -> ChatResponse:
             status="error",
             error_code="empty_question",
             latency_ms=_elapsed_ms(),
+            role_id=user_access.role_id,
+            unit_id=user_access.unit_id,
+            scope=user_access.scope,
         )
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -297,12 +617,13 @@ def chat_endpoint(payload: ChatRequest, request: Request) -> ChatResponse:
             history=history_dicts,
             settings=settings,
             deadline=deadline,
+            user_access=user_access,
         )
     except RequestDeadlineExceeded:
         audit_logger.log_event(
             request_id=request_id,
-            claimed_employee_id=payload.employeeId,
-            auth_mode="unverified_body_id",
+            claimed_employee_id=resolved_employee_id,
+            auth_mode=auth_mode,
             client_ip=client_ip,
             question=question,
             generated_sql=None,
@@ -310,6 +631,9 @@ def chat_endpoint(payload: ChatRequest, request: Request) -> ChatResponse:
             status="timeout",
             error_code="request_timeout",
             latency_ms=_elapsed_ms(),
+            role_id=user_access.role_id,
+            unit_id=user_access.unit_id,
+            scope=user_access.scope,
         )
         raise HTTPException(
             status_code=status.HTTP_504_GATEWAY_TIMEOUT,
@@ -318,8 +642,8 @@ def chat_endpoint(payload: ChatRequest, request: Request) -> ChatResponse:
     except AIServiceConfigError:
         audit_logger.log_event(
             request_id=request_id,
-            claimed_employee_id=payload.employeeId,
-            auth_mode="unverified_body_id",
+            claimed_employee_id=resolved_employee_id,
+            auth_mode=auth_mode,
             client_ip=client_ip,
             question=question,
             generated_sql=None,
@@ -327,16 +651,30 @@ def chat_endpoint(payload: ChatRequest, request: Request) -> ChatResponse:
             status="error",
             error_code="ai_config_error",
             latency_ms=_elapsed_ms(),
+            role_id=user_access.role_id,
+            unit_id=user_access.unit_id,
+            scope=user_access.scope,
         )
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="AI service is not configured yet (missing GEMINI_API_KEY).",
         )
 
+    is_rbac_block = (
+        result.outcome_status == "blocked"
+        and result.error_code
+        in {
+            "rbac_table_forbidden",
+            "unit_scope_violation",
+            "unit_scope_required",
+            "unit_scope_unsupported",
+            "missing_unit_id",
+        }
+    )
     audit_logger.log_event(
         request_id=request_id,
-        claimed_employee_id=payload.employeeId,
-        auth_mode="unverified_body_id",
+        claimed_employee_id=resolved_employee_id,
+        auth_mode=auth_mode,
         client_ip=client_ip,
         question=question,
         generated_sql=result.sql,
@@ -344,6 +682,10 @@ def chat_endpoint(payload: ChatRequest, request: Request) -> ChatResponse:
         status=result.outcome_status,
         error_code=result.error_code,
         latency_ms=_elapsed_ms(),
+        role_id=user_access.role_id,
+        unit_id=user_access.unit_id,
+        scope=user_access.scope,
+        rbac_blocked=is_rbac_block,
     )
 
     exposed_sql = result.sql if settings.EXPOSE_SQL_IN_RESPONSE else None

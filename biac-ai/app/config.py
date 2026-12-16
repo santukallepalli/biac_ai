@@ -58,6 +58,27 @@ class Settings(BaseSettings):
     AUDIT_LOG_MAX_BYTES: int = Field(default=5 * 1024 * 1024, ge=1024)
     AUDIT_LOG_BACKUP_COUNT: int = Field(default=10, ge=1, le=100)
     CHAT_REQUEST_TIMEOUT_SECONDS: int = Field(default=55, ge=5, le=300)
+    RBAC_ENABLED: bool = False
+    RBAC_ALLOWED_ROLE_IDS: str = ""
+    JWT_AUTH_ENABLED: bool = False
+    JWT_SECRET_KEY: str = ""
+    JWT_EXPIRE_MINUTES: int = Field(default=480, ge=5, le=1440)
+
+    @property
+    def rbac_allowed_role_ids_set(self) -> frozenset[int]:
+        """Parse comma-separated RBAC_ALLOWED_ROLE_IDS into positive role IDs."""
+        role_ids: set[int] = set()
+        for raw_item in self.RBAC_ALLOWED_ROLE_IDS.split(","):
+            token = raw_item.strip()
+            if not token:
+                continue
+            try:
+                parsed = int(token)
+            except ValueError:
+                continue
+            if parsed > 0:
+                role_ids.add(parsed)
+        return frozenset(role_ids)
 
     @property
     def allowed_origins_list(self) -> list[str]:

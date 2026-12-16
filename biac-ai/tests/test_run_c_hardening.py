@@ -37,9 +37,11 @@ def _offline_settings(**overrides) -> Settings:
         REQUIRE_REVIEWED_SCHEMA=False,
         EXPOSE_SQL_IN_RESPONSE=False,
         TRUSTED_PROXIES="127.0.0.1,::1,testclient",
+        RBAC_ENABLED=False,
+        JWT_AUTH_ENABLED=False,
     )
     defaults.update(overrides)
-    return Settings(**defaults)
+    return Settings(_env_file=None, **defaults)
 
 
 def test_prompts_remove_stale_trivia_and_include_untrusted_boundaries():

@@ -113,6 +113,10 @@ class AuditLogger:
         status: str = "ok",
         error_code: str | None = None,
         latency_ms: int = 0,
+        role_id: int | None = None,
+        unit_id: int | None = None,
+        scope: str | None = None,
+        rbac_blocked: bool = False,
     ) -> None:
         """Write one structured single-line JSON audit entry; failures warn to stderr only."""
         normalized_q = " ".join(str(question or "").split())
@@ -123,6 +127,10 @@ class AuditLogger:
             "timestamp_utc": datetime.now(timezone.utc).isoformat(),
             "request_id": str(request_id),
             "claimed_employee_id": claimed_employee_id,
+            "role_id": role_id,
+            "unit_id": unit_id,
+            "scope": scope,
+            "rbac_blocked": bool(rbac_blocked),
             "auth_mode": str(auth_mode),
             "client_ip": str(client_ip),
             "question": normalized_q,

@@ -1,11 +1,13 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { Router, ActivatedRoute, Event, RoutesRecognized } from '@angular/router';
 import { Location } from '@angular/common';
+import { Subscription } from 'rxjs';
 import { PrivilegesService } from './privileges.service';
 import { Menu } from './admin/models/menu.model';
 import { AuthService } from './auth.service';
 import { Employee } from './admin/models/employee.model';
 import { BnNgIdleService } from 'bn-ng-idle';
+import { AiAccessResponse, AiAssistantService } from './ai-assistant/ai-assistant.service';
 
 // import { WindowService } from './window.service';
 
@@ -15,19 +17,22 @@ import { BnNgIdleService } from 'bn-ng-idle';
     templateUrl: './app.component.html',
     styleUrls: ['./app.component.css']
 })
-export class AppComponent implements OnInit {
+export class AppComponent implements OnInit, OnDestroy {
 
 
     title = 'Brandix';
     url = '';
     menu: Array<Menu> = [];
     roleId: number;
+    aiAccess: AiAccessResponse | null = null;
     username = '';
     todayDate: Date = new Date();
     time = new Date();
     timer; pagePath = "";
+    private accessSub: Subscription | null = null;
     constructor(private location: Location, private router: Router, private privilegesService: PrivilegesService,
-        private authService: AuthService, private bnIdle: BnNgIdleService) {
+        private authService: AuthService, private bnIdle: BnNgIdleService,
+        private aiAssistantService: AiAssistantService) {
         //method with 300 seconds (5 minutes) 
         this.bnIdle.startWatching(300).subscribe((res) => {
             if (res) {
@@ -63,6 +68,7 @@ export class AppComponent implements OnInit {
 
             this.roleId = roleId;
             this.getDynamicMenu();
+            this.loadAiAccess();
             var middleName = this.authService.getUser().middleName != null && this.authService.getUser().middleName != "" ? " " + this.authService.getUser().middleName : "";
             this.username = this.authService.getUser().firstName + middleName + " " + this.authService.getUser().lastName;
         });
@@ -70,6 +76,7 @@ export class AppComponent implements OnInit {
         if (this.authService.isUserExist()) {
             this.roleId = this.authService.getUser().roleId;
             this.getDynamicMenu();
+            this.loadAiAccess();
             var middleName = this.authService.getUser().middleName != null && this.authService.getUser().middleName != "" ? " " + this.authService.getUser().middleName : "";
             this.username = this.authService.getUser().firstName + middleName + " " + this.authService.getUser().lastName;
             if (this.location.path() == '' || this.location.path() == '/login') {
@@ -89,6 +96,7 @@ export class AppComponent implements OnInit {
     }
     ngOnDestroy() {
         clearInterval(this.timer);
+        this.cancelAccessSubscription();
     }
     isUserLoggedIn() {
         return this.authService.checkLoginStatus();
@@ -109,23 +117,49 @@ export class AppComponent implements OnInit {
     }
 
     logout() {
-        // //event.preventyDefault(); 
-        // sessionStorage.setItem('user',null);
-        // //sessionStorage.setItem("Loginstatus","0");
-        // this.isUserLoggedIn();
-        // //sessionStorage.clear();
-        // //this.authService.logout().subscribe()
-        // //alert('User logged out successfully...! ');
-        // //window.location.href = 'login';
-        // //this.authService.behaviour.next("logout");
-        // this.router.navigate(['login']);
+        this.cancelAccessSubscription();
+        this.aiAccess = null;
+        this.aiAssistantService.clearToken();
         this.authService.logout();
-        //alert('User logged out successfully...! ');
-        // alert(window.location.protocol+"//"+window.location.hostname);
         var currentpath = window.location.href.split('/#/');
         window.location.href = currentpath[0];
 
         sessionStorage.clear();
+    }
+
+    private loadAiAccess(): void {
+        this.cancelAccessSubscription();
+        this.aiAccess = null;
+
+        const user = this.authService.getUser();
+        const rawEmpId = user && user.employeeId !== undefined && user.employeeId !== null
+            ? Number(user.employeeId)
+            : NaN;
+        if (!isFinite(rawEmpId) || rawEmpId <= 0 || Math.floor(rawEmpId) !== rawEmpId) {
+            return;
+        }
+
+        this.accessSub = this.aiAssistantService.checkAccess(rawEmpId).subscribe(
+            (res: AiAccessResponse) => {
+                this.accessSub = null;
+                if (!this.isUserLoggedIn()) {
+                    this.aiAccess = null;
+                    return;
+                }
+                this.aiAccess = res || null;
+            },
+            () => {
+                this.accessSub = null;
+                this.aiAccess = null;
+            }
+        );
+    }
+
+    private cancelAccessSubscription(): void {
+        if (this.accessSub) {
+            this.accessSub.unsubscribe();
+            this.accessSub = null;
+        }
     }
     Logoicon(menuname: string) {
         if (menuname.toLocaleLowerCase() == "vehicle") {

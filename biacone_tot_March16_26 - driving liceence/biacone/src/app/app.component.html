@@ -271,4 +271,4 @@
 
     <app-spinner></app-spinner>
 </div>
-<app-ai-assistant *ngIf="isUserLoggedIn() && roleId == 174 && pagePath !== 'screener'"></app-ai-assistant>
+<app-ai-assistant *ngIf="isUserLoggedIn() && aiAccess?.allowed && pagePath !== 'screener'" [accessInfo]="aiAccess"></app-ai-assistant>
