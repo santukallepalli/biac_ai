@@ -47,6 +47,7 @@ describe('AiAssistantComponent & Session Scoping', () => {
     component.ngOnInit();
     expect(component.quickStartPrompts).toEqual([]);
     expect(component.canRefreshQuickStartPrompts).toBe(false);
+    expect(component.headerSubtitle).toBe('BIACONE Operational AI');
     expect(component.heroSubtitle).toContain('not enabled');
     expect(component.composerPlaceholder).toBe('Ask Cherry...');
 
@@ -66,6 +67,38 @@ describe('AiAssistantComponent & Session Scoping', () => {
     expect(component.canRefreshQuickStartPrompts).toBe(false);
   });
 
+  it('renders BIACONE Operational AI subtitle with role and clean fallbacks', () => {
+    component.accessInfo = {
+      allowed: true,
+      roleId: 174,
+      roleName: 'Super Admin',
+      unitId: 7,
+      scope: 'all',
+      modules: ['Admin', 'Visitor', 'Vehicle', 'Vendor', 'Pass']
+    };
+    expect(component.headerSubtitle).toBe('BIACONE Operational AI \u2022 Super Admin');
+
+    component.accessInfo = {
+      allowed: true,
+      roleId: 174,
+      roleName: null,
+      unitId: null,
+      scope: 'all',
+      modules: ['Admin', 'Visitor', 'Vehicle', 'Vendor', 'Pass']
+    };
+    expect(component.headerSubtitle).toBe('BIACONE Operational AI \u2022 Super Admin');
+
+    component.accessInfo = {
+      allowed: true,
+      roleId: 215,
+      roleName: '   ',
+      unitId: 2,
+      scope: 'unit',
+      modules: ['Visitor']
+    };
+    expect(component.headerSubtitle).toBe('BIACONE Operational AI');
+  });
+
   it('filters prompts strictly to permitted Visitor module and unit scope for single-module users', () => {
     const visitorUnit2: AiAccessResponse = {
       allowed: true,
@@ -78,7 +111,7 @@ describe('AiAssistantComponent & Session Scoping', () => {
     component.accessInfo = visitorUnit2;
     component.ngOnInit();
 
-    expect(component.headerSubtitle).toBe('Operational AI \u2022 BAI-2 Unit Security');
+    expect(component.headerSubtitle).toBe('BIACONE Operational AI \u2022 BAI-2 Unit Security');
     expect(component.heroSubtitle).toBe('Instant insights for Unit 2 across Visitors.');
     expect(component.composerPlaceholder).toBe('Ask Cherry about visitors...');
     fixture.detectChanges();
@@ -86,8 +119,12 @@ describe('AiAssistantComponent & Session Scoping', () => {
     fixture.detectChanges();
     const compiledEl: HTMLElement = fixture.nativeElement;
     const headerTitle = compiledEl.querySelector('.biac-ai-title');
+    const subtitleEl = compiledEl.querySelector('.biac-ai-subtitle');
     const heroTitle = compiledEl.querySelector('.biac-ai-hero-title');
     expect(headerTitle && headerTitle.textContent).toContain('Cherry');
+    expect(subtitleEl && subtitleEl.getAttribute('title')).toBe(
+      'BIACONE Operational AI \u2022 BAI-2 Unit Security'
+    );
     expect(heroTitle && heroTitle.textContent).toContain('Cherry');
     expect(component.heroSubtitle).not.toContain('Fleet');
     expect(component.heroSubtitle).not.toContain('Vendors');

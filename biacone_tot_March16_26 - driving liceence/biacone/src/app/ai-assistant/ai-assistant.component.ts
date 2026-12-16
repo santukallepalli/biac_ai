@@ -150,12 +150,12 @@ export class AiAssistantComponent implements OnInit, OnChanges, OnDestroy {
       this.accessInfo.roleName &&
       this.accessInfo.roleName.trim().length > 0
     ) {
-      return 'Operational AI \u2022 ' + this.accessInfo.roleName.trim();
+      return 'BIACONE Operational AI \u2022 ' + this.accessInfo.roleName.trim();
     }
     if (this.accessInfo && this.accessInfo.scope === 'all') {
-      return 'Operational AI \u2022 Super Admin';
+      return 'BIACONE Operational AI \u2022 Super Admin';
     }
-    return 'Operational AI \u2022 User';
+    return 'BIACONE Operational AI';
   }
 
   ngOnInit(): void {
