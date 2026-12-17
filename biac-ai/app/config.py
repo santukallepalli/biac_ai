@@ -42,8 +42,22 @@ class Settings(BaseSettings):
     GEMINI_API_KEY: str = ""
     GEMINI_MODEL: str = "gemini-2.5-flash"
     GEMINI_FALLBACK_MODEL: str = "gemini-3.5-flash"
+    GEMINI_SYNTHESIS_MODEL: str = ""
     GEMINI_RETRY_BACKOFF_SECONDS: float = Field(default=1.5, ge=0.0, le=5.0)
     GEMINI_CALL_TIMEOUT_SECONDS: float = Field(default=20.0, ge=1.0, le=120.0)
+    GEMINI_THINKING_LEVEL_SQL: str = "MINIMAL"
+    GEMINI_THINKING_LEVEL_SYNTHESIS: str = "MINIMAL"
+    GEMINI_MAX_OUTPUT_TOKENS_SQL: int = Field(default=2048, ge=128, le=8192)
+    GEMINI_MAX_OUTPUT_TOKENS_SYNTHESIS: int = Field(default=1024, ge=100, le=8192)
+
+    MAX_HISTORY_TURNS_FOR_LLM: int = Field(default=3, ge=0, le=10)
+    MAX_SQL_ROWS_FOR_SYNTHESIS: int = Field(default=25, ge=1, le=100)
+    ENABLE_SCHEMA_PRUNING: bool = True
+    SCHEMA_PRUNING_THRESHOLD: int = Field(default=12, ge=1, le=100)
+    ENABLE_GREETING_FAST_PATH: bool = True
+    ENABLE_SIMPLE_RESULT_FAST_FORMAT: bool = True
+    RESPONSE_CACHE_TTL_SECONDS: int = Field(default=90, ge=0, le=3600)
+    RESPONSE_CACHE_MAX_ENTRIES: int = Field(default=256, ge=0, le=5000)
 
     ALLOWED_ORIGINS: str = "http://localhost:4200"
     QUERY_TIMEOUT_SECONDS: int = Field(default=10, ge=1, le=60)

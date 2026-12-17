@@ -15,6 +15,7 @@ from sqlalchemy import text
 from app.ai_service import AIService, BUSY_RESPONSE_MESSAGE, infer_data_source_labels
 from app.config import Settings, get_settings
 from app.db import execute_readonly_query, get_engine
+import app.main as main_module
 from app.main import app
 from app.prompts import SQL_GENERATOR_SYSTEM_INSTRUCTION
 from app.schema_catalog import (
@@ -200,6 +201,10 @@ def test_pipeline_with_mocked_gemini_and_live_mysql_readonly(monkeypatch):
     fake_client = SimpleNamespace(models=FakeModels())
     fake_service = AIService(client=fake_client)
     monkeypatch.setattr("app.main.ai_service", fake_service)
+    monkeypatch.setattr(
+        "app.main.settings",
+        main_module.settings.model_copy(update={"ENABLE_SIMPLE_RESULT_FAST_FORMAT": False}),
+    )
 
     with TestClient(app) as client:
         # 1. Valid Super Admin query executes real MySQL query + checks system_instruction wiring
@@ -266,6 +271,7 @@ def test_gemini_503_triggers_fallback_model_and_busy_message(monkeypatch):
         GEMINI_API_KEY="test-key-for-mock",
         GEMINI_MODEL="gemini-2.5-flash",
         GEMINI_FALLBACK_MODEL="gemini-3.5-flash",
+        ENABLE_SIMPLE_RESULT_FAST_FORMAT=False,
     )
 
     attempted_models: list[str] = []
@@ -350,6 +356,7 @@ def test_transient_503_backoff_recovers_on_retry(monkeypatch):
         GEMINI_MODEL="gemini-3.5-flash-lite",
         GEMINI_FALLBACK_MODEL="gemini-2.5-flash",
         GEMINI_RETRY_BACKOFF_SECONDS=1.5,
+        ENABLE_SIMPLE_RESULT_FAST_FORMAT=False,
     )
 
     sleep_calls: list[float] = []
@@ -410,6 +417,7 @@ def test_step2_503_returns_busy_message_with_null_sql_and_zero_counts(monkeypatc
         GEMINI_MODEL="gemini-3.5-flash-lite",
         GEMINI_FALLBACK_MODEL="gemini-2.5-flash",
         GEMINI_RETRY_BACKOFF_SECONDS=1.5,
+        ENABLE_SIMPLE_RESULT_FAST_FORMAT=False,
     )
 
     sleep_calls: list[float] = []
@@ -530,6 +538,10 @@ def test_non_sql_plan_guarantees_null_sql_and_zero_rows(monkeypatch):
             )
 
     monkeypatch.setattr("app.main.ai_service", AIService(client=SimpleNamespace(models=NonSqlFakeModels())))
+    monkeypatch.setattr(
+        "app.main.settings",
+        main_module.settings.model_copy(update={"ENABLE_GREETING_FAST_PATH": False}),
+    )
 
     with TestClient(app) as client:
         r_compliment = client.post(
@@ -622,6 +634,12 @@ def test_history_passed_to_step1_and_step2_with_truncation(monkeypatch):
             return SimpleNamespace(text="Continuing from our discussion, there are active units.")
 
     monkeypatch.setattr("app.main.ai_service", AIService(client=SimpleNamespace(models=HistoryInspectModels())))
+    monkeypatch.setattr(
+        "app.main.settings",
+        main_module.settings.model_copy(
+            update={"ENABLE_SIMPLE_RESULT_FAST_FORMAT": False, "MAX_HISTORY_TURNS_FOR_LLM": 4}
+        ),
+    )
 
     # Provide 10 messages (only last 8 should be retained, with long text truncated at 600 chars)
     history = [{"role": "user", "content": "OLD_DROPPED_1"}, {"role": "assistant", "content": "OLD_DROPPED_2"}]
@@ -724,6 +742,10 @@ def test_chat_accepts_long_8_turn_history_and_ignores_blank_items(monkeypatch):
             return SimpleNamespace(text="Follow-up answered cleanly.")
 
     monkeypatch.setattr("app.main.ai_service", AIService(client=SimpleNamespace(models=LongHistoryFakeModels())))
+    monkeypatch.setattr(
+        "app.main.settings",
+        main_module.settings.model_copy(update={"ENABLE_SIMPLE_RESULT_FAST_FORMAT": False}),
+    )
 
     # 8 turns (16 messages), each assistant message > 2400 chars (> old 2000 limit), plus blank items
     long_history: list[dict[str, str]] = [
@@ -1083,6 +1105,10 @@ def test_infer_data_source_labels_and_step2_prompt_injection(monkeypatch):
             return SimpleNamespace(text="These are registered contractor/vendor vehicle pass logs.")
 
     monkeypatch.setattr("app.main.ai_service", AIService(client=SimpleNamespace(models=CaptureStep2Models())))
+    monkeypatch.setattr(
+        "app.main.settings",
+        main_module.settings.model_copy(update={"ENABLE_SIMPLE_RESULT_FAST_FORMAT": False}),
+    )
     with TestClient(app) as client:
         resp = client.post(
             "/biac-ai/chat",

@@ -432,7 +432,10 @@ def test_read_timeout_on_primary_falls_back_to_fallback_model(monkeypatch):
         svc = AIService(client=SimpleNamespace(models=TimeoutOnPrimaryModels()))
         result = svc.answer_question(
             question="How many active units exist?",
-            settings=_offline_settings(GEMINI_CALL_TIMEOUT_SECONDS=20.0),
+            settings=_offline_settings(
+                GEMINI_CALL_TIMEOUT_SECONDS=20.0,
+                ENABLE_SIMPLE_RESULT_FAST_FORMAT=False,
+            ),
             deadline=time.monotonic() + 55.0,
         )
         assert result.outcome_status == "ok"
@@ -494,9 +497,14 @@ def test_http_options_timeout_enforces_10s_minimum_when_remaining_is_7s(monkeypa
     svc = AIService(client=SimpleNamespace(models=CaptureTimeoutModels()))
 
     # When remaining is 7.0s (> 0), HttpOptions timeout must clamp to 10000ms (10s minimum)
+    no_fast_cfg = _offline_settings(
+        GEMINI_CALL_TIMEOUT_SECONDS=20.0,
+        ENABLE_GREETING_FAST_PATH=False,
+        RESPONSE_CACHE_TTL_SECONDS=0,
+    )
     res_7s = svc.answer_question(
         question="hi",
-        settings=_offline_settings(GEMINI_CALL_TIMEOUT_SECONDS=20.0),
+        settings=no_fast_cfg,
         deadline=1007.0,
     )
     assert res_7s.outcome_status == "ok"
@@ -506,7 +514,7 @@ def test_http_options_timeout_enforces_10s_minimum_when_remaining_is_7s(monkeypa
     observed_timeouts.clear()
     res_15s = svc.answer_question(
         question="hi",
-        settings=_offline_settings(GEMINI_CALL_TIMEOUT_SECONDS=20.0),
+        settings=no_fast_cfg,
         deadline=1015.0,
     )
     assert res_15s.outcome_status == "ok"
@@ -517,7 +525,7 @@ def test_http_options_timeout_enforces_10s_minimum_when_remaining_is_7s(monkeypa
     with pytest.raises(RequestDeadlineExceeded):
         svc.answer_question(
             question="hi",
-            settings=_offline_settings(GEMINI_CALL_TIMEOUT_SECONDS=20.0),
+            settings=no_fast_cfg,
             deadline=1000.0,
         )
     assert observed_timeouts == []

@@ -330,7 +330,11 @@ def test_offline_ci_mocked_chat_happy_path_without_mysql(
     monkeypatch.setattr(main_module, "check_db_health", lambda _s=None: True)
     monkeypatch.setattr(main_module, "check_global_sql_mode", lambda _s=None: "")
     monkeypatch.setattr(main_module, "verify_super_admin", lambda emp_id, settings=None: {"employee_id": emp_id})
-    monkeypatch.setattr(main_module, "settings", _offline_settings(EXPOSE_SQL_IN_RESPONSE=False))
+    monkeypatch.setattr(
+        main_module,
+        "settings",
+        _offline_settings(EXPOSE_SQL_IN_RESPONSE=False, ENABLE_SIMPLE_RESULT_FAST_FORMAT=False),
+    )
     monkeypatch.setattr(main_module, "ai_service", AIService(client=SimpleNamespace(models=OfflineHappyModels())))
     monkeypatch.setattr(
         "app.ai_service.execute_readonly_query",

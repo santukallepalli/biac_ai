@@ -6,8 +6,9 @@ import json
 import logging
 import re
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
+from collections.abc import Callable
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -25,11 +26,13 @@ from app.db import (
     UserAccessContext,
     execute_readonly_query,
 )
+from app.fast_format import match_zero_llm_fast_path, try_format_simple_result
 from app.prompts import (
     ANSWER_SYNTHESIS_SYSTEM_INSTRUCTION,
     SQL_GENERATOR_SYSTEM_INSTRUCTION,
 )
-from app.schema_catalog import schema_catalog_service
+from app.response_cache import ResponseCache, build_rbac_cache_key, is_cache_eligible
+from app.schema_catalog import prune_schema_for_question, schema_catalog_service
 from app.sql_guard import BLOCKED_COLUMNS, SQLValidationError, validate_sql
 
 logger = logging.getLogger(__name__)
@@ -249,8 +252,193 @@ def _is_transient_llm_error(exc: Exception) -> bool:
     return _is_transient_capacity_error(exc) or _is_read_timeout_error(exc)
 
 
-def _transient_chat_result(exc: BaseException) -> ChatResult | None:
+DEFAULT_INR_PER_USD = 92.5
+FALLBACK_PRICING_MODEL = "gemini-3.5-flash-lite"
+
+# Verified USD pricing per 1M tokens (`thinking_tokens` are billed at the output rate).
+MODEL_PRICING_PER_1M: dict[str, dict[str, float]] = {
+    "gemini-3.5-flash-lite": {
+        "uncached_input": 0.30,
+        "cached_input": 0.03,
+        "output": 2.50,
+    },
+    "gemini-3.1-flash-lite": {
+        "uncached_input": 0.25,
+        "cached_input": 0.025,
+        "output": 1.50,
+    },
+}
+
+
+def resolve_model_pricing(model_name: str | None) -> tuple[dict[str, float], str, bool]:
+    """Return `(rates_per_1m, canonical_model_key, used_fallback_rates)`."""
+    raw = str(model_name or "").strip().lower()
+    if raw.startswith("models/"):
+        raw = raw[len("models/") :]
+    if raw in MODEL_PRICING_PER_1M:
+        return MODEL_PRICING_PER_1M[raw], raw, False
+    for known_key in ("gemini-3.1-flash-lite", "gemini-3.5-flash-lite"):
+        if raw.startswith(known_key):
+            return MODEL_PRICING_PER_1M[known_key], known_key, False
+    return MODEL_PRICING_PER_1M[FALLBACK_PRICING_MODEL], FALLBACK_PRICING_MODEL, True
+
+
+def _safe_non_neg_int(container: Any, field_name: str) -> int:
+    if container is None:
+        return 0
+    val = container.get(field_name) if isinstance(container, dict) else getattr(container, field_name, None)
+    if val is None or isinstance(val, bool):
+        return 0
+    try:
+        return max(0, int(val))
+    except (TypeError, ValueError):
+        return 0
+
+
+def extract_usage_tokens(response: Any) -> dict[str, int]:
+    """Safely extract token counts from `response.usage_metadata` without double-counting cached tokens."""
+    meta = (
+        response.get("usage_metadata")
+        if isinstance(response, dict)
+        else getattr(response, "usage_metadata", None)
+    )
+    if meta is None:
+        return {
+            "input_tokens": 0,
+            "cached_tokens": 0,
+            "uncached_input_tokens": 0,
+            "output_tokens": 0,
+            "thinking_tokens": 0,
+            "total_tokens": 0,
+        }
+
+    input_tokens = _safe_non_neg_int(meta, "prompt_token_count")
+    cached_tokens = min(input_tokens, _safe_non_neg_int(meta, "cached_content_token_count"))
+    uncached_input_tokens = max(0, input_tokens - cached_tokens)
+    output_tokens = _safe_non_neg_int(meta, "candidates_token_count")
+    thinking_tokens = _safe_non_neg_int(meta, "thoughts_token_count")
+    raw_total = _safe_non_neg_int(meta, "total_token_count")
+    total_tokens = raw_total if raw_total > 0 else (input_tokens + output_tokens + thinking_tokens)
+    return {
+        "input_tokens": input_tokens,
+        "cached_tokens": cached_tokens,
+        "uncached_input_tokens": uncached_input_tokens,
+        "output_tokens": output_tokens,
+        "thinking_tokens": thinking_tokens,
+        "total_tokens": total_tokens,
+    }
+
+
+def estimate_cost_usd(
+    *,
+    input_tokens: int = 0,
+    cached_tokens: int = 0,
+    output_tokens: int = 0,
+    thinking_tokens: int = 0,
+    model: str | None = None,
+) -> float:
+    """Compute USD API cost without double-counting cached input tokens; thinking uses output rate."""
+    rates, _, _ = resolve_model_pricing(model)
+    safe_input = max(0, int(input_tokens))
+    safe_cached = min(safe_input, max(0, int(cached_tokens)))
+    uncached = max(0, safe_input - safe_cached)
+    out_and_thinking = max(0, int(output_tokens)) + max(0, int(thinking_tokens))
+    cost_usd = (
+        (uncached * rates["uncached_input"])
+        + (safe_cached * rates["cached_input"])
+        + (out_and_thinking * rates["output"])
+    ) / 1_000_000.0
+    return round(cost_usd, 9)
+
+
+def _extract_finish_reason(response: Any) -> str:
+    """Safely extract normalized upper-case finish_reason from `response.candidates[0]`."""
+    candidates = getattr(response, "candidates", None) or []
+    if not candidates:
+        return ""
+    raw = getattr(candidates[0], "finish_reason", None)
+    if raw is None:
+        return ""
+    val = getattr(raw, "value", None) or getattr(raw, "name", None) or str(raw)
+    return str(val).strip().upper()
+
+
+def _looks_like_truncated_json(raw_text: str) -> bool:
+    """Return True if output looks like incomplete/truncated JSON (`""` or unclosed `{...`)."""
+    stripped = raw_text.strip()
+    if not stripped:
+        return True
+    cleaned = _strip_json_fences(stripped)
+    if not cleaned:
+        return True
+    return cleaned.startswith("{") and not cleaned.endswith("}")
+
+
+class _TurnUsageTracker:
+    """Accumulates Gemini calls, exact token counts, and model-aware USD cost across one request."""
+
+    def __init__(self) -> None:
+        self.calls: int = 0
+        self.input_tokens: int = 0
+        self.cached_tokens: int = 0
+        self.output_tokens: int = 0
+        self.thinking_tokens: int = 0
+        self.total_tokens: int = 0
+        self.estimated_cost_usd: float = 0.0
+        self.models_used: list[str] = []
+        self.finish_reason: str | None = None
+        self.had_max_tokens: bool = False
+
+    def record_call(self) -> None:
+        self.calls += 1
+
+    def record_response(self, *, model_name: str, response: Any) -> None:
+        usage = extract_usage_tokens(response)
+        self.input_tokens += usage["input_tokens"]
+        self.cached_tokens += usage["cached_tokens"]
+        self.output_tokens += usage["output_tokens"]
+        self.thinking_tokens += usage["thinking_tokens"]
+        self.total_tokens += usage["total_tokens"]
+        if model_name and model_name not in self.models_used:
+            self.models_used.append(model_name)
+        fr = _extract_finish_reason(response)
+        if fr:
+            self.finish_reason = fr
+            if "MAX_TOKENS" in fr:
+                self.had_max_tokens = True
+        call_cost = estimate_cost_usd(
+            input_tokens=usage["input_tokens"],
+            cached_tokens=usage["cached_tokens"],
+            output_tokens=usage["output_tokens"],
+            thinking_tokens=usage["thinking_tokens"],
+            model=model_name,
+        )
+        self.estimated_cost_usd = round(self.estimated_cost_usd + call_cost, 9)
+
+    def as_result_kwargs(self, *, execution_path: str) -> dict[str, Any]:
+        return {
+            "llm_calls_used": self.calls,
+            "input_tokens": self.input_tokens,
+            "cached_tokens": self.cached_tokens,
+            "output_tokens": self.output_tokens,
+            "thinking_tokens": self.thinking_tokens,
+            "total_tokens": self.total_tokens,
+            "estimated_cost_usd": self.estimated_cost_usd,
+            "execution_path": execution_path,
+            "truncated": self.had_max_tokens,
+        }
+
+
+def _transient_chat_result(
+    exc: BaseException,
+    usage_tracker: _TurnUsageTracker | None = None,
+) -> ChatResult | None:
     """Map ReadTimeout / capacity errors to user-friendly ChatResult payloads, or return None."""
+    usage_kwargs = (
+        usage_tracker.as_result_kwargs(execution_path="error")
+        if usage_tracker is not None
+        else {"execution_path": "error"}
+    )
     if isinstance(exc, AIServiceTimeoutError) or _is_read_timeout_error(exc):
         return ChatResult(
             answer=LLM_TIMEOUT_RESPONSE_MESSAGE,
@@ -259,6 +447,7 @@ def _transient_chat_result(exc: BaseException) -> ChatResult | None:
             execution_ms=0,
             outcome_status="error",
             error_code="llm_timeout",
+            **usage_kwargs,
         )
     if isinstance(exc, AIServiceBusyError) or _is_transient_capacity_error(exc):
         return ChatResult(
@@ -268,6 +457,7 @@ def _transient_chat_result(exc: BaseException) -> ChatResult | None:
             execution_ms=0,
             outcome_status="error",
             error_code="gemini_busy",
+            **usage_kwargs,
         )
     return None
 
@@ -282,6 +472,71 @@ class ChatResult:
     execution_ms: int = 0
     outcome_status: str = "ok"
     error_code: str | None = None
+    llm_calls_used: int = 0
+    cache_hit: bool = False
+    schema_tables_sent: int | None = None
+    input_tokens: int = 0
+    cached_tokens: int = 0
+    output_tokens: int = 0
+    thinking_tokens: int = 0
+    total_tokens: int = 0
+    estimated_cost_usd: float = 0.0
+    execution_path: str | None = None
+    truncated: bool = False
+
+
+_VALID_THINKING_LEVELS: frozenset[str] = frozenset({"MINIMAL", "LOW", "MEDIUM", "HIGH"})
+
+
+def _build_thinking_config(level_name: str | None) -> Any | None:
+    """Construct `types.ThinkingConfig(thinking_level=...)` safely across SDK/model variants."""
+    if not level_name or not isinstance(level_name, str):
+        return None
+    normalized = level_name.strip().upper()
+    if not normalized or normalized in {"OFF", "NONE", "DISABLED"}:
+        return None
+    if normalized not in _VALID_THINKING_LEVELS:
+        return None
+    if not hasattr(types, "ThinkingConfig") or not hasattr(types, "ThinkingLevel"):
+        return None
+    enum_val = getattr(types.ThinkingLevel, normalized, None)
+    if enum_val is None:
+        return None
+    try:
+        return types.ThinkingConfig(thinking_level=enum_val)
+    except Exception:
+        return None
+
+
+def _is_unsupported_thinking_error(exc: Exception) -> bool:
+    """Return True if Gemini returned 400 INVALID_ARGUMENT rejecting `thinking_level`."""
+    code = getattr(exc, "code", None)
+    if code is None:
+        code = getattr(exc, "status_code", None)
+    is_400 = False
+    try:
+        is_400 = code is not None and int(code) == 400
+    except (TypeError, ValueError):
+        pass
+    status_val = str(getattr(exc, "status", "") or "").upper()
+    if "INVALID_ARGUMENT" in status_val:
+        is_400 = True
+    if not is_400:
+        return False
+    msg = str(exc).lower()
+    return "thinking" in msg and ("not supported" in msg or "invalid" in msg or "unknown" in msg or "budget" in msg or "level" in msg)
+
+
+def _history_msg_cap(settings: Settings | None) -> int:
+    """Convert `MAX_HISTORY_TURNS_FOR_LLM` pairs into max messages sent to LLM."""
+    if settings is None:
+        return 6
+    turns = getattr(settings, "MAX_HISTORY_TURNS_FOR_LLM", 3)
+    try:
+        turns_int = max(0, int(turns))
+    except (TypeError, ValueError):
+        turns_int = 3
+    return turns_int * 2
 
 
 def _strip_json_fences(raw: str) -> str:
@@ -376,10 +631,16 @@ def _sanitize_row_value(value: Any) -> Any:
     return value
 
 
-def _format_history(history: list[dict[str, str]] | None) -> str:
+def _format_history(
+    history: list[dict[str, str]] | None,
+    *,
+    max_items: int = MAX_HISTORY_MESSAGES,
+) -> str:
+    if max_items <= 0:
+        return "None"
     clean_items = sanitize_history(
         history,
-        max_items=MAX_HISTORY_MESSAGES,
+        max_items=max_items,
         max_chars=MAX_HISTORY_MSG_CHARS,
     )
     if not clean_items:
@@ -497,9 +758,19 @@ def build_step2_system_instruction(user_access: UserAccessContext | None = None)
 class AIService:
     """Orchestrates Step 1 Text-to-SQL, SQL guard validation, execution, and Step 2 synthesis."""
 
-    def __init__(self, client: Any | None = None) -> None:
+    def __init__(
+        self,
+        client: Any | None = None,
+        cache_clock: Callable[[], float] | None = None,
+    ) -> None:
         self._injected_client = client
         self._client: Any | None = None
+        self._response_cache = ResponseCache(clock=cache_clock or (lambda: time.monotonic()))
+        self._models_without_thinking_level: set[str] = set()
+
+    def clear_cache(self) -> None:
+        """Clear all entries in the in-memory RBAC-scoped response cache."""
+        self._response_cache.clear()
 
     def _get_client(self, settings: Settings) -> Any:
         if self._injected_client is not None:
@@ -521,9 +792,11 @@ class AIService:
         contents: str,
         config: types.GenerateContentConfig,
         deadline: float | None = None,
+        primary_model_override: str | None = None,
+        usage_tracker: _TurnUsageTracker | None = None,
     ) -> Any:
         """Invoke primary -> fallback Gemini model with deadline-bounded backoff retry on 503/429."""
-        primary_model = settings.GEMINI_MODEL.strip()
+        primary_model = (primary_model_override or settings.GEMINI_MODEL).strip()
         fallback_model = settings.GEMINI_FALLBACK_MODEL.strip()
         models_to_try = [primary_model]
         if fallback_model and fallback_model != primary_model:
@@ -557,18 +830,56 @@ class AIService:
                 per_call_s = max(10.0, float(getattr(settings, "GEMINI_CALL_TIMEOUT_SECONDS", 20.0)))
                 if remaining is not None:
                     per_call_s = max(10.0, min(per_call_s, remaining))
-                call_config = config.model_copy(
-                    update={"http_options": types.HttpOptions(timeout=max(10_000, int(per_call_s * 1000)))}
-                )
+                updates: dict[str, Any] = {
+                    "http_options": types.HttpOptions(timeout=max(10_000, int(per_call_s * 1000)))
+                }
+                if (
+                    model_name in self._models_without_thinking_level
+                    and getattr(config, "thinking_config", None) is not None
+                ):
+                    updates["thinking_config"] = None
+                call_config = config.model_copy(update=updates)
+
                 try:
-                    return client.models.generate_content(
+                    if usage_tracker is not None:
+                        usage_tracker.record_call()
+                    response = client.models.generate_content(
                         model=model_name,
                         contents=contents,
                         config=call_config,
                     )
+                    if usage_tracker is not None:
+                        usage_tracker.record_response(model_name=model_name, response=response)
+                    return response
                 except RequestDeadlineExceeded:
                     raise
                 except Exception as exc:
+                    if (
+                        _is_unsupported_thinking_error(exc)
+                        and getattr(call_config, "thinking_config", None) is not None
+                    ):
+                        self._models_without_thinking_level.add(model_name)
+                        logger.warning(
+                            "Model '%s' rejected thinking_level; retrying once without thinking_config.",
+                            model_name,
+                        )
+                        try:
+                            if usage_tracker is not None:
+                                usage_tracker.record_call()
+                            stripped_config = call_config.model_copy(update={"thinking_config": None})
+                            response = client.models.generate_content(
+                                model=model_name,
+                                contents=contents,
+                                config=stripped_config,
+                            )
+                            if usage_tracker is not None:
+                                usage_tracker.record_response(model_name=model_name, response=response)
+                            return response
+                        except RequestDeadlineExceeded:
+                            raise
+                        except Exception as fallback_no_think_exc:
+                            exc = fallback_no_think_exc
+
                     if deadline is not None and time.monotonic() >= deadline:
                         raise RequestDeadlineExceeded() from exc
                     if not _is_transient_llm_error(exc):
@@ -604,23 +915,61 @@ class AIService:
         user_prompt: str,
         deadline: float | None = None,
         user_access: UserAccessContext | None = None,
+        usage_tracker: _TurnUsageTracker | None = None,
     ) -> SQLGenerationPlan:
-        response = self._generate_with_fallback(
-            client=client,
-            settings=settings,
-            contents=user_prompt,
-            config=types.GenerateContentConfig(
-                system_instruction=build_step1_system_instruction(user_access),
-                response_mime_type="application/json",
-                response_schema=SQLGenerationPlan,
-                temperature=0.0,
+        initial_max_tokens = int(getattr(settings, "GEMINI_MAX_OUTPUT_TOKENS_SQL", 2048))
+        retry_max_tokens = min(8192, max(4096, initial_max_tokens * 2))
+        attempts = (
+            (
+                getattr(settings, "GEMINI_THINKING_LEVEL_SQL", "MINIMAL"),
+                initial_max_tokens,
             ),
-            deadline=deadline,
+            ("MINIMAL", retry_max_tokens),
         )
-        raw_text = (response.text or "").strip()
-        if not raw_text:
-            raise ValueError("Empty Text-to-SQL response from Gemini.")
-        return _parse_sql_plan(raw_text)
+        sys_instruction = build_step1_system_instruction(user_access)
+
+        for attempt_idx, (think_level, max_tokens) in enumerate(attempts):
+            if attempt_idx > 0:
+                _check_deadline(deadline)
+            config_kwargs: dict[str, Any] = {
+                "system_instruction": sys_instruction,
+                "response_mime_type": "application/json",
+                "response_schema": SQLGenerationPlan,
+                "temperature": 0.0,
+                "max_output_tokens": max_tokens,
+            }
+            thinking_cfg = _build_thinking_config(think_level)
+            if thinking_cfg is not None:
+                config_kwargs["thinking_config"] = thinking_cfg
+
+            response = self._generate_with_fallback(
+                client=client,
+                settings=settings,
+                contents=user_prompt,
+                config=types.GenerateContentConfig(**config_kwargs),
+                deadline=deadline,
+                usage_tracker=usage_tracker,
+            )
+            raw_text = (response.text or "").strip()
+            try:
+                if not raw_text:
+                    raise ValueError("Empty Text-to-SQL response from Gemini.")
+                return _parse_sql_plan(raw_text)
+            except Exception:
+                finish_reason = _extract_finish_reason(response)
+                usage = extract_usage_tokens(response)
+                is_truncated = ("MAX_TOKENS" in finish_reason) or _looks_like_truncated_json(raw_text)
+                if attempt_idx == 0 and is_truncated:
+                    logger.warning(
+                        "Step 1 JSON truncated/incomplete (finish_reason=%s, thoughts_token_count=%d, candidates_token_count=%d); "
+                        "retrying once with thinking_level=MINIMAL and max_output_tokens=%d.",
+                        finish_reason or "UNKNOWN",
+                        usage["thinking_tokens"],
+                        usage["output_tokens"],
+                        retry_max_tokens,
+                    )
+                    continue
+                raise
 
     def _synthesize_answer(
         self,
@@ -634,30 +983,57 @@ class AIService:
         history: list[dict[str, str]] | None = None,
         deadline: float | None = None,
         user_access: UserAccessContext | None = None,
+        usage_tracker: _TurnUsageTracker | None = None,
     ) -> str:
-        safe_rows = _sanitize_row_value(_scrub_sensitive_row_keys(rows[: settings.MAX_ROWS]))
+        synth_row_cap = min(
+            int(getattr(settings, "MAX_ROWS", 50)),
+            int(getattr(settings, "MAX_SQL_ROWS_FOR_SYNTHESIS", 25)),
+        )
+        safe_rows = _sanitize_row_value(_scrub_sensitive_row_keys(rows[:synth_row_cap]))
+        history_cap = _history_msg_cap(settings)
         data_source_label = infer_data_source_labels(sql)
         safe_rows_json = escape_prompt_delimiters(
             json.dumps(safe_rows, ensure_ascii=False, default=str)
         )
+        truncation_note = ""
+        if row_count > len(safe_rows):
+            truncation_note = (
+                f"Rows Shown Below: {len(safe_rows)} of {row_count} returned records "
+                f"(mention the exact total {row_count} in your summary).\n"
+            )
         synthesis_prompt = (
-            f"Conversation History (last up to {MAX_HISTORY_MESSAGES} messages):\n"
-            f"<untrusted_history>\n{_format_history(history)}\n</untrusted_history>\n\n"
+            f"Conversation History (last up to {history_cap} messages):\n"
+            f"<untrusted_history>\n{_format_history(history, max_items=history_cap)}\n</untrusted_history>\n\n"
             f"User Question: {question}\n\n"
             f"Verified Data Source: {data_source_label}\n"
             f"Executed Read-Only SQL:\n{sql}\n\n"
             f"Returned Row Count: {row_count}\n"
+            f"{truncation_note}"
             f"Query Result Rows (JSON):\n<untrusted_db_rows>\n{safe_rows_json}\n</untrusted_db_rows>"
+        )
+
+        config_kwargs: dict[str, Any] = {
+            "system_instruction": build_step2_system_instruction(user_access),
+            "temperature": 0.2,
+            "max_output_tokens": int(getattr(settings, "GEMINI_MAX_OUTPUT_TOKENS_SYNTHESIS", 1024)),
+        }
+        thinking_cfg = _build_thinking_config(
+            getattr(settings, "GEMINI_THINKING_LEVEL_SYNTHESIS", "MINIMAL")
+        )
+        if thinking_cfg is not None:
+            config_kwargs["thinking_config"] = thinking_cfg
+
+        synth_model_override = (
+            str(getattr(settings, "GEMINI_SYNTHESIS_MODEL", "") or "").strip() or None
         )
         response = self._generate_with_fallback(
             client=client,
             settings=settings,
             contents=synthesis_prompt,
-            config=types.GenerateContentConfig(
-                system_instruction=build_step2_system_instruction(user_access),
-                temperature=0.2,
-            ),
+            config=types.GenerateContentConfig(**config_kwargs),
             deadline=deadline,
+            primary_model_override=synth_model_override,
+            usage_tracker=usage_tracker,
         )
         answer = (response.text or "").strip()
         return answer or "I didn't find any matching records for that. Let me know if you'd like to check a different date range or status!"
@@ -668,13 +1044,15 @@ class AIService:
         schema_prompt: str,
         question: str,
         history: list[dict[str, str]] | None,
+        max_history_messages: int = MAX_HISTORY_MESSAGES,
     ) -> str:
+        """Build Step 1 prompt with static schema prefix first for automatic prefix-cache alignment."""
         now_ist = datetime.now(IST_TZ).strftime("%Y-%m-%d %H:%M:%S %Z")
         return (
-            f"Current Date/Time (IST): {now_ist}\n\n"
             f"{schema_prompt}\n\n"
-            f"Conversation History (last up to {MAX_HISTORY_MESSAGES} messages):\n"
-            f"<untrusted_history>\n{_format_history(history)}\n</untrusted_history>\n\n"
+            f"Current Date/Time (IST): {now_ist}\n\n"
+            f"Conversation History (last up to {max_history_messages} messages):\n"
+            f"<untrusted_history>\n{_format_history(history, max_items=max_history_messages)}\n</untrusted_history>\n\n"
             f"User Question:\n{question}"
         )
 
@@ -703,11 +1081,10 @@ class AIService:
         deadline: float | None = None,
         user_access: UserAccessContext | None = None,
     ) -> ChatResult:
-        """Run full Text-to-SQL -> SQL guard -> read-only MySQL -> synthesis pipeline."""
+        """Run optimised Text-to-SQL -> SQL guard -> read-only MySQL -> synthesis pipeline."""
         _check_deadline(deadline)
         cfg = settings or get_settings()
         client = self._get_client(cfg)
-        catalog = schema_catalog_service.get_catalog(settings=cfg)
 
         allowed_tables: set[str] | None = None
         required_unit_id: int | None = None
@@ -720,21 +1097,126 @@ class AIService:
                     execution_ms=0,
                     outcome_status="blocked",
                     error_code="missing_unit_id",
+                    llm_calls_used=0,
+                    execution_path="blocked",
                 )
             allowed_tables = set(user_access.allowed_tables)
             required_unit_id = int(user_access.unit_id)
 
-        effective_catalog = (
-            catalog.filter_by_tables(allowed_tables)
-            if allowed_tables is not None
-            else catalog
+        raw_clean_history = sanitize_history(history)
+        history_cap = _history_msg_cap(cfg)
+
+        # Zero-LLM Fast Path (greetings, gratitude, identity/help, obvious write blocks)
+        fast_path_hit = match_zero_llm_fast_path(
+            question=question,
+            history=raw_clean_history,
+            user_access=user_access,
+            settings=cfg,
         )
-        schema_prompt = effective_catalog.render_prompt(unit_scope_id=required_unit_id)
+        if fast_path_hit is not None:
+            path_label = "blocked" if fast_path_hit["outcome_status"] == "blocked" else "fast_path"
+            return ChatResult(
+                answer=fast_path_hit["answer"],
+                sql=fast_path_hit["sql"],
+                row_count=fast_path_hit["row_count"],
+                execution_ms=0,
+                outcome_status=fast_path_hit["outcome_status"],
+                error_code=fast_path_hit["error_code"],
+                llm_calls_used=0,
+                cache_hit=False,
+                input_tokens=0,
+                cached_tokens=0,
+                output_tokens=0,
+                thinking_tokens=0,
+                total_tokens=0,
+                estimated_cost_usd=0.0,
+                execution_path=path_label,
+            )
+
+        # Bounded, RBAC-scoped TTL Response Cache (standalone queries only)
+        cache_ttl = int(getattr(cfg, "RESPONSE_CACHE_TTL_SECONDS", 90))
+        cache_cap = int(getattr(cfg, "RESPONSE_CACHE_MAX_ENTRIES", 256))
+        cache_key: str | None = None
+        if is_cache_eligible(
+            history=raw_clean_history,
+            ttl_seconds=cache_ttl,
+            max_entries=cache_cap,
+        ):
+            try:
+                ist_date = datetime.now(IST_TZ).strftime("%Y-%m-%d")
+                cache_key = build_rbac_cache_key(
+                    question=question,
+                    user_access=user_access,
+                    ist_date=ist_date,
+                )
+                cached = self._response_cache.get(cache_key, ttl_seconds=cache_ttl)
+                if cached is not None:
+                    return replace(
+                        cached,
+                        execution_ms=0,
+                        llm_calls_used=0,
+                        cache_hit=True,
+                        input_tokens=0,
+                        cached_tokens=0,
+                        output_tokens=0,
+                        thinking_tokens=0,
+                        total_tokens=0,
+                        estimated_cost_usd=0.0,
+                        execution_path="cache_hit",
+                    )
+            except Exception:
+                cache_key = None
+
+        catalog = schema_catalog_service.get_catalog(settings=cfg)
+        effective_catalog, used_pruned_schema, domain_sections = prune_schema_for_question(
+            catalog,
+            question,
+            history=raw_clean_history,
+            allowed_tables=allowed_tables,
+            enabled=bool(getattr(cfg, "ENABLE_SCHEMA_PRUNING", True)),
+            threshold=int(getattr(cfg, "SCHEMA_PRUNING_THRESHOLD", 12)),
+        )
+        schema_prompt = effective_catalog.render_prompt(
+            unit_scope_id=required_unit_id,
+            domain_sections=domain_sections,
+        )
         base_prompt = self._build_step1_prompt(
             schema_prompt=schema_prompt,
             question=question,
             history=history,
+            max_history_messages=history_cap,
         )
+
+        def _repair_base_prompt() -> str:
+            if not used_pruned_schema:
+                return base_prompt
+            full_rbac = catalog.filter_by_tables(allowed_tables)
+            full_schema = full_rbac.render_prompt(unit_scope_id=required_unit_id)
+            return self._build_step1_prompt(
+                schema_prompt=full_schema,
+                question=question,
+                history=history,
+                max_history_messages=history_cap,
+            )
+
+        usage_tracker = _TurnUsageTracker()
+
+        def _maybe_store_cache(res: ChatResult) -> ChatResult:
+            if (
+                cache_key is not None
+                and res.outcome_status == "ok"
+                and res.error_code is None
+            ):
+                try:
+                    self._response_cache.set(
+                        cache_key,
+                        res,
+                        ttl_seconds=cache_ttl,
+                        max_entries=cache_cap,
+                    )
+                except Exception:
+                    pass
+            return res
 
         # Step 1: Text-to-SQL generation
         try:
@@ -744,11 +1226,12 @@ class AIService:
                 user_prompt=base_prompt,
                 deadline=deadline,
                 user_access=user_access,
+                usage_tracker=usage_tracker,
             )
         except RequestDeadlineExceeded:
             raise
         except (AIServiceBusyError, genai_errors.APIError, Exception) as exc:
-            transient_result = _transient_chat_result(exc)
+            transient_result = _transient_chat_result(exc, usage_tracker=usage_tracker)
             if transient_result is not None:
                 logger.warning("Step 1 Gemini transient/timeout failure (%s): %s", transient_result.error_code, exc)
                 return transient_result
@@ -760,19 +1243,25 @@ class AIService:
                 execution_ms=0,
                 outcome_status="error",
                 error_code="step1_error",
+                schema_tables_sent=effective_catalog.table_count,
+                **usage_tracker.as_result_kwargs(execution_path="error"),
             )
 
         candidate_sql = _clean_optional_sql(plan.sql)
         if not plan.can_answer or candidate_sql is None:
             reason = (plan.reason or "").strip()
-            return ChatResult(
-                answer=reason
-                or "Hi, I'm Cherry — your BIACONE operational assistant! What would you like me to look up for you today?",
-                sql=None,
-                row_count=0,
-                execution_ms=0,
-                outcome_status="ok",
-                error_code=None,
+            return _maybe_store_cache(
+                ChatResult(
+                    answer=reason
+                    or "Hi, I'm Cherry — your BIACONE operational assistant! What would you like me to look up for you today?",
+                    sql=None,
+                    row_count=0,
+                    execution_ms=0,
+                    outcome_status="ok",
+                    error_code=None,
+                    schema_tables_sent=effective_catalog.table_count,
+                    **usage_tracker.as_result_kwargs(execution_path="step1_only"),
+                )
             )
 
         repair_used = False
@@ -797,13 +1286,15 @@ class AIService:
                     execution_ms=0,
                     outcome_status="blocked",
                     error_code=exc.code,
+                    schema_tables_sent=effective_catalog.table_count,
+                    **usage_tracker.as_result_kwargs(execution_path="blocked"),
                 )
 
-            # One repair attempt for structural validation errors (e.g., accidental SELECT *, unknown_column)
+            # One repair attempt for structural validation errors (falls back to full RBAC schema if pruned)
             _check_deadline(deadline)
             repair_used = True
             repair_prompt = self._build_repair_prompt(
-                base_prompt=base_prompt,
+                base_prompt=_repair_base_prompt(),
                 failed_sql=candidate_sql,
                 error_msg=exc.message,
             )
@@ -814,11 +1305,12 @@ class AIService:
                     user_prompt=repair_prompt,
                     deadline=deadline,
                     user_access=user_access,
+                    usage_tracker=usage_tracker,
                 )
             except RequestDeadlineExceeded:
                 raise
             except (AIServiceBusyError, genai_errors.APIError, Exception) as repair_exc:
-                transient_result = _transient_chat_result(repair_exc)
+                transient_result = _transient_chat_result(repair_exc, usage_tracker=usage_tracker)
                 if transient_result is not None:
                     return transient_result
                 logger.warning("Repair pass failed during Gemini call: %s", repair_exc)
@@ -829,6 +1321,8 @@ class AIService:
                     execution_ms=0,
                     outcome_status="blocked",
                     error_code=exc.code,
+                    schema_tables_sent=effective_catalog.table_count,
+                    **usage_tracker.as_result_kwargs(execution_path="blocked"),
                 )
 
             repaired_candidate = _clean_optional_sql(repair_plan.sql)
@@ -840,6 +1334,8 @@ class AIService:
                     execution_ms=0,
                     outcome_status="error",
                     error_code=exc.code,
+                    schema_tables_sent=effective_catalog.table_count,
+                    **usage_tracker.as_result_kwargs(execution_path="error"),
                 )
             try:
                 validated_sql = validate_sql(
@@ -858,6 +1354,8 @@ class AIService:
                     execution_ms=0,
                     outcome_status="blocked",
                     error_code=exc2.code,
+                    schema_tables_sent=effective_catalog.table_count,
+                    **usage_tracker.as_result_kwargs(execution_path="blocked"),
                 )
 
         # Execute read-only SQL (with at most 1 automatic MySQL error repair pass)
@@ -886,6 +1384,8 @@ class AIService:
                 execution_ms=cfg.query_timeout_ms,
                 outcome_status="timeout",
                 error_code="db_timeout",
+                schema_tables_sent=effective_catalog.table_count,
+                **usage_tracker.as_result_kwargs(execution_path="error"),
             )
         except QueryExecutionError as db_exc:
             if repair_used:
@@ -899,11 +1399,13 @@ class AIService:
                     execution_ms=0,
                     outcome_status="error",
                     error_code="db_error",
+                    schema_tables_sent=effective_catalog.table_count,
+                    **usage_tracker.as_result_kwargs(execution_path="error"),
                 )
 
             _check_deadline(deadline)
             repair_prompt = self._build_repair_prompt(
-                base_prompt=base_prompt,
+                base_prompt=_repair_base_prompt(),
                 failed_sql=validated_sql,
                 error_msg=db_exc.orig_error or db_exc.message,
             )
@@ -914,6 +1416,7 @@ class AIService:
                     user_prompt=repair_prompt,
                     deadline=deadline,
                     user_access=user_access,
+                    usage_tracker=usage_tracker,
                 )
                 repaired_candidate = _clean_optional_sql(repair_plan.sql)
                 if not repair_plan.can_answer or repaired_candidate is None:
@@ -925,6 +1428,8 @@ class AIService:
                         execution_ms=0,
                         outcome_status="error",
                         error_code="db_repair_aborted",
+                        schema_tables_sent=effective_catalog.table_count,
+                        **usage_tracker.as_result_kwargs(execution_path="error"),
                     )
                 repaired_sql = validate_sql(
                     repaired_candidate,
@@ -960,9 +1465,11 @@ class AIService:
                     execution_ms=cfg.query_timeout_ms,
                     outcome_status="timeout",
                     error_code="db_timeout",
+                    schema_tables_sent=effective_catalog.table_count,
+                    **usage_tracker.as_result_kwargs(execution_path="error"),
                 )
             except (SQLValidationError, QueryExecutionError, AIServiceBusyError, genai_errors.APIError, Exception) as exc2:
-                transient_result = _transient_chat_result(exc2)
+                transient_result = _transient_chat_result(exc2, usage_tracker=usage_tracker)
                 if transient_result is not None:
                     return transient_result
                 logger.warning("SQL repair execution failed: %s", exc2)
@@ -976,11 +1483,36 @@ class AIService:
                     execution_ms=0,
                     outcome_status="error",
                     error_code="db_repair_failed",
+                    schema_tables_sent=effective_catalog.table_count,
+                    **usage_tracker.as_result_kwargs(execution_path="error"),
                 )
 
-        # Step 2: Answer Synthesis
+        # Deterministic Step 2 bypass for empty / single-scalar / compact simple results
         _check_deadline(deadline)
         row_count = len(rows)
+        fast_answer = try_format_simple_result(
+            question=question,
+            sql=validated_sql,
+            rows=rows,
+            user_access=user_access,
+            settings=cfg,
+        )
+        if fast_answer is not None:
+            return _maybe_store_cache(
+                ChatResult(
+                    answer=fast_answer,
+                    sql=validated_sql,
+                    row_count=row_count,
+                    execution_ms=elapsed_ms,
+                    outcome_status="ok",
+                    error_code=None,
+                    cache_hit=False,
+                    schema_tables_sent=effective_catalog.table_count,
+                    **usage_tracker.as_result_kwargs(execution_path="step1_only"),
+                )
+            )
+
+        # Step 2: Answer Synthesis
         try:
             answer = self._synthesize_answer(
                 client=client,
@@ -992,11 +1524,12 @@ class AIService:
                 history=history,
                 deadline=deadline,
                 user_access=user_access,
+                usage_tracker=usage_tracker,
             )
         except RequestDeadlineExceeded:
             raise
         except (AIServiceBusyError, genai_errors.APIError, Exception) as exc:
-            transient_result = _transient_chat_result(exc)
+            transient_result = _transient_chat_result(exc, usage_tracker=usage_tracker)
             if transient_result is not None:
                 return transient_result
             logger.exception("Step 2 Gemini answer synthesis failed: %s", exc)
@@ -1007,15 +1540,22 @@ class AIService:
                 execution_ms=0,
                 outcome_status="error",
                 error_code="step2_error",
+                schema_tables_sent=effective_catalog.table_count,
+                **usage_tracker.as_result_kwargs(execution_path="error"),
             )
 
-        return ChatResult(
-            answer=answer,
-            sql=validated_sql,
-            row_count=row_count,
-            execution_ms=elapsed_ms,
-            outcome_status="ok",
-            error_code=None,
+        return _maybe_store_cache(
+            ChatResult(
+                answer=answer,
+                sql=validated_sql,
+                row_count=row_count,
+                execution_ms=elapsed_ms,
+                outcome_status="ok",
+                error_code=None,
+                cache_hit=False,
+                schema_tables_sent=effective_catalog.table_count,
+                **usage_tracker.as_result_kwargs(execution_path="step1_and_step2"),
+            )
         )
 
 

@@ -633,6 +633,7 @@ def chat_endpoint(payload: ChatRequest, request: Request) -> ChatResponse:
             role_id=user_access.role_id,
             unit_id=user_access.unit_id,
             scope=user_access.scope,
+            execution_path="error",
         )
         raise HTTPException(
             status_code=status.HTTP_504_GATEWAY_TIMEOUT,
@@ -653,6 +654,7 @@ def chat_endpoint(payload: ChatRequest, request: Request) -> ChatResponse:
             role_id=user_access.role_id,
             unit_id=user_access.unit_id,
             scope=user_access.scope,
+            execution_path="error",
         )
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -685,6 +687,15 @@ def chat_endpoint(payload: ChatRequest, request: Request) -> ChatResponse:
         unit_id=user_access.unit_id,
         scope=user_access.scope,
         rbac_blocked=is_rbac_block,
+        llm_calls_used=getattr(result, "llm_calls_used", None),
+        cache_hit=bool(getattr(result, "cache_hit", False)),
+        input_tokens=int(getattr(result, "input_tokens", 0) or 0),
+        cached_tokens=int(getattr(result, "cached_tokens", 0) or 0),
+        output_tokens=int(getattr(result, "output_tokens", 0) or 0),
+        thinking_tokens=int(getattr(result, "thinking_tokens", 0) or 0),
+        total_tokens=int(getattr(result, "total_tokens", 0) or 0),
+        estimated_cost_usd=float(getattr(result, "estimated_cost_usd", 0.0) or 0.0),
+        execution_path=getattr(result, "execution_path", None),
     )
 
     exposed_sql = result.sql if settings.EXPOSE_SQL_IN_RESPONSE else None
