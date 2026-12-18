@@ -194,9 +194,9 @@ def test_ai_service_repair_routing_and_revalidation(monkeypatch):
         ("SELECT @my_var", "blocked_keyword"),
         ("SELECT * FROM organization_tbl", "select_star"),
         ("SELECT o.* FROM organization_tbl o", "select_star"),
-        ("SELECT a.organization_id FROM organization_tbl a CROSS JOIN organization_tbl b", "unconditioned_join"),
-        ("SELECT a.organization_id FROM organization_tbl a CROSS JOIN organization_tbl b WHERE a.org_status = '1'", "unconditioned_join"),
-        ("SELECT a.organization_id FROM organization_tbl a, organization_tbl b", "unconditioned_join"),
+        ("SELECT a.organization_id FROM organization_tbl a CROSS JOIN organization_tbl b", "cartesian_join"),
+        ("SELECT a.organization_id FROM organization_tbl a CROSS JOIN organization_tbl b WHERE a.org_status = '1'", "cartesian_join"),
+        ("SELECT a.organization_id FROM organization_tbl a, organization_tbl b", "cartesian_join"),
         (
             "SELECT a.employee_id FROM employee_tbl a "
             "JOIN employee_tbl b ON a.unit_id = b.unit_id "

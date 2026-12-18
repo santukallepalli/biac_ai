@@ -19,7 +19,7 @@ from sqlalchemy import create_engine, event, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import OperationalError, ProgrammingError, SQLAlchemyError
 
-from app.config import Settings, get_settings
+from app.config import Settings, get_settings, validate_db_ssl_ca
 
 logger = logging.getLogger(__name__)
 
@@ -31,7 +31,7 @@ DISALLOWED_SQL_MODES: frozenset[str] = frozenset(
 
 _engine: Engine | None = None
 _auth_engine: Engine | None = None
-_auth_engine_key: tuple[str, str, int, str] | None = None
+_auth_engine_key: tuple[str, str, int, str, bool, str] | None = None
 
 
 def sanitize_sql_mode(mode_str: str | None) -> str:
@@ -125,6 +125,21 @@ def _build_mysql_url(
     )
 
 
+def _build_mysql_connect_args(cfg: Settings) -> dict[str, Any]:
+    """Construct PyMySQL connect_args with verified TLS verification when enabled."""
+    args: dict[str, Any] = {
+        "connect_timeout": 5,
+        "read_timeout": cfg.QUERY_TIMEOUT_SECONDS + 2,
+        "write_timeout": 5,
+    }
+    if cfg.DB_SSL_REQUIRED:
+        ca_path = validate_db_ssl_ca(True, cfg.DB_SSL_CA)
+        args["ssl_ca"] = str(ca_path)
+        args["ssl_verify_cert"] = True
+        args["ssl_verify_identity"] = True
+    return args
+
+
 def get_engine(settings: Settings | None = None) -> Engine:
     """Create or return the singleton SQLAlchemy Engine with connection pooling."""
     global _engine
@@ -136,11 +151,7 @@ def get_engine(settings: Settings | None = None) -> Engine:
             max_overflow=10,
             pool_pre_ping=True,
             pool_recycle=1800,
-            connect_args={
-                "connect_timeout": 5,
-                "read_timeout": cfg.QUERY_TIMEOUT_SECONDS + 2,
-                "write_timeout": 5,
-            },
+            connect_args=_build_mysql_connect_args(cfg),
         )
         attach_pool_sql_mode_listener(engine)
         _engine = engine
@@ -148,18 +159,21 @@ def get_engine(settings: Settings | None = None) -> Engine:
 
 
 def get_auth_engine(settings: Settings | None = None) -> Engine:
-    """Return a dedicated lightweight read-only Engine for credential verification.
-
-    Uses `AUTH_DB_USER`/`AUTH_DB_PASSWORD` when configured; otherwise falls back cleanly
-    to `get_engine()`. Never exposed to AI SQL query execution.
-    """
+    """Return dedicated auth Engine when configured; fall back cleanly to get_engine() when both blank."""
     global _auth_engine, _auth_engine_key
     cfg = settings or get_settings()
     auth_user = (cfg.AUTH_DB_USER or "").strip()
-    if not auth_user:
+    auth_password = (cfg.AUTH_DB_PASSWORD or "").strip()
+    if not auth_user and not auth_password:
         return get_engine(cfg)
+    if not auth_user or not auth_password:
+        raise ValueError(
+            "Both AUTH_DB_USER and AUTH_DB_PASSWORD must be configured together "
+            "(partial auth DB configuration is not permitted)."
+        )
 
-    key = (auth_user, cfg.DB_HOST, int(cfg.DB_PORT), cfg.DB_NAME)
+    ssl_ca_clean = (cfg.DB_SSL_CA or "").strip()
+    key = (auth_user, cfg.DB_HOST, int(cfg.DB_PORT), cfg.DB_NAME, bool(cfg.DB_SSL_REQUIRED), ssl_ca_clean)
     if _auth_engine is None or _auth_engine_key != key:
         if _auth_engine is not None:
             _auth_engine.dispose()
@@ -167,17 +181,13 @@ def get_auth_engine(settings: Settings | None = None) -> Engine:
             _build_mysql_url(
                 cfg,
                 db_user=auth_user,
-                db_password=cfg.AUTH_DB_PASSWORD or "",
+                db_password=cfg.AUTH_DB_PASSWORD,
             ),
             pool_size=2,
             max_overflow=5,
             pool_pre_ping=True,
             pool_recycle=1800,
-            connect_args={
-                "connect_timeout": 5,
-                "read_timeout": cfg.QUERY_TIMEOUT_SECONDS + 2,
-                "write_timeout": 5,
-            },
+            connect_args=_build_mysql_connect_args(cfg),
         )
         attach_pool_sql_mode_listener(engine)
         _auth_engine = engine
@@ -273,15 +283,19 @@ def authenticate_employee(
         return None
 
     cfg = settings or get_settings()
-    using_dedicated_auth = bool((cfg.AUTH_DB_USER or "").strip())
-    engine = get_auth_engine(cfg) if using_dedicated_auth else get_engine(cfg)
+    using_dedicated_auth = bool(
+        (cfg.AUTH_DB_USER or "").strip() and (cfg.AUTH_DB_PASSWORD or "").strip()
+    )
+    engine = get_auth_engine(cfg)
+    # Use BINARY cast so MySQL default case-insensitive collations cannot match altered password casing.
+    # Portal-wide follow-up: migrate legacy BIACONE employee_tbl.password storage from plaintext to salted bcrypt/argon2 hashes across all Java/auth services.
     stmt = text(
         """
         SELECT e.employee_id
         FROM employee_tbl e
         LEFT JOIN organization_tbl og ON e.unit_id = og.organization_id
         WHERE e.user_name = :username
-          AND e.password = :password
+          AND CAST(e.password AS BINARY) = CAST(:password AS BINARY)
           AND LOWER(TRIM(COALESCE(e.active_status, ''))) = 'true'
           AND og.org_status = 1
         LIMIT 1
@@ -609,7 +623,7 @@ def resolve_user_access(
                 )
 
             allowlist = cfg.rbac_allowed_role_ids_set
-            if allowlist and role_id not in allowlist:
+            if not allowlist or role_id not in allowlist:
                 raise RBACAccessError(
                     "role_not_allowlisted",
                     "AI Assistant access is not enabled for your role yet.",

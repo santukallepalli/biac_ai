@@ -19,11 +19,10 @@ htmlcov/
 # Logs and IDE files
 logs/
 *.log
+*.jsonl
 .vscode/
 .idea/
 .DS_Store
 
-# Generated human-review schema dumps & local benchmark outputs
+# Generated human-review schema dumps
 scripts/allowed_schema_review.txt
-benchmark_*.json
-reports/

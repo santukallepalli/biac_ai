@@ -26,7 +26,7 @@ from app.auth import (
     validate_jwt_startup_config,
     verify_access_token,
 )
-from app.config import get_settings
+from app.config import get_settings, validate_startup_config
 from app.db import (
     RBACAccessError,
     UserAccessContext,
@@ -145,8 +145,10 @@ class TokenResponse(BaseModel):
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Validate JWT settings, load schema allowlist, and dispose DB pool on shutdown."""
+    """Validate security, JWT, and schema settings on startup, then dispose DB pools on shutdown."""
     validate_jwt_startup_config(settings)
+    validate_startup_config(settings)
+    _assert_safe_cors_middleware(_app)
     try:
         catalog = schema_catalog_service.get_catalog(force_refresh=True, settings=settings)
         logger.info(
@@ -173,18 +175,56 @@ async def lifespan(_app: FastAPI):
     logger.info("Shutdown complete: SQLAlchemy engine disposed.")
 
 
+def _assert_safe_cors_middleware(fastapi_app: FastAPI) -> None:
+    """Guard against enabling allow_credentials=True when wildcard '*' is in allow_origins."""
+    for mw in fastapi_app.user_middleware:
+        if mw.cls is CORSMiddleware:
+            origins = mw.kwargs.get("allow_origins") or ()
+            creds = bool(mw.kwargs.get("allow_credentials", False))
+            if creds and any("*" in str(origin) for origin in origins):
+                raise ValueError(
+                    "CORS misconfiguration: allow_credentials must be False when allow_origins contains '*'."
+                )
+
+
+def configure_cors_middleware(
+    fastapi_app: FastAPI,
+    allow_origins: list[str],
+    *,
+    allow_credentials: bool = False,
+) -> None:
+    """Attach CORSMiddleware with explicit wildcard+credentials safety enforcement."""
+    # Safety invariant: wildcard '*' origins are safe only with allow_credentials=False (Bearer JWT header auth).
+    if allow_credentials and any("*" in str(origin) for origin in allow_origins):
+        raise ValueError(
+            "CORS misconfiguration: allow_credentials must be False when allow_origins contains '*'."
+        )
+    fastapi_app.add_middleware(
+        CORSMiddleware,
+        allow_origins=allow_origins,
+        allow_credentials=allow_credentials,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=[
+            "Authorization",
+            "Content-Type",
+            "Accept",
+            "Origin",
+            "X-Requested-With",
+            "X-Skip-Loader",
+        ],
+    )
+
+
 app = FastAPI(
     title="BIACONE Read-Only AI Admin Assistant",
     version="1.0.0",
     lifespan=lifespan,
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.allowed_origins_list,
-    allow_credentials=True,
-    allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type", "Accept", "Origin", "X-Requested-With", "X-Skip-Loader"],
+configure_cors_middleware(
+    app,
+    settings.allowed_origins_list,
+    allow_credentials=False,
 )
 
 
@@ -633,7 +673,6 @@ def chat_endpoint(payload: ChatRequest, request: Request) -> ChatResponse:
             role_id=user_access.role_id,
             unit_id=user_access.unit_id,
             scope=user_access.scope,
-            execution_path="error",
         )
         raise HTTPException(
             status_code=status.HTTP_504_GATEWAY_TIMEOUT,
@@ -654,7 +693,6 @@ def chat_endpoint(payload: ChatRequest, request: Request) -> ChatResponse:
             role_id=user_access.role_id,
             unit_id=user_access.unit_id,
             scope=user_access.scope,
-            execution_path="error",
         )
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -687,15 +725,6 @@ def chat_endpoint(payload: ChatRequest, request: Request) -> ChatResponse:
         unit_id=user_access.unit_id,
         scope=user_access.scope,
         rbac_blocked=is_rbac_block,
-        llm_calls_used=getattr(result, "llm_calls_used", None),
-        cache_hit=bool(getattr(result, "cache_hit", False)),
-        input_tokens=int(getattr(result, "input_tokens", 0) or 0),
-        cached_tokens=int(getattr(result, "cached_tokens", 0) or 0),
-        output_tokens=int(getattr(result, "output_tokens", 0) or 0),
-        thinking_tokens=int(getattr(result, "thinking_tokens", 0) or 0),
-        total_tokens=int(getattr(result, "total_tokens", 0) or 0),
-        estimated_cost_usd=float(getattr(result, "estimated_cost_usd", 0.0) or 0.0),
-        execution_path=getattr(result, "execution_path", None),
     )
 
     exposed_sql = result.sql if settings.EXPOSE_SQL_IN_RESPONSE else None

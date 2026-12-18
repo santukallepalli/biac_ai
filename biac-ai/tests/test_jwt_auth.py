@@ -29,9 +29,12 @@ TEST_JWT_SECRET = "0123456789abcdef0123456789abcdef_secret_key"
 
 def _jwt_settings(**overrides) -> Settings:
     defaults = dict(
+        DB_USER="biac_ai_ro",
+        AUTH_DB_USER="biac_ai_auth",
+        AUTH_DB_PASSWORD="auth-test-password",
         GEMINI_API_KEY="mock-key",
-        GEMINI_MODEL="gemini-2.5-flash",
-        GEMINI_FALLBACK_MODEL="gemini-3.5-flash",
+        GEMINI_MODEL="gemini-3.5-flash-lite",
+        GEMINI_FALLBACK_MODEL="gemini-3.6-flash",
         REQUIRE_REVIEWED_SCHEMA=False,
         EXPOSE_SQL_IN_RESPONSE=False,
         TRUSTED_PROXIES="127.0.0.1,::1,testclient",
@@ -52,16 +55,26 @@ def _b64url(data: dict) -> str:
 
 
 def test_jwt_config_defaults_and_startup_fail_fast(monkeypatch):
-    for key in ("JWT_AUTH_ENABLED", "JWT_SECRET_KEY", "JWT_EXPIRE_MINUTES"):
+    for key in (
+        "JWT_AUTH_ENABLED",
+        "JWT_SECRET_KEY",
+        "JWT_EXPIRE_MINUTES",
+        "RBAC_ENABLED",
+        "REQUIRE_REVIEWED_SCHEMA",
+    ):
         monkeypatch.delenv(key, raising=False)
 
     defaults = Settings(_env_file=None)
-    assert defaults.JWT_AUTH_ENABLED is False
+    assert defaults.JWT_AUTH_ENABLED is True
+    assert defaults.RBAC_ENABLED is True
+    assert defaults.REQUIRE_REVIEWED_SCHEMA is True
     assert defaults.JWT_SECRET_KEY == ""
     assert defaults.JWT_EXPIRE_MINUTES == 480
 
-    # Safe startup check passes when disabled, fails fast with RuntimeError when enabled with short secret
-    validate_jwt_startup_config(defaults)
+    # Fail-closed defaults reject missing JWT_SECRET_KEY until explicitly configured or disabled
+    with pytest.raises(RuntimeError, match="JWT_SECRET_KEY"):
+        validate_jwt_startup_config(defaults)
+    validate_jwt_startup_config(_jwt_settings(JWT_AUTH_ENABLED=False, JWT_SECRET_KEY=""))
 
     short_cfg = _jwt_settings(JWT_AUTH_ENABLED=True, JWT_SECRET_KEY="too-short")
     with pytest.raises(RuntimeError, match="JWT_SECRET_KEY"):
@@ -152,7 +165,7 @@ def test_authenticate_employee_readonly_sql_and_org_status(monkeypatch):
         def rollback(self):
             return None
 
-    monkeypatch.setattr("app.db.get_engine", lambda _s=None: SimpleNamespace(connect=lambda: _FakeConn()))
+    monkeypatch.setattr("app.db.get_auth_engine", lambda _s=None: SimpleNamespace(connect=lambda: _FakeConn()))
 
     assert authenticate_employee("sec_unit1", "correct-password", _jwt_settings()) == 234
     assert authenticate_employee("sec_unit1", "wrong-password", _jwt_settings()) is None
@@ -160,6 +173,7 @@ def test_authenticate_employee_readonly_sql_and_org_status(monkeypatch):
     assert authenticate_employee("", "correct-password", _jwt_settings()) is None
 
     assert driver_sql and all(s == "SET SESSION TRANSACTION READ ONLY" for s in driver_sql)
+    assert "CAST(e.password AS BINARY) = CAST(:password AS BINARY)" in captured_queries[0][0]
     assert "og.org_status = 1" in captured_queries[0][0]
     assert "LOWER(TRIM(COALESCE(e.active_status, ''))) = 'true'" in captured_queries[0][0]
 
@@ -380,24 +394,41 @@ def test_authenticate_employee_uses_dedicated_auth_user_when_configured(monkeypa
         def rollback(self):
             return None
 
-    def _spy_get_auth_engine(cfg=None):
-        captured_users.append(f"auth:{cfg.AUTH_DB_USER}")
-        return SimpleNamespace(connect=lambda: _FakeConn())
-
     def _spy_get_engine(cfg=None):
-        captured_users.append(f"main:{cfg.DB_USER}")
-        return SimpleNamespace(connect=lambda: _FakeConn())
+        captured_users.append(f"main:{(cfg.DB_USER or '').strip()}")
+        return SimpleNamespace(connect=lambda: _FakeConn(), dispose=lambda: None)
 
-    monkeypatch.setattr("app.db.get_auth_engine", _spy_get_auth_engine)
+    def _spy_create_engine(url: str, **_kwargs):
+        captured_users.append(f"dedicated:{url.split('://', 1)[1].split(':', 1)[0]}")
+        return SimpleNamespace(connect=lambda: _FakeConn(), dispose=lambda: None)
+
+    from app.db import dispose_engine
+
     monkeypatch.setattr("app.db.get_engine", _spy_get_engine)
+    monkeypatch.setattr("app.db.create_engine", _spy_create_engine)
+    monkeypatch.setattr("app.db.attach_pool_sql_mode_listener", lambda _eng: None)
+    dispose_engine()
+    try:
+        cfg_with_auth = _jwt_settings(
+            DB_USER="biac_ai_ro", AUTH_DB_USER="biac_ai_auth", AUTH_DB_PASSWORD="auth-pw"
+        )
+        assert authenticate_employee("sec_user", "secret123", cfg_with_auth) == 501
 
-    cfg_with_auth = _jwt_settings(DB_USER="biac_ai_ro", AUTH_DB_USER="biac_ai_auth", AUTH_DB_PASSWORD="auth-pw")
-    assert authenticate_employee("sec_user", "secret123", cfg_with_auth) == 501
+        cfg_without_auth = _jwt_settings(
+            DB_USER="biac_ai_ro", AUTH_DB_USER="", AUTH_DB_PASSWORD=""
+        )
+        assert authenticate_employee("sec_user", "secret123", cfg_without_auth) == 501
 
-    cfg_without_auth = _jwt_settings(DB_USER="biac_ai_ro", AUTH_DB_USER="", AUTH_DB_PASSWORD="")
-    assert authenticate_employee("sec_user", "secret123", cfg_without_auth) == 501
+        for bad_partial in (
+            _jwt_settings(DB_USER="biac_ai_ro", AUTH_DB_USER="biac_ai_auth", AUTH_DB_PASSWORD=""),
+            _jwt_settings(DB_USER="biac_ai_ro", AUTH_DB_USER="", AUTH_DB_PASSWORD="pw"),
+        ):
+            with pytest.raises(ValueError, match="AUTH_DB_"):
+                authenticate_employee("sec_user", "secret123", bad_partial)
 
-    assert captured_users == ["auth:biac_ai_auth", "main:biac_ai_ro"]
+        assert captured_users == ["dedicated:biac_ai_auth", "main:biac_ai_ro"]
+    finally:
+        dispose_engine()
 
 
 def test_auth_token_per_username_rate_limit_blocks_across_rotated_ips(monkeypatch):

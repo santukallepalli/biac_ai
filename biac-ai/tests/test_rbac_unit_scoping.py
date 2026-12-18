@@ -35,6 +35,7 @@ def _rbac_settings(**overrides) -> Settings:
         GEMINI_FALLBACK_MODEL="gemini-3.5-flash",
         REQUIRE_REVIEWED_SCHEMA=False,
         EXPOSE_SQL_IN_RESPONSE=False,
+        ALLOWED_ORIGINS="http://localhost:4200",
         TRUSTED_PROXIES="127.0.0.1,::1,testclient",
         RBAC_ENABLED=True,
         RBAC_ALLOWED_ROLE_IDS="",
@@ -121,13 +122,18 @@ def test_rbac_config_defaults_and_allowlist_parsing(monkeypatch):
     monkeypatch.delenv("RBAC_ENABLED", raising=False)
     monkeypatch.delenv("RBAC_ALLOWED_ROLE_IDS", raising=False)
     defaults = Settings(_env_file=None)
-    assert defaults.RBAC_ENABLED is False
+    assert defaults.RBAC_ENABLED is True
     assert defaults.RBAC_ALLOWED_ROLE_IDS == ""
-    assert defaults.rbac_allowed_role_ids_set == frozenset()
+    assert defaults.rbac_allowed_role_ids_set == frozenset({SUPER_ADMIN_ROLE_ID})
 
-    custom = Settings(_env_file=None, RBAC_ENABLED=True, RBAC_ALLOWED_ROLE_IDS="213, 180, bad, -5, 0, 215")
+    custom = Settings(_env_file=None, RBAC_ENABLED=True, RBAC_ALLOWED_ROLE_IDS="213, 180, 215")
     assert custom.RBAC_ENABLED is True
     assert custom.rbac_allowed_role_ids_set == frozenset({213, 180, 215})
+
+    for bad_raw in ("213, bad", "0", "-5", "213,,180"):
+        bad_cfg = Settings(_env_file=None, RBAC_ENABLED=True, RBAC_ALLOWED_ROLE_IDS=bad_raw)
+        with pytest.raises(ValueError, match="RBAC_ALLOWED_ROLE_IDS"):
+            _ = bad_cfg.rbac_allowed_role_ids_set
 
 
 def test_resolve_user_access_rollout_roles_and_fail_closed_checks(monkeypatch):
@@ -257,8 +263,16 @@ def test_resolve_user_access_rollout_roles_and_fail_closed_checks(monkeypatch):
         resolve_user_access(303, settings=canary_cfg)
     assert exc_5401.value.reason == "role_not_allowlisted"
 
-    # 3. RBAC_ENABLED=True + empty allowlist -> all active roles with valid unit & module grants
-    ga_cfg = _rbac_settings(RBAC_ENABLED=True, RBAC_ALLOWED_ROLE_IDS="")
+    # 3. RBAC_ENABLED=True + blank allowlist fails closed to Super Admin 174 only
+    blank_cfg = _rbac_settings(RBAC_ENABLED=True, RBAC_ALLOWED_ROLE_IDS="")
+    assert resolve_user_access(221, settings=blank_cfg).scope == "all"
+    for blocked_emp in (301, 302, 303):
+        with pytest.raises(RBACAccessError) as exc_closed:
+            resolve_user_access(blocked_emp, settings=blank_cfg)
+        assert exc_closed.value.reason == "role_not_allowlisted"
+
+    # 4. RBAC_ENABLED=True + explicit allowlist -> allowed active roles get strict unit scope
+    ga_cfg = _rbac_settings(RBAC_ENABLED=True, RBAC_ALLOWED_ROLE_IDS="213, 215, 5401, 777, 888")
     u2_ctx = resolve_user_access(302, settings=ga_cfg)
     assert u2_ctx.scope == "unit"
     assert u2_ctx.unit_id == 2
@@ -595,7 +609,7 @@ def test_chat_unit_scoped_pipeline_blocks_and_repairs_and_audits(
     monkeypatch.setattr(
         main_module,
         "settings",
-        _rbac_settings(RBAC_ENABLED=True, EXPOSE_SQL_IN_RESPONSE=True),
+        _rbac_settings(RBAC_ENABLED=True, EXPOSE_SQL_IN_RESPONSE=True, RBAC_ALLOWED_ROLE_IDS="213"),
     )
     monkeypatch.setattr(main_module, "ai_service", AIService(client=SimpleNamespace(models=models)))
 
@@ -793,7 +807,7 @@ def test_admin_module_unit_role_empty_allowlist_scopes_employee_tbl(monkeypatch)
     monkeypatch.setattr(main_module, "check_db_health", lambda _s=None: True)
     monkeypatch.setattr(main_module, "check_global_sql_mode", lambda _s=None: "")
 
-    cfg = _rbac_settings(RBAC_ENABLED=True, RBAC_ALLOWED_ROLE_IDS="", EXPOSE_SQL_IN_RESPONSE=True)
+    cfg = _rbac_settings(RBAC_ENABLED=True, RBAC_ALLOWED_ROLE_IDS="220", EXPOSE_SQL_IN_RESPONSE=True)
     ctx = resolve_user_access(410, settings=cfg)
     assert ctx.scope == "unit"
     assert ctx.unit_id == 2

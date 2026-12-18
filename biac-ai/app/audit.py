@@ -117,15 +117,6 @@ class AuditLogger:
         unit_id: int | None = None,
         scope: str | None = None,
         rbac_blocked: bool = False,
-        llm_calls_used: int | None = None,
-        cache_hit: bool = False,
-        input_tokens: int = 0,
-        cached_tokens: int = 0,
-        output_tokens: int = 0,
-        thinking_tokens: int = 0,
-        total_tokens: int = 0,
-        estimated_cost_usd: float = 0.0,
-        execution_path: str | None = None,
     ) -> None:
         """Write one structured single-line JSON audit entry; failures warn to stderr only."""
         normalized_q = " ".join(str(question or "").split())
@@ -148,15 +139,6 @@ class AuditLogger:
             "status": str(status),
             "error_code": error_code,
             "latency_ms": int(max(0, latency_ms)),
-            "llm_calls_used": llm_calls_used,
-            "cache_hit": bool(cache_hit),
-            "input_tokens": int(max(0, input_tokens)),
-            "cached_tokens": int(max(0, cached_tokens)),
-            "output_tokens": int(max(0, output_tokens)),
-            "thinking_tokens": int(max(0, thinking_tokens)),
-            "total_tokens": int(max(0, total_tokens)),
-            "estimated_cost_usd": float(max(0.0, estimated_cost_usd)),
-            "execution_path": execution_path,
         }
         line = json.dumps(record, ensure_ascii=False)
 

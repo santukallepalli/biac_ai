@@ -134,18 +134,30 @@ BLOCKED_COLUMNS: frozenset[str] = frozenset(
         "user_name",
         "aadhar_number",
         "aadhar_no",
+        "aadhaar_number",
+        "aadhaar_no",
         "driver_aadhar_number",
+        "driver_aadhaar_number",
         "opting_driver_aadhar_no",
+        "opting_driver_aadhaar_no",
         "passport_number",
         "passport_no",
         "visa_number",
         "visa_no",
         "identity_type",
         "identity_no",
+        "identity_number",
         "idproof_number",
+        "idproof_no",
         "id_proofno",
+        "id_proof_no",
+        "id_proof_number",
         "driver_identity_no",
         "opting_driver_identity_no",
+        "driving_license_no",
+        "driving_licence_no",
+        "license_number",
+        "licence_number",
         "pannumber",
         "pan_number",
         "otp",
@@ -277,6 +289,7 @@ BLOCKED_FUNCTIONS: frozenset[str] = frozenset(
 
 MAX_JOINS_PER_SELECT = 9
 MAX_SELF_JOINS_PER_SELECT = 2
+DEFAULT_MAX_OFFSET = 500
 
 _DISALLOWED_AST_NODES: tuple[type[exp.Expression], ...] = (
     exp.Insert,
@@ -512,6 +525,53 @@ def _check_forbidden_nodes_and_variables(expr: exp.Expression) -> None:
             )
 
 
+def _check_ascii_identifiers(expr: exp.Expression) -> None:
+    """Reject non-ASCII characters in identifier, alias, and function name AST nodes."""
+    for node in expr.walk():
+        if isinstance(node, exp.Identifier):
+            name = node.name or ""
+            if name and not name.isascii():
+                raise SQLValidationError(
+                    "Non-ASCII characters are not permitted in SQL identifiers.",
+                    code="non_ascii_identifier",
+                )
+        elif isinstance(node, exp.Column):
+            for part in (node.name, node.table, node.db, node.catalog):
+                if part and not str(part).isascii():
+                    raise SQLValidationError(
+                        "Non-ASCII characters are not permitted in SQL column identifiers.",
+                        code="non_ascii_identifier",
+                    )
+        elif isinstance(node, exp.Table):
+            for part in (node.name, node.db, node.catalog):
+                if part and not str(part).isascii():
+                    raise SQLValidationError(
+                        "Non-ASCII characters are not permitted in SQL table identifiers.",
+                        code="non_ascii_identifier",
+                    )
+        elif isinstance(node, exp.TableAlias):
+            if node.name and not str(node.name).isascii():
+                raise SQLValidationError(
+                    "Non-ASCII characters are not permitted in SQL aliases.",
+                    code="non_ascii_identifier",
+                )
+        elif isinstance(node, exp.Alias):
+            if node.alias and not str(node.alias).isascii():
+                raise SQLValidationError(
+                    "Non-ASCII characters are not permitted in SQL aliases.",
+                    code="non_ascii_identifier",
+                )
+        elif isinstance(node, exp.Func):
+            fn_name = (
+                node.name if isinstance(node, exp.Anonymous) else node.sql_name()
+            ) or ""
+            if fn_name and not str(fn_name).isascii():
+                raise SQLValidationError(
+                    "Non-ASCII characters are not permitted in SQL function names.",
+                    code="non_ascii_identifier",
+                )
+
+
 def _check_stars(expr: exp.Expression) -> None:
     """Reject every `SELECT *`, `(*)`, and `table.*` except direct `COUNT(*)`."""
     for star in expr.find_all(exp.Star):
@@ -583,6 +643,215 @@ def _collect_visible_table_map(scope: Scope) -> tuple[dict[str, str], set[str]]:
                 visible_tables.add(tbl_l)
         curr = curr.parent
     return alias_to_table, visible_tables
+
+
+_JOIN_COMPARISON_NODES: tuple[type[exp.Expression], ...] = (
+    exp.EQ,
+    exp.NullSafeEQ,
+    exp.GT,
+    exp.GTE,
+    exp.LT,
+    exp.LTE,
+)
+
+
+def _unwrap_parens(node: exp.Expression | None) -> exp.Expression | None:
+    """Strip outer grouping parentheses from an AST expression."""
+    curr = node
+    while isinstance(curr, exp.Paren):
+        curr = curr.this
+    return curr
+
+
+def _extract_relation_alias(rel_node: exp.Expression | None) -> str:
+    """Return lowercase alias (or table name when unaliased) for a FROM/JOIN target."""
+    if rel_node is None:
+        return ""
+    alias_or_name = getattr(rel_node, "alias_or_name", "") or ""
+    if alias_or_name:
+        return str(alias_or_name).strip().lower()
+    name = getattr(rel_node, "name", "") or ""
+    return str(name).strip().lower()
+
+
+def _resolve_expr_column_aliases(
+    side: exp.Expression | None,
+    *,
+    known_aliases: set[str],
+    alias_to_table: dict[str, str],
+    sqlglot_schema: dict[str, dict[str, str]],
+) -> set[str] | None:
+    """Return referenced relation aliases in `side` outside nested subqueries, or None if ambiguous."""
+    if side is None:
+        return set()
+    refs: set[str] = set()
+    for node in side.walk(
+        prune=lambda n: isinstance(n, (exp.Select, exp.Union, exp.Subquery))
+    ):
+        if isinstance(node, exp.Column):
+            tbl_ref = (node.table or "").strip().lower()
+            if tbl_ref:
+                refs.add(tbl_ref)
+                continue
+            col_l = (node.name or "").strip().lower()
+            matched_aliases: list[str] = []
+            for alias_k in known_aliases:
+                phys_tbl = alias_to_table.get(alias_k)
+                if phys_tbl and col_l in sqlglot_schema.get(phys_tbl, {}):
+                    matched_aliases.append(alias_k)
+            if len(matched_aliases) == 1:
+                refs.add(matched_aliases[0])
+            else:
+                return None
+    return refs
+
+
+def _expr_satisfies_cross_table_join(
+    cond: exp.Expression | None,
+    *,
+    new_alias: str,
+    prior_aliases: set[str],
+    alias_to_table: dict[str, str],
+    sqlglot_schema: dict[str, dict[str, str]],
+) -> bool:
+    """Return True when `cond` guarantees a cross-table predicate between `new_alias` and prior aliases.
+
+    - AND: at least one conjunct must satisfy the cross-table predicate.
+    - OR: every disjunctive branch must independently satisfy a cross-table predicate
+      (allows `(CAST(a.id AS CHAR) = b.type OR LOWER(a.name) = LOWER(b.name))` while
+      strictly rejecting tautologies like `a.id = b.id OR 1=1`).
+    """
+    if not new_alias or not prior_aliases:
+        return False
+    node = _unwrap_parens(cond)
+    if node is None:
+        return False
+    if isinstance(node, exp.And):
+        return _expr_satisfies_cross_table_join(
+            node.this,
+            new_alias=new_alias,
+            prior_aliases=prior_aliases,
+            alias_to_table=alias_to_table,
+            sqlglot_schema=sqlglot_schema,
+        ) or _expr_satisfies_cross_table_join(
+            node.expression,
+            new_alias=new_alias,
+            prior_aliases=prior_aliases,
+            alias_to_table=alias_to_table,
+            sqlglot_schema=sqlglot_schema,
+        )
+    if isinstance(node, exp.Or):
+        return _expr_satisfies_cross_table_join(
+            node.this,
+            new_alias=new_alias,
+            prior_aliases=prior_aliases,
+            alias_to_table=alias_to_table,
+            sqlglot_schema=sqlglot_schema,
+        ) and _expr_satisfies_cross_table_join(
+            node.expression,
+            new_alias=new_alias,
+            prior_aliases=prior_aliases,
+            alias_to_table=alias_to_table,
+            sqlglot_schema=sqlglot_schema,
+        )
+    if not isinstance(node, _JOIN_COMPARISON_NODES):
+        return False
+
+    known_aliases = prior_aliases | {new_alias}
+    left_refs = _resolve_expr_column_aliases(
+        node.left,
+        known_aliases=known_aliases,
+        alias_to_table=alias_to_table,
+        sqlglot_schema=sqlglot_schema,
+    )
+    right_refs = _resolve_expr_column_aliases(
+        node.right,
+        known_aliases=known_aliases,
+        alias_to_table=alias_to_table,
+        sqlglot_schema=sqlglot_schema,
+    )
+    if not left_refs or not right_refs:
+        return False
+    return (left_refs == {new_alias} and right_refs <= prior_aliases) or (
+        right_refs == {new_alias} and left_refs <= prior_aliases
+    )
+
+
+def _validate_select_joins(
+    select_expr: exp.Select,
+    *,
+    alias_to_table: dict[str, str],
+    sqlglot_schema: dict[str, dict[str, str]],
+) -> None:
+    """Enforce join caps and reject Cartesian/unconditioned CROSS/comma/ON-tautology joins."""
+    joins = select_expr.args.get("joins") or []
+    if len(joins) > MAX_JOINS_PER_SELECT:
+        raise SQLValidationError(
+            f"Query exceeds maximum allowed JOINs ({MAX_JOINS_PER_SELECT}) in a SELECT block.",
+            code="too_many_joins",
+        )
+    if not joins:
+        return
+
+    from_node = select_expr.args.get("from_")
+    first_alias = _extract_relation_alias(from_node.this if from_node is not None else None)
+    in_scope_aliases: set[str] = {first_alias} if first_alias else set()
+    where_node = select_expr.args.get("where")
+    where_expr = where_node.this if where_node is not None else None
+
+    for join_node in joins:
+        kind_u = (join_node.kind or "").strip().upper()
+        side_u = (join_node.side or "").strip().upper()
+        method_u = (join_node.method or "").strip().upper()
+        new_alias = _extract_relation_alias(join_node.this)
+        on_expr = join_node.args.get("on")
+        using_cols = join_node.args.get("using")
+
+        if kind_u == "CROSS" or method_u == "NATURAL":
+            raise SQLValidationError(
+                "CROSS JOIN and NATURAL JOIN are not permitted to prevent Cartesian queries.",
+                code="cartesian_join",
+            )
+
+        if using_cols:
+            if not in_scope_aliases or not new_alias:
+                raise SQLValidationError(
+                    "JOIN USING requires a prior relation in scope.",
+                    code="cartesian_join",
+                )
+        elif on_expr is not None:
+            if not _expr_satisfies_cross_table_join(
+                on_expr,
+                new_alias=new_alias,
+                prior_aliases=in_scope_aliases,
+                alias_to_table=alias_to_table,
+                sqlglot_schema=sqlglot_schema,
+            ):
+                raise SQLValidationError(
+                    "JOIN ON clause must contain a valid cross-table join condition.",
+                    code="cartesian_join",
+                )
+        else:
+            # Explicit JOIN without ON/USING and non-comma kind/side (e.g., LEFT JOIN without ON) is invalid.
+            if kind_u or side_u or where_expr is None:
+                raise SQLValidationError(
+                    "Cartesian comma join or JOIN without ON/USING/WHERE join condition is not permitted.",
+                    code="cartesian_join",
+                )
+            if not _expr_satisfies_cross_table_join(
+                where_expr,
+                new_alias=new_alias,
+                prior_aliases=in_scope_aliases,
+                alias_to_table=alias_to_table,
+                sqlglot_schema=sqlglot_schema,
+            ):
+                raise SQLValidationError(
+                    "Comma join must contain a valid cross-table join predicate in WHERE.",
+                    code="cartesian_join",
+                )
+
+        if new_alias:
+            in_scope_aliases.add(new_alias)
 
 
 def _check_scopes_tables_overlays_and_joins(
@@ -667,27 +936,11 @@ def _check_scopes_tables_overlays_and_joins(
 
         # Enforce per-SELECT join and self-join caps cleanly without summing across UNIONs.
         if isinstance(scope.expression, exp.Select):
-            joins = scope.expression.args.get("joins") or []
-            if len(joins) > MAX_JOINS_PER_SELECT:
-                raise SQLValidationError(
-                    f"Query exceeds maximum allowed JOINs ({MAX_JOINS_PER_SELECT}) in a SELECT block.",
-                    code="too_many_joins",
-                )
-
-            has_where = bool(scope.expression.args.get("where"))
-            for join_node in joins:
-                kind_u = (join_node.kind or "").strip().upper()
-                has_cond = bool(join_node.args.get("on") or join_node.args.get("using"))
-                if kind_u == "CROSS" and not has_cond:
-                    raise SQLValidationError(
-                        "Unconditioned CROSS JOIN without ON/USING is not permitted.",
-                        code="unconditioned_join",
-                    )
-                if not has_cond and not has_where:
-                    raise SQLValidationError(
-                        "Comma join or JOIN without ON/USING/WHERE condition is not permitted.",
-                        code="unconditioned_join",
-                    )
+            _validate_select_joins(
+                scope.expression,
+                alias_to_table=alias_to_table,
+                sqlglot_schema=sqlglot_schema,
+            )
 
             for tbl_l, count in physical_counts.items():
                 if count > MAX_SELF_JOINS_PER_SELECT:
@@ -763,6 +1016,27 @@ def _is_pure_single_row_aggregate(expr: exp.Select) -> bool:
     return False
 
 
+def _check_offsets(expr: exp.Expression, *, max_offset: int) -> None:
+    """Reject negative, non-integer, or excessive OFFSET clauses across the entire AST."""
+    for offset_node in expr.find_all(exp.Offset):
+        offset_val = offset_node.expression
+        if (
+            not isinstance(offset_val, exp.Literal)
+            or offset_val.is_string
+            or not str(offset_val.this).isdigit()
+        ):
+            raise SQLValidationError(
+                f"Invalid OFFSET expression; use a non-negative integer OFFSET <= {max_offset}.",
+                code="offset_exceeded",
+            )
+        offset_int = int(offset_val.this)
+        if offset_int < 0 or offset_int > max_offset:
+            raise SQLValidationError(
+                f"Query OFFSET ({offset_int}) exceeds maximum allowed OFFSET ({max_offset}).",
+                code="offset_exceeded",
+            )
+
+
 def _enforce_limit_on_ast(
     expr: exp.Expression,
     *,
@@ -771,19 +1045,6 @@ def _enforce_limit_on_ast(
 ) -> None:
     """Enforce or clamp top-level LIMIT directly on the untouched AST expression."""
     limit_node = expr.args.get("limit")
-    offset_node = expr.args.get("offset")
-
-    if offset_node is not None:
-        offset_val = offset_node.expression
-        if (
-            not isinstance(offset_val, exp.Literal)
-            or offset_val.is_string
-            or not str(offset_val.this).isdigit()
-        ):
-            raise SQLValidationError(
-                "Unsupported OFFSET syntax. Use a non-negative integer OFFSET.",
-                code="invalid_limit",
-            )
 
     if limit_node is None:
         if isinstance(expr, exp.Select) and _is_pure_single_row_aggregate(expr):
@@ -804,6 +1065,57 @@ def _enforce_limit_on_ast(
 
     capped = min(int(limit_val.this), max_limit)
     limit_node.set("expression", exp.Literal.number(capped))
+
+
+def build_overfetch_probe_sql(
+    validated_sql: str,
+    max_fetch_cap: int,
+) -> tuple[str, int | None, bool]:
+    """Bump top-level LIMIT by +1 on multi-row queries to detect DB truncation safely.
+
+    Expects SQL already approved by `validate_sql()`. Never alters CTEs, ORDER BY,
+    JOINs, or RBAC WHERE filters. Falls back to `(validated_sql, None, False)` for
+    pure single-row aggregates, queries without a top-level LIMIT, or unexpected ASTs.
+    """
+    if not isinstance(validated_sql, str) or not validated_sql.strip() or int(max_fetch_cap) <= 0:
+        return validated_sql, None, False
+
+    try:
+        parsed = sqlglot.parse(validated_sql, read="mysql")
+    except ParseError:
+        return validated_sql, None, False
+
+    statements = [stmt for stmt in parsed if stmt is not None]
+    if len(statements) != 1:
+        return validated_sql, None, False
+
+    expr = statements[0]
+    if not isinstance(expr, (exp.Select, exp.Union)):
+        return validated_sql, None, False
+
+    if isinstance(expr, exp.Select) and _is_pure_single_row_aggregate(expr):
+        if not any(isinstance(node, exp.Window) for node in expr.walk()):
+            return validated_sql, None, False
+
+    limit_node = expr.args.get("limit")
+    if limit_node is None:
+        return validated_sql, None, False
+
+    limit_val = limit_node.expression
+    if (
+        not isinstance(limit_val, exp.Literal)
+        or limit_val.is_string
+        or not str(limit_val.this).isdigit()
+    ):
+        return validated_sql, None, False
+
+    effective_cap = min(int(limit_val.this), int(max_fetch_cap))
+    if effective_cap <= 0:
+        return validated_sql, None, False
+
+    has_group_by = isinstance(expr, exp.Select) and bool(expr.args.get("group"))
+    limit_node.set("expression", exp.Literal.number(effective_cap + 1))
+    return expr.sql(dialect="mysql", comments=False), effective_cap, has_group_by
 
 
 def _unwrap_paren(node: exp.Expression | None) -> exp.Expression | None:
@@ -1280,6 +1592,7 @@ def validate_sql(
     *,
     default_limit: int = 50,
     max_limit: int = 100,
+    max_offset: int | None = None,
     db_name: str | None = None,
     schema_path: Path | None = None,
     allowed_tables: set[str] | frozenset[str] | None = None,
@@ -1311,11 +1624,14 @@ def validate_sql(
 
     expr = statements[0]
     _check_forbidden_nodes_and_variables(expr)
+    _check_ascii_identifiers(expr)
     _check_stars(expr)
     _check_blocked_functions(expr)
 
+    cfg = get_settings()
     sqlglot_schema, per_table_exclusions, global_exclusions = _get_schema_context(schema_path)
-    active_db = (db_name or get_settings().DB_NAME).strip().lower()
+    active_db = (db_name or cfg.DB_NAME).strip().lower()
+    effective_max_offset = int(cfg.MAX_OFFSET) if max_offset is None else int(max_offset)
 
     normalized_allowed = (
         frozenset(str(t).strip().lower() for t in allowed_tables if str(t).strip())
@@ -1344,6 +1660,7 @@ def validate_sql(
             sqlglot_schema=sqlglot_schema,
         )
     _validate_columns_via_qualify(expr, sqlglot_schema=sqlglot_schema)
+    _check_offsets(expr, max_offset=effective_max_offset)
     _enforce_limit_on_ast(expr, default_limit=default_limit, max_limit=max_limit)
 
     return expr.sql(dialect="mysql", comments=False)

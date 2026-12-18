@@ -42,6 +42,7 @@ def _offline_settings(**overrides) -> Settings:
         GEMINI_FALLBACK_MODEL="gemini-3.5-flash",
         REQUIRE_REVIEWED_SCHEMA=False,
         EXPOSE_SQL_IN_RESPONSE=False,
+        ALLOWED_ORIGINS="http://localhost:4200",
         RATE_LIMIT_IP_PER_MINUTE=30,
         RATE_LIMIT_USER_PER_MINUTE=20,
         TRUSTED_PROXIES="127.0.0.1,::1,testclient",
@@ -250,6 +251,7 @@ def test_audit_logger_fields_truncation_no_row_leak_and_io_safety(
 
 
 def test_health_endpoint_minimal_200_and_503_on_db_failure(monkeypatch):
+    monkeypatch.setattr(main_module, "settings", _offline_settings())
     monkeypatch.setattr(main_module, "check_db_health", lambda _s=None: True)
     with TestClient(main_module.app) as client:
         r_ok = client.get("/biac-ai/health")
@@ -279,6 +281,7 @@ def test_expose_sql_in_response_flag(monkeypatch):
                 )
             return SimpleNamespace(text="18 active units.")
 
+    monkeypatch.setattr(main_module, "settings", _offline_settings(EXPOSE_SQL_IN_RESPONSE=False))
     monkeypatch.setattr(main_module, "verify_super_admin", lambda emp_id, settings=None: {"employee_id": emp_id})
     monkeypatch.setattr(main_module, "ai_service", AIService(client=SimpleNamespace(models=SimpleSqlModels())))
     monkeypatch.setattr(
@@ -287,7 +290,6 @@ def test_expose_sql_in_response_flag(monkeypatch):
     )
 
     with TestClient(main_module.app) as client:
-        monkeypatch.setattr(main_module, "settings", _offline_settings(EXPOSE_SQL_IN_RESPONSE=False))
         r_hidden = client.post("/biac-ai/chat", json={"employeeId": 221, "question": "active units"})
         assert r_hidden.status_code == 200
         assert r_hidden.json()["sql"] is None
@@ -432,10 +434,7 @@ def test_read_timeout_on_primary_falls_back_to_fallback_model(monkeypatch):
         svc = AIService(client=SimpleNamespace(models=TimeoutOnPrimaryModels()))
         result = svc.answer_question(
             question="How many active units exist?",
-            settings=_offline_settings(
-                GEMINI_CALL_TIMEOUT_SECONDS=20.0,
-                ENABLE_SIMPLE_RESULT_FAST_FORMAT=False,
-            ),
+            settings=_offline_settings(GEMINI_CALL_TIMEOUT_SECONDS=20.0),
             deadline=time.monotonic() + 55.0,
         )
         assert result.outcome_status == "ok"
@@ -497,14 +496,9 @@ def test_http_options_timeout_enforces_10s_minimum_when_remaining_is_7s(monkeypa
     svc = AIService(client=SimpleNamespace(models=CaptureTimeoutModels()))
 
     # When remaining is 7.0s (> 0), HttpOptions timeout must clamp to 10000ms (10s minimum)
-    no_fast_cfg = _offline_settings(
-        GEMINI_CALL_TIMEOUT_SECONDS=20.0,
-        ENABLE_GREETING_FAST_PATH=False,
-        RESPONSE_CACHE_TTL_SECONDS=0,
-    )
     res_7s = svc.answer_question(
         question="hi",
-        settings=no_fast_cfg,
+        settings=_offline_settings(GEMINI_CALL_TIMEOUT_SECONDS=20.0),
         deadline=1007.0,
     )
     assert res_7s.outcome_status == "ok"
@@ -514,7 +508,7 @@ def test_http_options_timeout_enforces_10s_minimum_when_remaining_is_7s(monkeypa
     observed_timeouts.clear()
     res_15s = svc.answer_question(
         question="hi",
-        settings=no_fast_cfg,
+        settings=_offline_settings(GEMINI_CALL_TIMEOUT_SECONDS=20.0),
         deadline=1015.0,
     )
     assert res_15s.outcome_status == "ok"
@@ -525,7 +519,7 @@ def test_http_options_timeout_enforces_10s_minimum_when_remaining_is_7s(monkeypa
     with pytest.raises(RequestDeadlineExceeded):
         svc.answer_question(
             question="hi",
-            settings=no_fast_cfg,
+            settings=_offline_settings(GEMINI_CALL_TIMEOUT_SECONDS=20.0),
             deadline=1000.0,
         )
     assert observed_timeouts == []
